@@ -48,8 +48,9 @@ export function validDate(text) {
   return Number.isFinite(+date) && date.toISOString().slice(0, 10) === text;
 }
 export function blankVisit(date = localDate()) {
+  const id = globalThis.crypto?.randomUUID?.() || "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
   return {
-    id: crypto.randomUUID(),
+    id,
     date,
     source: "",
     allergyState: "unknown",

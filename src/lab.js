@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { TCMScene3D } from "./scene3d.js";
 import { LessonRoutes } from "./yangqi-routes.js";
 import { LESSONS } from "./yangqi-lessons.js";
-import { readRelease, pairStatus, statusText, fingerprint, verifiedAssets } from "./model-release.js";
+import { readRelease, canLoad, statusText, fingerprint, verifiedAssets } from "./model-release.js";
 import { TeachingSurface } from "./teaching-surface.js";
 import { makeBodyLocator } from "./body-locator.js";
 import { mountMaterialDeck } from "./material-deck.js";
@@ -138,7 +138,7 @@ function updateControls() {
   $("import-plan").disabled=loading || !surface;
   select.disabled=loading || phase!=="teach";
   for (const b of sexButtons) {
-    b.disabled=loading || phase!=="teach" || pairStatus(release,b.dataset.sex)!=="verified";
+    b.disabled=loading || phase!=="teach" || !canLoad(release,b.dataset.sex);
     b.setAttribute("aria-pressed",String(b.dataset.sex===sex));
     b.title=statusText(release,b.dataset.sex);
   }
@@ -251,7 +251,7 @@ function installSurface() {
   scene.onFrame=dt=>{ if(routes.group.visible) routes.update(dt,!document.hidden); surface.update(); projectLabels(); };
 }
 async function loadSex(next) {
-  if (pairStatus(release,next)!=="verified") return;
+  if (!canLoad(release,next)) return;
   loading=true; updateControls();
   $("loading").hidden=false;
   $("load-text").textContent="正在核对文件指纹并载入三维模型…";
@@ -374,7 +374,8 @@ $("submit-practice").onclick=()=>{
   const direction=task.id==="wei"?document.querySelector("input[name=direction]:checked")?.value:null;
   const spatial=task.id==="wei"?document.querySelector("input[name=spatial]:checked")?.value:null;
   if(task.id==="wei" && (!direction || !spatial)) return;
-  result={...plan(),schema:REVIEW,id:crypto.randomUUID(),submittedAt:new Date().toISOString(),answer,
+  const uid = () => globalThis.crypto?.randomUUID?.() || "r-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  result={...plan(),schema:REVIEW,id:uid(),submittedAt:new Date().toISOString(),answer,
     referenceWorld:surface.position(reference).toArray(),answerWorld:surface.position(answer).toArray(),bodyHeight:surface.height,direction,
     spatial:spatial ? {question:"locate-kidney",selected:spatial,kidney:kidneyLetter} : null};
   const distance=readDistance(result);
@@ -398,11 +399,11 @@ async function start() {
   if (location.hash==="#source-library") $("source-library").open=true;
   useTask(TASKS.has(location.hash.slice(1))?location.hash.slice(1):"wei");
   release=await readRelease();
-  const available=["male","female"].find(s=>pairStatus(release,s)==="verified");
+  const available=["male","female"].find(s=>canLoad(release,s));
   if(available) await loadSex(available);
   else {
     loading=false; panel.dataset.ready="no";
-    $("load-text").textContent="可先阅读原文。使用一键启动并由队长接入与清单相符的模型，即可开始三维练习。";
+    $("load-text").textContent="可先阅读原文。请核对模型清单与资产文件完整性后刷新，即可开始三维练习。";
     $("stage-state").textContent="原文阅读";
     $("asset-note").textContent="男模 · "+statusText(release,"male")+"　/　女模 · "+statusText(release,"female");
     updateControls();

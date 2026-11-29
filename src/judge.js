@@ -5,7 +5,8 @@ readRelease().then(release => {
   for (const link of document.querySelectorAll("[data-report]")) {
     link.href = "./data/verification/" + link.dataset.report + ".json";
   }
-  document.getElementById("local-reports").hidden = false;
+  const box = document.getElementById("local-reports");
+  if (box) box.hidden = false;
 });
 
 const buttons = [...document.querySelectorAll('[data-task]')];
