@@ -4,21 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
-  <meta name="description" content="络象经纬三维中医经络教学与评测平台：临床带教台、复诊与方药复核、三维解剖图谱、阳气三维课堂、时序推演与教研评测。" />
-  <title>络象经纬 · 中医三维经络教学平台</title>
-  <link rel="stylesheet" href="showcase.css?v=20261129motion" />
+  <meta name="description" content="络象经纬：沉浸式深空星图与中医知识图谱三维教学平台入口，联通临床带教、复诊方药、三维解剖与阳气课堂。" />
+  <title>络象经纬 · 中医三维经络与知识星图平台</title>
+  <link rel="stylesheet" href="showcase.css?v=20261129cosmos" />
 </head>
-<body class="dm-body">
-  <div id="scroll-progress" class="dm-progress" aria-hidden="true"></div>
+<body class="cs-body">
+  <div id="scroll-progress" class="cs-progress" aria-hidden="true"></div>
 
-  <!-- 清晰克制的吸顶导航 -->
-  <header class="dm-header" id="dm-header">
-    <a class="dm-brand" href="showcase.html">
-      <span class="dm-seal" aria-hidden="true">络</span>
+  <!-- 悬浮透明星际顶栏（画面简洁、字号清晰） -->
+  <header class="cs-header" id="cs-header">
+    <a class="cs-brand" href="showcase.html">
+      <span class="cs-seal" aria-hidden="true">络</span>
       <strong>络象经纬</strong>
     </a>
 
-    <nav class="dm-nav" aria-label="平台导航">
+    <nav class="cs-nav" aria-label="平台导航">
       <a href="index.html">三维教学</a>
       <a href="structure.html">人体结构</a>
       <a href="yangqi.html">阳气课堂</a>
@@ -30,333 +30,100 @@
       <a href="judge.html">评委速览</a>
     </nav>
 
-    <a class="dm-header-cta" href="lab.html">进入带教台 ↗</a>
+    <a class="cs-header-cta" href="lab.html">进入带教台 ↗</a>
   </header>
 
-  <!-- 首屏：清晰品牌主标 + 全宽 Design-to-Motion 活态产品交互剧场（不与三维教学页重复模型） -->
-  <section class="dm-hero" aria-label="络象经纬平台核心演进剧场">
-    <div class="dm-shell">
-      <!-- 顶部有序抬头：左清晰大标题，右高对比主操作 -->
-      <div class="dm-hero-head">
-        <div class="dm-title-block">
-          <div class="dm-kicker">
-            <i aria-hidden="true"></i>
-            <span>B3 科技发明 · 纯本地零安装离线课堂原型</span>
-          </div>
-          <h1 class="dm-main-title">
-            <span class="dm-brand-big">络象经纬</span>
-            <span class="dm-brand-tag">中医三维经络教学与临床实训平台</span>
-          </h1>
-        </div>
+  <!-- 全屏宇宙星空 × 交互式中医知识星图进入界面（100dvh，彻底告别“大字+配图”） -->
+  <section class="cs-portal" id="cs-portal" aria-label="络象经纬深空知识星图入口">
+    <!-- 实时 60fps 宇宙星空 + 可悬停/拖动/点击的中医知识图谱星群 Canvas -->
+    <canvas id="cosmos-canvas" class="cs-canvas" aria-label="交互式中医经络与脏腑知识星图画布"></canvas>
 
-        <div class="dm-hero-actions">
-          <a class="dm-btn-primary" href="lab.html">
-            <span>进入临床带教台</span>
-            <i aria-hidden="true">→</i>
-          </a>
-          <a class="dm-btn-outline" href="index.html?demo=1">打开三维工作台</a>
-          <a class="dm-btn-outline" href="structure.html?defense=1">▶ 5 分钟答辩接力</a>
-        </div>
+    <!-- 柔和深空星云氛围光层 -->
+    <div class="cs-nebula" aria-hidden="true"></div>
+
+    <!-- 中央纯净星门主视觉（无任何方框遮挡，纯白高对比度，清晰通透） -->
+    <div class="cs-center-focal">
+      <p class="cs-eyebrow">
+        <i aria-hidden="true"></i>
+        <span>中医经络知识图谱 · 三维临床教学平台 · 纯本地离线</span>
+      </p>
+
+      <h1 class="cs-masthead">络 象 经 纬</h1>
+
+      <p class="cs-subtitle">
+        以星图贯通脏腑、十四经、361 国标经穴与经典方药；悬停或拖动任意星点即可探索关联脉络，一键进入三维课堂。
+      </p>
+
+      <div class="cs-portal-actions">
+        <a class="cs-btn-light" href="lab.html">
+          <span>进入临床带教台</span>
+          <i aria-hidden="true">→</i>
+        </a>
+        <a class="cs-btn-glass" href="index.html?demo=1">三维教学工作台</a>
+        <a class="cs-btn-glass" href="structure.html?defense=1">▶ 5 分钟答辩接力</a>
+      </div>
+    </div>
+
+    <!-- 选中/悬停星点时浮现的极简星图知识卡片（平时隐藏，绝不杂乱） -->
+    <div class="cs-node-card" id="cs-node-card" hidden aria-live="polite">
+      <div class="nc-head">
+        <span class="nc-type" id="nc-type">经穴</span>
+        <button type="button" class="nc-close" id="nc-close" aria-label="关闭节点详情">✕</button>
+      </div>
+      <h3 id="nc-title">太渊 LU9</h3>
+      <p id="nc-desc">手太阴肺经原穴，腕掌侧横纹桡侧端。</p>
+      <div class="nc-links" id="nc-links"></div>
+      <a class="nc-jump" id="nc-jump" href="lab.html#LU9">前往对应模块体验 ↗</a>
+    </div>
+
+    <!-- 底部极简悬浮星图滤镜与自检栏（单条通透，零杂乱堆积） -->
+    <div class="cs-bottom-bar">
+      <div class="cs-lens-tabs" role="tablist" aria-label="筛选中医知识星图谱系">
+        <button type="button" class="cs-lens is-active" role="tab" aria-selected="true" data-lens="all">全部星图</button>
+        <button type="button" class="cs-lens" role="tab" aria-selected="false" data-lens="meridian">经络腧穴</button>
+        <button type="button" class="cs-lens" role="tab" aria-selected="false" data-lens="organ">脏腑气机</button>
+        <button type="button" class="cs-lens" role="tab" aria-selected="false" data-lens="formula">证型方药</button>
       </div>
 
-      <!-- 核心亮点：全宽 Design-to-Motion 四幕活态交互剧场（组件自动演绎真实教学闭环） -->
-      <div class="dm-theater" id="dm-theater">
-        <!-- 顶部四幕切换控制条（带实时动画进度线，字大清晰） -->
-        <div class="dm-scene-tabs" role="tablist" aria-label="切换平台核心动效演示">
-          <button type="button" class="dm-tab is-active" role="tab" aria-selected="true" data-scene="0">
-            <span class="tab-no">01</span>
-            <span class="tab-label">临床带教 · 换角复点</span>
-            <span class="tab-bar" aria-hidden="true"><i></i></span>
-          </button>
-          <button type="button" class="dm-tab" role="tab" aria-selected="false" data-scene="1">
-            <span class="tab-no">02</span>
-            <span class="tab-label">复诊对比 · 方药核查</span>
-            <span class="tab-bar" aria-hidden="true"><i></i></span>
-          </button>
-          <button type="button" class="dm-tab" role="tab" aria-selected="false" data-scene="2">
-            <span class="tab-no">03</span>
-            <span class="tab-label">十二时辰 · 卫气枢机</span>
-            <span class="tab-bar" aria-hidden="true"><i></i></span>
-          </button>
-          <button type="button" class="dm-tab" role="tab" aria-selected="false" data-scene="3">
-            <span class="tab-no">04</span>
-            <span class="tab-label">50,854 药材 · 溯源核验</span>
-            <span class="tab-bar" aria-hidden="true"><i></i></span>
-          </button>
-        </div>
+      <a class="cs-scroll-down" href="#directory-title" aria-label="向下查看平台九大模块">
+        <span>探索九大模块</span>
+        <i aria-hidden="true">↓</i>
+      </a>
 
-        <!-- 活态舞台容器：四幕无缝动效演绎 -->
-        <div class="dm-stage-viewport">
-          <!-- SCENE 01: 临床带教与换视角点穴考核动效 -->
-          <div class="dm-scene is-active" data-scene-panel="0">
-            <div class="scene-copy">
-              <span class="scene-badge">ACT 01 · CLINICAL POINTING</span>
-              <h2>带教三维示教，学生换视角独立复点</h2>
-              <p>教师在体表经脉标定局灶示教点，切换到学生视口自动隐藏提示；学生点击复点后，系统即时计算两点空间偏差并对照 GB/T 12346 经穴出处。</p>
-              <div class="scene-meta-row">
-                <span><b>361</b> 条国标经穴出处</span>
-                <span><b>390</b> 条备课素材</span>
-              </div>
-              <a class="scene-launch" href="lab.html#LU9">立即进入临床带教台 ↗</a>
-            </div>
-
-            <div class="scene-canvas motion-lab" aria-hidden="true">
-              <div class="ml-grid"></div>
-              <div class="ml-topbar">
-                <span class="ml-pill-live"><i></i> 手太阴肺经 · 太渊 LU9</span>
-                <span class="ml-angle" id="ml-angle">视角 38° → 112°</span>
-              </div>
-
-              <!-- 精密体表经脉与双点测距动态 SVG -->
-              <svg class="ml-svg" viewBox="0 0 460 260" fill="none">
-                <defs>
-                  <linearGradient id="merGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.25"/>
-                    <stop offset="50%" stop-color="#2dd4bf" stop-opacity="1"/>
-                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.9"/>
-                  </linearGradient>
-                </defs>
-                <!-- 腕部经脉参考流线 -->
-                <path class="ml-meridian-bg" d="M 38 220 C 110 190, 165 162, 232 132 C 296 102, 360 72, 424 38" stroke="rgba(45,212,191,0.22)" stroke-width="6" stroke-linecap="round"/>
-                <path class="ml-meridian-flow" d="M 38 220 C 110 190, 165 162, 232 132 C 296 102, 360 72, 424 38" stroke="url(#merGrad)" stroke-width="2.6" stroke-linecap="round"/>
-                <!-- 辅助骨性标志参考标尺 -->
-                <line x1="172" y1="68" x2="292" y2="196" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
-                <circle cx="232" cy="132" r="56" stroke="rgba(45,212,191,0.2)" stroke-dasharray="3 5"/>
-                <circle cx="232" cy="132" r="28" stroke="rgba(245,158,11,0.32)"/>
-
-                <!-- 教师金标点 -->
-                <circle class="ml-pulse-ring" cx="232" cy="132" r="10" stroke="#f59e0b" stroke-width="1.8"/>
-                <circle cx="232" cy="132" r="6" fill="#f59e0b"/>
-                <text x="244" y="122" fill="#fde68a" font-size="11" font-weight="700">教师示教点 · 太渊 LU9</text>
-
-                <!-- 偏差连线与学生落点（动画触发） -->
-                <line class="ml-caliper" x1="232" y1="132" x2="252" y2="148" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 2"/>
-                <circle class="ml-student-dot" cx="252" cy="148" r="5.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.6"/>
-                <text class="ml-student-label" x="262" y="162" fill="#bae6fd" font-size="11" font-weight="700">学生复点</text>
-
-                <!-- 动态模拟指针 -->
-                <g class="ml-cursor">
-                  <path d="M0 0 L0 16 L4.5 12.5 L8 19 L10.5 17.8 L7 11.2 L12.5 11.2 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
-                </g>
-              </svg>
-
-              <div class="ml-result-bar">
-                <div class="ml-metric">
-                  <span>空间偏差</span>
-                  <strong class="ml-dev-val">2.8 mm</strong>
-                </div>
-                <div class="ml-metric">
-                  <span>复点判定</span>
-                  <strong class="ml-pass-val">精准达标 ✓</strong>
-                </div>
-                <div class="ml-progress-wrap">
-                  <span>本次得分</span>
-                  <div class="ml-score-track"><i class="ml-score-fill"></i></div>
-                  <b>94</b>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- SCENE 02: 复诊四诊与方药差异动效 -->
-          <div class="dm-scene" data-scene-panel="1">
-            <div class="scene-copy">
-              <span class="scene-badge">ACT 02 · FOLLOW-UP &amp; FORMULA DIFF</span>
-              <h2>首诊与复诊并排对照，方药加减一目了然</h2>
-              <p>基于 HL7 FHIR R4 脱敏教学病例，将两次问诊的症候演变、选穴取舍与经典方剂加减结构化并排呈现，辅助课堂思辨复盘。</p>
-              <div class="scene-meta-row">
-                <span><b>FHIR R4</b> 脱敏契约</span>
-                <span><b>10</b> 首经典方例</span>
-              </div>
-              <a class="scene-launch" href="clinic.html">打开复诊与方药工作台 ↗</a>
-            </div>
-
-            <div class="scene-canvas motion-clinic" aria-hidden="true">
-              <div class="mc-header">
-                <span class="mc-tag">HL7 FHIR R4 · 脱敏教学病例</span>
-                <span class="mc-sync"><i></i> 差异自动比对</span>
-              </div>
-
-              <div class="mc-columns">
-                <div class="mc-col mc-visit-1">
-                  <div class="mc-col-title"><b>首诊记录</b><span>Day 01</span></div>
-                  <div class="mc-item"><span>主症</span><b>畏寒肢冷 · 腰膝酸软</b></div>
-                  <div class="mc-item"><span>舌脉</span><b>舌淡苔白 · 脉沉弱</b></div>
-                  <div class="mc-item"><span>教学证型</span><b>肾阳虚示例</b></div>
-                </div>
-
-                <div class="mc-arrow-mid">
-                  <span>演进</span>
-                  <i>→</i>
-                </div>
-
-                <div class="mc-col mc-visit-2">
-                  <div class="mc-col-title"><b>复诊核查</b><span>Day 14</span></div>
-                  <div class="mc-item is-improved"><span>主症演变</span><b>手足转温 · 夜尿 4→2 次</b></div>
-                  <div class="mc-item is-added"><span>增选经穴</span><b>+ 太溪 KI3 · 命门 GV4</b></div>
-                  <div class="mc-item is-ref"><span>经典方参照</span><b>金匮肾气丸例（教学）</b></div>
-                </div>
-              </div>
-
-              <div class="mc-diff-strip">
-                <span class="diff-chip plus">+ 调补选穴 2 处</span>
-                <span class="diff-chip ok">✓ 仅教学演示 · 无剂量处方</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- SCENE 03: 十二时辰卫气与气机升降动效 -->
-          <div class="dm-scene" data-scene-panel="2">
-            <div class="scene-copy">
-              <span class="scene-badge">ACT 03 · CHRONOBIOLOGY &amp; QI FLOW</span>
-              <h2>《灵枢》十二时辰流注与左肝右肺升降枢机</h2>
-              <p>将抽象的昼阳夜阴卫气运行与中焦气机升降转化为直观的时序节律，点击任意时辰节点即可联动三维经脉并展开经典原文。</p>
-              <div class="scene-meta-row">
-                <span><b>12</b> 时辰昼夜节律</span>
-                <span><b>3</b> 节三维阳气课</span>
-              </div>
-              <a class="scene-launch" href="yangqi.html">进入阳气三维课堂 ↗</a>
-            </div>
-
-            <div class="scene-canvas motion-yangqi" aria-hidden="true">
-              <div class="my-dial-wrap">
-                <svg class="my-dial" viewBox="0 0 260 260" fill="none">
-                  <circle cx="130" cy="130" r="106" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
-                  <circle cx="130" cy="130" r="76" stroke="rgba(45,212,191,0.28)" stroke-dasharray="4 6"/>
-                  <!-- 昼阳弧 / 夜阴弧 -->
-                  <path d="M 130 24 A 106 106 0 0 1 130 236" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
-                  <path d="M 130 236 A 106 106 0 0 1 130 24" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
-                  <!-- 动态巡行光点 -->
-                  <g class="my-orbit-group">
-                    <circle cx="130" cy="24" r="7" fill="#fde68a" stroke="#f59e0b" stroke-width="2.5"/>
-                  </g>
-                  <!-- 中央左升右降双弧 -->
-                  <path class="my-rise-arc" d="M 100 162 C 82 140, 82 118, 102 96" stroke="#34d399" stroke-width="2.6" stroke-linecap="round"/>
-                  <path class="my-desc-arc" d="M 160 96 C 178 118, 178 140, 158 162" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
-                  <text x="130" y="126" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="700">中焦枢机</text>
-                  <text x="130" y="144" text-anchor="middle" fill="#94a3b8" font-size="10.5">左肝升 · 右肺降</text>
-                  <text x="130" y="16" text-anchor="middle" fill="#fde68a" font-size="10">午 · 阳盛</text>
-                  <text x="130" y="252" text-anchor="middle" fill="#7dd3fc" font-size="10">子 · 阴极</text>
-                  <text x="246" y="134" text-anchor="middle" fill="#fcd34d" font-size="10">酉</text>
-                  <text x="14" y="134" text-anchor="middle" fill="#6ee7b7" font-size="10">卯</text>
-                </svg>
-              </div>
-
-              <div class="my-cards">
-                <div class="my-card active-y">
-                  <span>昼行阳分 · 平旦至日入</span>
-                  <b>太阳 → 少阳 → 阳明 循经布散</b>
-                </div>
-                <div class="my-card active-i">
-                  <span>夜行阴分 · 日入至平旦</span>
-                  <b>肾 → 心 → 肺 → 肝 → 脾 五脏相传</b>
-                </div>
-                <div class="my-quote">《素问·刺禁论》：肝生于左，肺藏于右，脾为之使，胃为之市。</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- SCENE 04: 50,854 条药材检索与 SHA-256 溯源动效 -->
-          <div class="dm-scene" data-scene-panel="3">
-            <div class="scene-copy">
-              <span class="scene-badge">ACT 04 · VERIFIABLE HERB ARCHIVE</span>
-              <h2>50,854 条离线原文检索，原行号与指纹可核对</h2>
-              <p>纯前端离线检索中草药目录，每条记录保留原始数据源行号、SHA-256 哈希核验与同名异条差异对照，并可反查教学经典方剂。</p>
-              <div class="scene-meta-row">
-                <span><b>50,854</b> 条目录记录</span>
-                <span><b>SHA-256</b> 资产指纹</span>
-              </div>
-              <a class="scene-launch" href="herbs.html?q=%E9%BB%84%E8%8A%AA">检索中草药资料库 ↗</a>
-            </div>
-
-            <div class="scene-canvas motion-herbs" aria-hidden="true">
-              <div class="mh-search-box">
-                <span class="mh-search-icon">⌕</span>
-                <span class="mh-typing">黄芪 · 补气升阳</span>
-                <span class="mh-caret"></span>
-                <span class="mh-hits">命中 28 条同源记录</span>
-              </div>
-
-              <div class="mh-results">
-                <div class="mh-row mh-r1">
-                  <span class="mh-lineno">#01428</span>
-                  <b>黄芪</b>
-                  <span class="mh-props">味甘 · 性微温 · 归脾、肺经</span>
-                  <span class="mh-hash">SHA-256 ✓</span>
-                </div>
-                <div class="mh-row mh-r2">
-                  <span class="mh-lineno">#09215</span>
-                  <b>炙黄芪</b>
-                  <span class="mh-props">益气补中 · 同名炮制差异对照</span>
-                  <span class="mh-hash">反查经典方</span>
-                </div>
-                <div class="mh-row mh-r3">
-                  <span class="mh-lineno">#24107</span>
-                  <b>生黄芪</b>
-                  <span class="mh-props">固表止汗 · 利水消肿 · 脱毒排脓</span>
-                  <span class="mh-hash">纯本地离线</span>
-                </div>
-              </div>
-
-              <div class="mh-footer">
-                <span>零外网请求 · 课堂断网即查</span>
-                <b>教学检索 · 不荐药无剂量</b>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 紧贴剧场下方的清晰规模刻度与 SHA-256 自检条 -->
-      <div class="dm-metrics-strip" aria-label="平台内容规模">
-        <a class="dm-metric" href="#directory-title">
-          <strong id="stat-tools" data-target="9">9</strong>
-          <span>可交互模块</span>
-        </a>
-        <a class="dm-metric" href="lab.html#source-library">
-          <strong id="stat-points" data-target="361">361</strong>
-          <span>国标经穴出处</span>
-        </a>
-        <a class="dm-metric" href="yangqi.html">
-          <strong id="stat-lessons" data-target="3">3</strong>
-          <span>阳气三维专题</span>
-        </a>
-        <a class="dm-metric" href="teacher.html#knowledge">
-          <strong id="stat-patterns" data-target="6">6</strong>
-          <span>教学示范证型</span>
-        </a>
-        <a class="dm-metric" href="teacher.html#knowledge">
-          <strong id="stat-formulas" data-target="10">10</strong>
-          <span>经典方剂示例</span>
-        </a>
-        <a class="dm-metric" href="herbs.html">
-          <strong id="stat-herbs" data-target="50854">50,854</strong>
-          <span>药材目录记录</span>
-        </a>
-      </div>
-
-      <details class="dm-release" id="model-release">
+      <details class="cs-release" id="model-release">
         <summary>
           <span class="rel-dot" aria-hidden="true"></span>
-          <b>三维资产完整性自检（SHA-256）</b>
-          <span data-model-summary>正在核对…</span>
+          <b>SHA-256</b>
+          <span data-model-summary>核验中…</span>
         </summary>
-        <p>按平台发布清单实时核对男女三维解剖模型与经脉曲线文件，全站纯浏览器离线解析，不上传任何数据。</p>
-        <ul></ul>
+        <div class="cs-release-pop">
+          <p>按发布清单实时核对男女三维模型与经脉曲线文件，全站纯浏览器离线运行。</p>
+          <ul></ul>
+        </div>
       </details>
     </div>
   </section>
 
-  <!-- 正文：九大模块动感目录 + 交互式四步时间轨 + 证据与边界台账 -->
-  <main class="dm-main">
-    <!-- 01 · 九大模块全宽幕布扫掠目录 -->
-    <section class="dm-section" aria-labelledby="directory-title">
-      <div class="dm-sec-head">
+  <!-- 统一深空观测站风格的正文：规模刻度 + 九大模块星轨目录 + 四步闭环 + 核验台账 -->
+  <main class="cs-main">
+    <!-- 简洁高对比度规模刻度条 -->
+    <section class="cs-stats-row" aria-label="平台内容规模">
+      <a class="cs-stat" href="#directory-title"><strong id="stat-tools" data-target="9">9</strong><span>可交互模块</span></a>
+      <a class="cs-stat" href="lab.html#source-library"><strong id="stat-points" data-target="361">361</strong><span>国标经穴出处</span></a>
+      <a class="cs-stat" href="yangqi.html"><strong id="stat-lessons" data-target="3">3</strong><span>阳气三维专题</span></a>
+      <a class="cs-stat" href="teacher.html#knowledge"><strong id="stat-patterns" data-target="6">6</strong><span>教学示范证型</span></a>
+      <a class="cs-stat" href="teacher.html#knowledge"><strong id="stat-formulas" data-target="10">10</strong><span>经典方剂示例</span></a>
+      <a class="cs-stat" href="herbs.html"><strong id="stat-herbs" data-target="50854">50,854</strong><span>药材目录记录</span></a>
+    </section>
+
+    <!-- 01 · 九大模块星轨目录 -->
+    <section class="cs-section" aria-labelledby="directory-title">
+      <div class="cs-sec-head">
         <div>
-          <span class="dm-sec-no">01 / 功能总览</span>
+          <span class="cs-sec-no">01 / PLATFORM MODULES</span>
           <h2 id="directory-title">九大可交互教学与实训模块</h2>
         </div>
-        <div class="dm-filter-tabs" role="tablist" aria-label="按教学环节筛选模块">
+        <div class="cs-filter-tabs" role="tablist" aria-label="按教学环节筛选模块">
           <button type="button" role="tab" aria-selected="true" data-filter="all">全部 (9)</button>
           <button type="button" role="tab" aria-selected="false" data-filter="3d">三维解剖与经络</button>
           <button type="button" role="tab" aria-selected="false" data-filter="clinic">临床带教与方药</button>
@@ -439,14 +206,14 @@
       </div>
     </section>
 
-    <!-- 02 · 四步课堂闭环（交互式动感时间轨） -->
-    <section class="dm-section" aria-labelledby="loop-title">
-      <div class="dm-sec-head">
+    <!-- 02 · 四步课堂闭环（光轨交互时间轴） -->
+    <section class="cs-section" aria-labelledby="loop-title">
+      <div class="cs-sec-head">
         <div>
-          <span class="dm-sec-no">02 / 教学闭环</span>
+          <span class="cs-sec-no">02 / CLASSROOM LOOP</span>
           <h2 id="loop-title">四步闭环：从空间示教到可量化讲评</h2>
         </div>
-        <p class="dm-sec-note">点击下方任意环节切换详情，全流程支持课堂断网离线运行。</p>
+        <p class="cs-sec-note">点击任意环节切换详情，全流程支持课堂断网离线运行。</p>
       </div>
 
       <div class="loop-track" id="loop-track">
@@ -487,7 +254,7 @@
               <b id="loop-metric-val">390</b>
               <span id="loop-metric-label">条结构化三维备课素材</span>
             </div>
-            <a class="dm-btn-primary" id="loop-cta" href="lab.html">
+            <a class="cs-btn-light" id="loop-cta" href="lab.html">
               <span id="loop-cta-text">进入临床带教台</span>
               <i aria-hidden="true">→</i>
             </a>
@@ -497,13 +264,13 @@
     </section>
 
     <!-- 03 · 证据台账与学术边界 -->
-    <section class="dm-section" aria-labelledby="ledger-title">
-      <div class="dm-sec-head">
+    <section class="cs-section" aria-labelledby="ledger-title">
+      <div class="cs-sec-head">
         <div>
-          <span class="dm-sec-no">03 / 实证与边界</span>
+          <span class="cs-sec-no">03 / EVIDENCE &amp; BOUNDARIES</span>
           <h2 id="ledger-title">先摆可核验证据，严守医学与学术边界</h2>
         </div>
-        <a class="dm-link-arrow" href="judge.html">查看完整评委速览页 ↗</a>
+        <a class="cs-link-arrow" href="judge.html">查看完整评委速览页 ↗</a>
       </div>
 
       <div class="ledger-grid">
@@ -526,19 +293,19 @@
         </article>
       </div>
 
-      <div class="dm-compliance-strip">
+      <div class="cs-compliance-strip">
         <p><strong>资产与许可说明</strong> — 人体三维解剖资产衍生自 BodyParts3D 4.0（CC BY-SA 2.1 Japan）及比例重建教学网格，男女体型与脏器位置持续接受专业审阅；全站浏览器本地解析，零用户隐私上传。</p>
         <a href="judge.html#boundaries">完整边界声明 ↗</a>
       </div>
     </section>
   </main>
 
-  <footer class="dm-footer">
+  <footer class="cs-footer">
     <span>络象经纬 · 中医阴阳二气与经络三维教学评测平台</span>
     <span>BodyParts3D CC BY-SA 2.1 Japan · 代码 MIT · Three.js MIT</span>
   </footer>
 
-  <script type="module" src="src/showcase.js?v=20261129motion"></script>
-  <script type="module" src="src/defense-guide.js?v=20261129motion"></script>
+  <script type="module" src="src/showcase.js?v=20261129cosmos"></script>
+  <script type="module" src="src/defense-guide.js?v=20261129cosmos"></script>
 </body>
 </html>

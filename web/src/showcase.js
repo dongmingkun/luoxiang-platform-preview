@@ -5,7 +5,7 @@ import { PATTERNS, FORMULAS } from "./knowledge.js";
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* 1. 模型完整性 SHA-256 指纹核验 + 真实内容计数 */
+/* 1. 模型 SHA-256 指纹核验 + 真实数据规模 */
 showRelease(document.getElementById("model-release"));
 
 function setStat(id, count) {
@@ -25,76 +25,378 @@ fetch("./data/herbs/quality.json")
   })
   .catch(() => {});
 
-/* 2. 顶部滚动进度条与导航态 */
+/* 2. 顶部滚动条与透明星际顶栏状态 */
 const progressBar = document.getElementById("scroll-progress");
-const headerEl = document.getElementById("dm-header");
+const headerEl = document.getElementById("cs-header");
 function updateScroll() {
   const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
   if (progressBar) progressBar.style.width = `${pct.toFixed(2)}%`;
-  if (headerEl) headerEl.classList.toggle("is-scrolled", window.scrollY > 20);
+  if (headerEl) headerEl.classList.toggle("is-scrolled", window.scrollY > 30);
 }
 window.addEventListener("scroll", updateScroll, { passive: true });
 updateScroll();
 
-/* 3. 四幕 Design-to-Motion 活态产品剧场轮播控制 */
-const theater = document.getElementById("dm-theater");
-const sceneTabs = [...document.querySelectorAll(".dm-tab")];
-const scenePanels = [...document.querySelectorAll("[data-scene-panel]")];
-const CYCLE_MS = 6000;
-let activeScene = 0;
-let cycleTimer = 0;
-let isHovered = false;
+/* ==========================================================================
+ * 3. 全屏宇宙星空 × 交互式中医知识星图 Canvas 引擎
+ *    - 3D 视差微星背景 + 天球经纬轨道环
+ *    - 真实中医知识图谱语义星点（经络/腧穴/脏腑/证型/经典方/药材）
+ *    - 环绕中央星门自由排布，避开中心文字区，支持悬停高亮、拖动与点击查阅
+ * ========================================================================== */
+const GRAPH_NODES = [
+  // 左翼 · 经络与腧穴星群
+  { id: "LU", label: "手太阴肺经", cat: "meridian", type: "十二正经", color: "#5eead4", rx: 0.14, ry: 0.28, r: 7.5, href: "lab.html#LU9", desc: "起于中焦，下络大肠，循臂内上骨下廉入寸口，主宣发肃降。", links: ["太渊 LU9", "肺 · 主气", "黄芪"] },
+  { id: "LU9", label: "太渊 LU9", cat: "meridian", type: "国标经穴", color: "#fde68a", rx: 0.22, ry: 0.19, r: 6.2, href: "lab.html#LU9", desc: "手太阴肺经原穴、脉会，位于腕前区桡骨茎突与舟状骨之间。", links: ["手太阴肺经", "临床带教台", "GB/T 12346"] },
+  { id: "LI4", label: "合谷 LI4", cat: "meridian", type: "国标经穴", color: "#fde68a", rx: 0.09, ry: 0.44, r: 5.8, href: "lab.html", desc: "手阳明大肠经原穴，位于手背第 2 掌骨桡侧中点。", links: ["手太阴肺经", "临床带教台"] },
+  { id: "ST36", label: "足三里 ST36", cat: "meridian", type: "国标经穴", color: "#fde68a", rx: 0.16, ry: 0.62, r: 6.6, href: "lab.html", desc: "足阳明胃经合穴，外膝眼下 3 寸，中焦运化要穴。", links: ["脾胃居中", "黄芪", "补中益气汤"] },
+  { id: "SP6", label: "三阴交 SP6", cat: "meridian", type: "国标经穴", color: "#5eead4", rx: 0.11, ry: 0.77, r: 5.8, href: "lab.html", desc: "足太阴、少阴、厥阴三阴经交会穴，内踝尖上 3 寸。", links: ["足少阴肾经", "肾阳虚"] },
+  { id: "KI3", label: "太溪 KI3", cat: "meridian", type: "国标经穴", color: "#7dd3fc", rx: 0.24, ry: 0.79, r: 6.4, href: "clinic.html", desc: "足少阴肾经原穴，内踝尖与跟腱之间凹陷中。", links: ["足少阴肾经", "肾阳虚", "复诊方药"] },
 
-function activateScene(idx) {
-  activeScene = (idx + scenePanels.length) % scenePanels.length;
-  sceneTabs.forEach((tab, i) => {
-    const on = i === activeScene;
-    tab.classList.remove("is-active");
-    tab.setAttribute("aria-selected", String(on));
-    if (on) {
-      // 重置进度线动画
-      void tab.offsetWidth;
-      tab.classList.add("is-active");
+  // 顶部与底部星弧 · 脏腑气机星群
+  { id: "LUNG", label: "肺 · 右降", cat: "organ", type: "脏腑枢机", color: "#34d399", rx: 0.36, ry: 0.16, r: 7.0, href: "yangqi.html", desc: "《素问·刺禁论》肺藏于右，主气司呼吸、主宣发肃降。", links: ["手太阴肺经", "左肝右肺", "卫气昼夜"] },
+  { id: "LIVER", label: "肝 · 左升", cat: "organ", type: "脏腑枢机", color: "#34d399", rx: 0.64, ry: 0.16, r: 7.0, href: "yangqi.html", desc: "《素问·刺禁论》肝生于左，主疏泄调畅全身气机升降。", links: ["左肝右肺", "脾胃居中", "人体结构"] },
+  { id: "PIVOT", label: "左肝右肺", cat: "organ", type: "阳气课堂", color: "#5eead4", rx: 0.50, ry: 0.13, r: 7.6, href: "yangqi.html", desc: "气机圆运动纲领：肝木左升、肺金右降，脾胃居中斡旋。", links: ["肺 · 右降", "肝 · 左升", "脾胃居中"] },
+  { id: "SPLEEN", label: "脾胃居中", cat: "organ", type: "中焦枢纽", color: "#f6c96c", rx: 0.37, ry: 0.82, r: 6.8, href: "structure.html", desc: "后天之本、气血生化之源，升降之枢机。", links: ["足三里 ST36", "补中益气汤", "左肝右肺"] },
+  { id: "WEIQI", label: "卫气昼夜", cat: "organ", type: "十二时辰", color: "#f6c96c", rx: 0.63, ry: 0.82, r: 6.8, href: "yangqi.html", desc: "《灵枢·卫气行》昼行阳分三阳经，夜行阴分五脏相传。", links: ["肺 · 右降", "肾阳虚", "阳气课堂"] },
+
+  // 右翼 · 证型、经典方与药材星群
+  { id: "KIDNEY_M", label: "足少阴肾经", cat: "meridian", type: "十二正经", color: "#7dd3fc", rx: 0.84, ry: 0.25, r: 7.2, href: "index.html?demo=1", desc: "起于足小趾之下，贯脊属肾络膀胱，内寓元阴元阳。", links: ["太溪 KI3", "命门 GV4", "肾阳虚"] },
+  { id: "GV4", label: "命门 GV4", cat: "meridian", type: "督脉要穴", color: "#fde68a", rx: 0.76, ry: 0.19, r: 5.8, href: "index.html?demo=1", desc: "督脉温阳枢要，位于第 2 腰椎棘突下凹陷中。", links: ["足少阴肾经", "肾阳虚"] },
+  { id: "YANG_DEF", label: "肾阳虚", cat: "formula", type: "教学证型", color: "#f87171", rx: 0.88, ry: 0.44, r: 7.6, href: "index.html?demo=1&case=kidneyYang", desc: "教学标准证型案例：畏寒肢冷、腰膝酸软、舌淡脉沉弱。", links: ["金匮肾气丸例", "太溪 KI3", "命门 GV4", "复诊对照"] },
+  { id: "JINKUI", label: "金匮肾气丸例", cat: "formula", type: "经典方示例", color: "#c084fc", rx: 0.82, ry: 0.62, r: 6.8, href: "clinic.html", desc: "温补肾阳经典教学方例（仅作理论与组方对照，无剂量）。", links: ["肾阳虚", "肉桂 / 附子", "复诊对照"] },
+  { id: "BUZHONG", label: "补中益气汤例", cat: "formula", type: "经典方示例", color: "#c084fc", rx: 0.77, ry: 0.78, r: 6.2, href: "herbs.html?q=%E9%BB%84%E8%8A%AA", desc: "补中升阳经典教学方例，与黄芪、升麻等目录条目双向反查。", links: ["黄芪", "脾胃居中", "足三里 ST36"] },
+  { id: "HUANGQI", label: "黄芪 #01428", cat: "formula", type: "药材目录", color: "#5eead4", rx: 0.90, ry: 0.74, r: 6.2, href: "herbs.html?q=%E9%BB%84%E8%8A%AA", desc: "50,854 条本地离线药材目录示范条目，保留原行号与 SHA-256 校验。", links: ["补中益气汤例", "手太阴肺经", "足三里 ST36"] },
+];
+
+const GRAPH_EDGES = [
+  ["LU", "LU9"], ["LU", "LI4"], ["LU", "LUNG"], ["LU9", "LUNG"],
+  ["LUNG", "PIVOT"], ["LIVER", "PIVOT"], ["LIVER", "KIDNEY_M"],
+  ["PIVOT", "GV4"], ["ST36", "SPLEEN"], ["ST36", "SP6"], ["SP6", "KI3"],
+  ["SPLEEN", "KI3"], ["SPLEEN", "WEIQI"], ["WEIQI", "BUZHONG"],
+  ["KIDNEY_M", "GV4"], ["KIDNEY_M", "YANG_DEF"], ["GV4", "YANG_DEF"],
+  ["YANG_DEF", "JINKUI"], ["JINKUI", "BUZHONG"], ["JINKUI", "HUANGQI"],
+  ["BUZHONG", "HUANGQI"], ["LU", "ST36"], ["KI3", "YANG_DEF"],
+];
+
+function initCosmosGraph() {
+  const canvas = document.getElementById("cosmos-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const nodeCard = document.getElementById("cs-node-card");
+  const ncType = document.getElementById("nc-type");
+  const ncTitle = document.getElementById("nc-title");
+  const ncDesc = document.getElementById("nc-desc");
+  const ncLinks = document.getElementById("nc-links");
+  const ncJump = document.getElementById("nc-jump");
+  const ncClose = document.getElementById("nc-close");
+
+  let w = 0;
+  let h = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let activeLens = "all";
+  let hoveredNode = null;
+  let selectedNode = null;
+  let draggingNode = null;
+
+  const pointer = { x: 0, y: 0, nx: 0, ny: 0, active: false };
+  const smoothMouse = { nx: 0, ny: 0 };
+
+  // 深空背景恒星（三层景深）
+  const stars = Array.from({ length: 190 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    z: 0.25 + Math.random() * 0.95,
+    r: 0.5 + Math.random() * 1.4,
+    alpha: 0.22 + Math.random() * 0.62,
+    phase: Math.random() * Math.PI * 2,
+    tint: Math.random() > 0.78 ? "#99f6e4" : Math.random() > 0.68 ? "#fde68a" : "#e2eeff",
+  }));
+
+  // 知识星图运行态节点
+  const nodes = GRAPH_NODES.map(n => ({
+    ...n,
+    x: 0,
+    y: 0,
+    bx: 0,
+    by: 0,
+    ox: 0,
+    oy: 0,
+    vx: 0,
+    vy: 0,
+    phase: Math.random() * Math.PI * 2,
+  }));
+  const nodeById = new Map(nodes.map(n => [n.id, n]));
+  const edges = GRAPH_EDGES.map(([a, b]) => ({ a: nodeById.get(a), b: nodeById.get(b) })).filter(e => e.a && e.b);
+
+  function layoutNodes() {
+    const compact = w < 760;
+    for (const n of nodes) {
+      n.bx = n.rx * w;
+      n.by = compact ? 74 + n.ry * (h - 160) : 64 + n.ry * (h - 128);
+      if (!n.x) {
+        n.x = n.bx;
+        n.y = n.by;
+      }
+    }
+  }
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    w = Math.max(1, rect.width);
+    h = Math.max(1, rect.height);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    layoutNodes();
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function openNodeCard(node) {
+    selectedNode = node;
+    if (!nodeCard || !node) return;
+    ncType.textContent = node.type;
+    ncTitle.textContent = node.label;
+    ncDesc.textContent = node.desc;
+    ncJump.href = node.href;
+    ncLinks.replaceChildren();
+    for (const lk of node.links || []) {
+      const s = document.createElement("span");
+      s.textContent = lk;
+      ncLinks.append(s);
+    }
+    nodeCard.hidden = false;
+  }
+  ncClose?.addEventListener("click", () => {
+    selectedNode = null;
+    if (nodeCard) nodeCard.hidden = true;
+  });
+
+  function hitTest(px, py) {
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const n = nodes[i];
+      if (Math.hypot(px - n.x, py - n.y) <= Math.max(20, n.r + 14)) return n;
+    }
+    return null;
+  }
+
+  let downPos = null;
+  canvas.addEventListener("pointermove", e => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+    pointer.nx = (pointer.x / w - 0.5) * 2;
+    pointer.ny = (pointer.y / h - 0.5) * 2;
+    pointer.active = true;
+
+    if (draggingNode) {
+      draggingNode.ox = pointer.x - draggingNode.bx;
+      draggingNode.oy = pointer.y - draggingNode.by;
+      return;
+    }
+    hoveredNode = hitTest(pointer.x, pointer.y);
+    canvas.style.cursor = hoveredNode ? "pointer" : "default";
+  });
+
+  canvas.addEventListener("pointerdown", e => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    downPos = { x: px, y: py };
+    const hit = hitTest(px, py);
+    if (hit) {
+      draggingNode = hit;
+      canvas.setPointerCapture?.(e.pointerId);
     }
   });
-  scenePanels.forEach((panel, i) => {
-    panel.classList.toggle("is-active", i === activeScene);
+
+  canvas.addEventListener("pointerup", e => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const moved = downPos ? Math.hypot(px - downPos.x, py - downPos.y) : 99;
+    if (draggingNode && moved < 6) {
+      openNodeCard(draggingNode);
+    }
+    draggingNode = null;
+    downPos = null;
+  });
+
+  canvas.addEventListener("pointerleave", () => {
+    pointer.active = false;
+    hoveredNode = null;
+    draggingNode = null;
+  });
+
+  document.querySelectorAll("[data-lens]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeLens = btn.dataset.lens;
+      document.querySelectorAll("[data-lens]").forEach(b => {
+        const on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+    });
+  });
+
+  function isRelated(node, focus) {
+    if (!focus) return false;
+    if (node === focus) return true;
+    return edges.some(e => (e.a === focus && e.b === node) || (e.b === focus && e.a === node));
+  }
+
+  let raf = 0;
+  function render(now) {
+    const t = now * 0.001;
+    ctx.clearRect(0, 0, w, h);
+
+    // 平滑视差跟踪
+    smoothMouse.nx += ((pointer.active ? pointer.nx : 0) - smoothMouse.nx) * 0.05;
+    smoothMouse.ny += ((pointer.active ? pointer.ny : 0) - smoothMouse.ny) * 0.05;
+
+    // 1. 绘制深空微星与 3D 视差漂移
+    for (const s of stars) {
+      const sx = ((s.x * w - smoothMouse.nx * 26 * s.z) % w + w) % w;
+      const sy = ((s.y * h - smoothMouse.ny * 18 * s.z) % h + h) % h;
+      const twinkle = reduceMotion ? 0.8 : 0.55 + 0.45 * Math.sin(t * 1.4 + s.phase);
+      ctx.globalAlpha = s.alpha * twinkle;
+      ctx.fillStyle = s.tint;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 2. 绘制极细天球经纬轨道环（居中环绕，极度克制优雅）
+    const cx = w * 0.5 - smoothMouse.nx * 10;
+    const cy = h * 0.49 - smoothMouse.ny * 8;
+    const baseR = Math.min(w, h) * 0.37;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = "rgba(186, 214, 242, 0.075)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(94, 234, 212, 0.09)";
+    ctx.setLineDash([4, 10]);
+    ctx.rotate(reduceMotion ? 0 : t * 0.045);
+    ctx.beginPath();
+    ctx.arc(0, 0, baseR * 1.24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 3. 更新中医知识星点弹性物理位置
+    for (const n of nodes) {
+      if (n !== draggingNode) {
+        n.ox *= 0.94;
+        n.oy *= 0.94;
+      }
+      const floatX = reduceMotion ? 0 : Math.sin(t * 0.75 + n.phase) * 7;
+      const floatY = reduceMotion ? 0 : Math.cos(t * 0.65 + n.phase * 1.3) * 6;
+      const targetX = n.bx + n.ox + floatX - smoothMouse.nx * 16;
+      const targetY = n.by + n.oy + floatY - smoothMouse.ny * 12;
+      n.x += (targetX - n.x) * 0.14;
+      n.y += (targetY - n.y) * 0.14;
+    }
+
+    const focus = hoveredNode || selectedNode;
+
+    // 4. 绘制星图脉络连线与沿线光点脉冲
+    for (let i = 0; i < edges.length; i++) {
+      const { a, b } = edges[i];
+      const matchLens = activeLens === "all" || a.cat === activeLens || b.cat === activeLens;
+      const matchFocus = !focus || a === focus || b === focus;
+
+      let alpha = 0.16;
+      if (!matchLens) alpha = 0.04;
+      else if (focus) alpha = matchFocus ? 0.68 : 0.06;
+
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = matchFocus && focus
+        ? `rgba(94, 234, 212, ${alpha})`
+        : `rgba(165, 206, 238, ${alpha})`;
+      ctx.lineWidth = matchFocus && focus ? 1.5 : 1;
+      ctx.stroke();
+
+      // 沿线星光微脉冲
+      if (!reduceMotion && matchLens && (!focus || matchFocus)) {
+        const u = (t * 0.24 + i * 0.17) % 1;
+        const px = a.x + (b.x - a.x) * u;
+        const py = a.y + (b.y - a.y) * u;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(246, 201, 108, ${focus ? 0.85 : 0.42})`;
+        ctx.fill();
+      }
+    }
+
+    // 5. 绘制知识图谱星点与清晰标签
+    const showLabels = w >= 640;
+    for (const n of nodes) {
+      const matchLens = activeLens === "all" || n.cat === activeLens;
+      const focused = isRelated(n, focus);
+      const isPrimary = n === focus;
+      const dim = (!matchLens) || (focus && !focused);
+
+      // 外围柔光晕
+      const glowR = isPrimary ? n.r * 3.8 : n.r * 2.5;
+      const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, glowR);
+      grad.addColorStop(0, n.color);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = dim ? 0.1 : isPrimary ? 0.55 : 0.28;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 核心星点
+      ctx.globalAlpha = dim ? 0.24 : 1;
+      ctx.fillStyle = isPrimary ? "#ffffff" : n.color;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, isPrimary ? n.r + 2 : n.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isPrimary) {
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r + 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 清晰星点名称标签
+      if (showLabels && (!dim || isPrimary)) {
+        ctx.font = `${isPrimary ? "700 13px" : "600 12px"} "PingFang SC", "Microsoft YaHei", sans-serif`;
+        ctx.fillStyle = isPrimary ? "#ffffff" : "rgba(226, 238, 250, 0.86)";
+        ctx.textAlign = "center";
+        ctx.fillText(n.label, n.x, n.y + n.r + 17);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    if (!reduceMotion) {
+      raf = requestAnimationFrame(render);
+    }
+  }
+
+  raf = requestAnimationFrame(render);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) cancelAnimationFrame(raf);
+    else if (!reduceMotion) raf = requestAnimationFrame(render);
   });
 }
+initCosmosGraph();
 
-function scheduleNext() {
-  clearTimeout(cycleTimer);
-  if (reduceMotion || isHovered) return;
-  cycleTimer = setTimeout(() => {
-    activateScene(activeScene + 1);
-    scheduleNext();
-  }, CYCLE_MS);
-}
-
-sceneTabs.forEach(tab => {
-  tab.addEventListener("click", () => {
-    activateScene(Number(tab.dataset.scene));
-    scheduleNext();
-  });
-});
-
-if (theater && !reduceMotion) {
-  theater.addEventListener("pointerenter", () => {
-    isHovered = true;
-    theater.classList.add("is-paused");
-    clearTimeout(cycleTimer);
-  });
-  theater.addEventListener("pointerleave", () => {
-    isHovered = false;
-    theater.classList.remove("is-paused");
-    scheduleNext();
-  });
-  scheduleNext();
-}
-
-/* 4. 模块目录实时分类筛选 */
-const filterTabs = [...document.querySelectorAll(".dm-filter-tabs button")];
+/* 4. 模块目录分类筛选 */
+const filterTabs = [...document.querySelectorAll(".cs-filter-tabs button")];
 const dirRows = [...document.querySelectorAll(".dir-row")];
 filterTabs.forEach(tab => {
   tab.addEventListener("click", () => {
@@ -106,7 +408,7 @@ filterTabs.forEach(tab => {
   });
 });
 
-/* 5. 四步课堂闭环：交互式动感时间轨 */
+/* 5. 四步课堂闭环：光轨时间轴 */
 const LOOP_STAGES = [
   {
     kicker: "STEP 01 · 教师端三维局灶标定",
@@ -175,12 +477,12 @@ loopNodes.forEach(node => {
   node.addEventListener("click", () => setLoopStage(Number(node.dataset.loop)));
 });
 
-/* 6. 滚动显隐编排 */
-const revealEls = document.querySelectorAll(".dm-section");
+/* 6. 滚动显隐 */
+const revealEls = document.querySelectorAll(".cs-section");
 if (reduceMotion || !("IntersectionObserver" in window)) {
   revealEls.forEach(el => el.classList.add("is-in"));
 } else {
-  revealEls.forEach(el => el.classList.add("dm-reveal"));
+  revealEls.forEach(el => el.classList.add("cs-reveal"));
   const io = new IntersectionObserver(
     entries => {
       for (const entry of entries) {
