@@ -29,28 +29,28 @@
   --as-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 白瓷图谱浅色主题 (Swiss Porcelain Atlas) */
+/* 明净宣纸白瓷主题（默认亮雅国风，与全站同源） */
 body.atlas-light {
-  --as-bg: #eef2f6;
-  --as-bg-elev: rgba(255, 255, 255, 0.88);
-  --as-bg-card: rgba(246, 249, 252, 0.92);
-  --as-bg-hover: rgba(232, 241, 246, 0.95);
-  --as-topbar: rgba(255, 255, 255, 0.92);
-  --as-island: rgba(255, 255, 255, 0.90);
-  --as-line: rgba(15, 32, 48, 0.09);
-  --as-line-strong: rgba(15, 32, 48, 0.18);
-  --as-ink: #0f172a;
-  --as-ink-2: #334155;
-  --as-muted: #55667a;
-  --as-dim: #7b8c9e;
-  --as-accent: #0d9488;
-  --as-accent-strong: #0f766e;
-  --as-accent-soft: rgba(13, 148, 136, 0.11);
-  --as-accent-border: rgba(13, 148, 136, 0.36);
-  --as-laser: #0284c7;
-  --as-warn: #d97706;
-  --as-danger: #dc2626;
-  --as-shadow: 0 16px 38px rgba(15, 28, 44, 0.10);
+  --as-bg: #f4f0e6;
+  --as-bg-elev: rgba(255, 253, 248, 0.92);
+  --as-bg-card: rgba(246, 243, 234, 0.92);
+  --as-bg-hover: rgba(232, 242, 237, 0.96);
+  --as-topbar: rgba(252, 249, 242, 0.95);
+  --as-island: rgba(255, 253, 248, 0.94);
+  --as-line: rgba(168, 119, 44, 0.18);
+  --as-line-strong: rgba(168, 119, 44, 0.36);
+  --as-ink: #142a25;
+  --as-ink-2: #2a4740;
+  --as-muted: #526b64;
+  --as-dim: #748b84;
+  --as-accent: #166959;
+  --as-accent-strong: #13584b;
+  --as-accent-soft: rgba(22, 105, 89, 0.11);
+  --as-accent-border: rgba(22, 105, 89, 0.36);
+  --as-laser: #a8772c;
+  --as-warn: #b47318;
+  --as-danger: #b83b2a;
+  --as-shadow: 0 14px 36px rgba(20, 42, 37, 0.09);
 }
 
 *, *::before, *::after { box-sizing: border-box; }

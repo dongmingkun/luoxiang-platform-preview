@@ -7,12 +7,12 @@
   <title>人体结构三维图谱 · 络象经纬</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="platform-theme.css?v=20261129atlas" />
-  <link rel="stylesheet" href="instrument.css?v=20261130unified" />
+  <link rel="stylesheet" href="instrument.css?v=20261130bright" />
   <link rel="stylesheet" href="model-tools.css?v=20261129atlas" />
-  <link rel="stylesheet" href="structure.css?v=20261130unified" />
+  <link rel="stylesheet" href="structure.css?v=20261130bright" />
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
-<body class="atlas-body atlas-dark">
+<body class="atlas-body atlas-light">
   <!-- 顶部精密光学导航条 -->
   <header class="atlas-topbar">
     <div class="topbar-left">
@@ -46,8 +46,8 @@
         </svg>
         <span>专注视图</span>
       </button>
-      <button id="toggle-stage-theme" class="hud-action-btn accent" type="button" aria-pressed="true" title="切换暗室光学与白瓷图谱底色">
-        浅色图谱
+      <button id="toggle-stage-theme" class="hud-action-btn accent" type="button" aria-pressed="false" title="切换白瓷宣纸与暗室光学底色">
+        深色光学
       </button>
     </div>
   </header>
@@ -203,8 +203,8 @@
       </div>
     </aside>
 
-    <!-- 中央沉浸式 3D 光学解剖剧场 -->
-    <section class="atlas-center is-dark" aria-label="人体三维观察区">
+    <!-- 中央沉浸式 3D 光学解剖剧场（默认明净白瓷宣纸，可一键切暗室光学） -->
+    <section class="atlas-center" aria-label="人体三维观察区">
       <!-- 顶部悬浮光学 HUD 抬头 -->
       <div class="stage-hud-top">
         <div class="stage-live-title">
