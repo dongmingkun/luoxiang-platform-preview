@@ -46,16 +46,14 @@ python deploy/preview_server.py --port 8020 --root web
 
 ### 查看完整 3D
 
-公开页面使用预览仓现有的轻量化资产。需要使用本机三维带教与复点时，由队长提供与 `model_manifest.json` 一致的四个文件。将其放入本机模型目录，启动时传入 `--models-dir`：
+本仓库 `web/assets/` 已内置与 `model_manifest.json` 指纹一致的四份轻量化三维资产（约 12.5 MB），无论是 GitHub Pages 公网预览还是本机离线启动均可直接加载完整 3D 与换位复点：
 
 - `anatomy_male.glb`
 - `anatomy_female.glb`
 - `meridians.json`
 - `meridians_female.json`
 
-模型仓：<https://github.com/dongmingkun/tcm-human-model>（private，需团队授权）
-
-如果模型放在同级目录，也可以：
+如需在本地覆盖使用独立模型仓（<https://github.com/dongmingkun/tcm-human-model>）的新版本，可在启动时传入 `--models-dir`：
 
 ```powershell
 python deploy/preview_server.py --port 8020 --root web `

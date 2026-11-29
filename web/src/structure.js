@@ -343,7 +343,7 @@ async function loadIntegrated(sex = $('integrated-sex').value, silentIfMissing =
     await loadBuffer(await response.arrayBuffer(), name, token, sex);
   } catch (error) {
     if (token === loadToken) {
-      if (silentIfMissing) status('支持原解剖 GLB 与 Rhino 结构教学版。点击上方载入本机文件。');
+      if (silentIfMissing) status('支持标准解剖 GLB 模型。点击上方载入本机文件。');
       else status(error.message, true);
     }
   }

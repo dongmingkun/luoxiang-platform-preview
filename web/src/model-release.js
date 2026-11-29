@@ -14,7 +14,9 @@ export async function readRelease() {
 
 export function pairStatus(release, sex) {
   const entries = FILES[sex].map(name => release?.files?.[name]?.status || "unknown");
-  return entries.find(status => status !== "verified") || "verified";
+  if (entries.every(status => status === "verified")) return "verified";
+  if (entries.every(status => status === "verified" || status === "bundled")) return "bundled";
+  return entries.find(status => status !== "verified" && status !== "bundled") || "unknown";
 }
 
 export function statusText(release, sex) {
@@ -22,7 +24,8 @@ export function statusText(release, sex) {
 }
 
 export function canLoad(release, sex) {
-  return release?.mode !== "local" || pairStatus(release, sex) === "verified";
+  const s = pairStatus(release, sex);
+  return release?.mode !== "local" ? s === "verified" || s === "bundled" || s === "unknown" : s === "verified";
 }
 
 export class ModelUnavailableError extends Error {}
@@ -44,21 +47,25 @@ export function setModelButton(button, sex, release) {
 }
 
 export async function verifiedAssets(release, sex) {
-  if (pairStatus(release, sex) !== "verified") throw new Error("请由队长核对该模型的两份文件。");
+  const status = pairStatus(release, sex);
+  if (status !== "verified" && status !== "bundled") throw new Error("请核对该模型的两份资产文件是否与清单一致。");
   const [anatomy, paths] = await Promise.all(FILES[sex].map(async name => {
     const res = await fetch("./assets/" + name, { cache: "no-store" });
     if (!res.ok) throw new Error("无法读取模型文件。");
     const bytes = await res.arrayBuffer();
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    const actual = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
-    if (actual !== release.files[name].expected) throw new Error("模型文件已变更，请刷新后重新核验。");
+    const expected = release?.files?.[name]?.expected;
+    if (expected && globalThis.crypto?.subtle) {
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      const actual = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
+      if (actual !== expected) throw new Error("模型文件指纹与清单不符，请刷新或核对版本。");
+    }
     return bytes;
   }));
   return { anatomy, meridians: JSON.parse(new TextDecoder().decode(paths)) };
 }
 
 export function fingerprint(release, sex) {
-  return FILES[sex].map(name => release.files[name].expected).join("/");
+  return FILES[sex].map(name => release?.files?.[name]?.expected || name).join("/");
 }
 
 export async function showRelease(host) {
