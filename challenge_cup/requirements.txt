@@ -1,0 +1,6 @@
+# 04_数据分析方案.py 的最小依赖
+# 安装：python -m pip install -r challenge_cup/requirements.txt
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7

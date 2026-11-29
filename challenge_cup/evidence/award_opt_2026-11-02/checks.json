@@ -1,0 +1,113 @@
+{
+  "measured_at": "2026-11-02T13:54:54.632Z",
+  "timezone": "Asia/Shanghai",
+  "scope": "Platform-only engineering QA; no model assets; no participant responses.",
+  "base_url": "http://127.0.0.1:8765",
+  "baseline_ref": "2fd4b6c",
+  "node": "v24.19.0",
+  "os": "win32 x64",
+  "syntax": [
+    "agent.js",
+    "app.js",
+    "dataset.js",
+    "fx.js",
+    "knowledge.js",
+    "meridians.js",
+    "research.js",
+    "scene3d.js",
+    "yangqi.js"
+  ],
+  "judge_inline_syntax": "pass",
+  "research_csv": {
+    "columns": 101,
+    "ordered_header_matches_source": true,
+    "responses_created": 0
+  },
+  "protected_diff": "",
+  "forbidden_tracked": [],
+  "assets_present": [
+    "README.md"
+  ],
+  "submodule_file_present": false,
+  "http": [
+    {
+      "route": "/",
+      "status": 200
+    },
+    {
+      "route": "/yangqi.html",
+      "status": 200
+    },
+    {
+      "route": "/dataset.html",
+      "status": 200
+    },
+    {
+      "route": "/research.html",
+      "status": 200
+    },
+    {
+      "route": "/judge.html",
+      "status": 200
+    }
+  ],
+  "browser": "156.0.4314.58",
+  "viewports": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "innerWidth": 1280,
+      "clientWidth": 1280,
+      "documentScrollWidth": 1280,
+      "bodyScrollWidth": 1280,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "outliers": [],
+      "sections": 10,
+      "legendItems": 3,
+      "comparisonRows": 3,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "externalRequests": [],
+      "printButtonCalls": 1,
+      "footerReachable": true
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "innerWidth": 390,
+      "clientWidth": 390,
+      "documentScrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "outliers": [],
+      "sections": 10,
+      "legendItems": 3,
+      "comparisonRows": 3,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "externalRequests": [],
+      "printButtonCalls": 1,
+      "footerReachable": true
+    }
+  ],
+  "print": {
+    "topbar": "none",
+    "bodyBackground": "rgb(255, 255, 255)",
+    "legendColors": [
+      "rgb(34, 34, 34)",
+      "rgb(34, 34, 34)",
+      "rgb(34, 34, 34)"
+    ],
+    "pageRules": [
+      "@media print {\n  @page { size: a4; margin: 12mm; }\n  .judge-body { color: rgb(17, 17, 17); background: rgb(255, 255, 255) !important; }\n  .judge-topbar { display: none !important; }\n  .judge-main { max-width: none; padding: 0px; }\n  .judge-hero, .judge-section { break-inside: avoid; margin-top: 6mm; padding: 5mm; border: 1px solid rgb(187, 187, 187); box-shadow: none; background: rgb(255, 255, 255) !important; }\n  .judge-hero h2, .judge-section h3, .module-card h4, .evidence-item b, .score-row b, .qa b, .summary-item b { color: rgb(17, 17, 17) !important; }\n  .judge-lede, .module-card p, .evidence-item span, .evidence-item small, .research-row span, .score-row span, .qa p, .boundary-list li, .demo-route li, .summary-item span { color: rgb(51, 51, 51) !important; }\n  .judge-kicker, .module-no, .module-link, .summary-kicker, .status-chip, .evidence-note, .flow-side, .judge-footer { color: rgb(85, 85, 85) !important; }\n  .judge-badges span, .status-chip, .module-card, .evidence-item, .qa, .research-box, .score-table, .flow-node { background: rgb(255, 255, 255) !important; border-color: rgb(187, 187, 187) !important; }\n  .judge-actions, .judge-badges { display: none !important; }\n  a { text-decoration: none; color: rgb(17, 17, 17) !important; }\n  .module-card { break-inside: avoid; }\n  .status-legend p, .evidence-tag, .evidence-item .evidence-tag, .comparison-table, .comparison-table caption, .comparison-table th, .value-card b, .value-card span, .research-row b, .flow-node b, .flow-node small, .boundary-callout, .demo-route b { color: rgb(34, 34, 34) !important; }\n  .status-legend li, .value-card, .comparison-table th, .comparison-table td, .boundary-callout, .judge-summary, .score-row.head { background: rgb(255, 255, 255) !important; border-color: rgb(153, 153, 153) !important; }\n  .boundary-list strong, .flow-arrow { color: rgb(34, 34, 34) !important; }\n  .comparison-table thead { display: table-header-group; }\n  .comparison-table tr, .status-legend li { break-inside: avoid; }\n}"
+    ]
+  }
+}

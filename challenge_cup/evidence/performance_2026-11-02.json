@@ -1,0 +1,64 @@
+{
+  "measured_at": "2026-11-02T15:20:00+08:00",
+  "environment": {
+    "os": "Windows 10.0.26200 x64",
+    "browser": "ZCode in-app browser (Chromium)",
+    "server": "deploy/local_server.py at http://127.0.0.1:8000",
+    "desktop_viewport": "1280x720",
+    "mobile_viewport": "390x844",
+    "note": "Local dev machine; FPS and load times vary by hardware. Values are engineering observations, not benchmark results."
+  },
+  "index": {
+    "url": "/",
+    "dom_content_loaded_ms": 368,
+    "load_ms": 369,
+    "fps_2_2s": 69.6,
+    "triangles": 376923,
+    "draw_calls": 76,
+    "geometries": 115,
+    "textures": 0,
+    "organs": 14,
+    "meridians": 26,
+    "model_height_m": 1.7201,
+    "console_errors": 0,
+    "scroll_width_desktop": 1280
+  },
+  "yangqi": {
+    "url": "/yangqi.html",
+    "dom_content_loaded_ms": 270,
+    "load_ms": 270,
+    "triangles": 376923,
+    "organs": 14,
+    "meridians": 26,
+    "console_errors": 0,
+    "scroll_width_desktop": 1280
+  },
+  "dataset": {
+    "url": "/dataset.html",
+    "dom_content_loaded_ms": 226,
+    "load_ms": 226,
+    "triangles": 376923,
+    "organs": 14,
+    "meridians": 26,
+    "console_errors": 0,
+    "scroll_width_desktop": 1280
+  },
+  "research": {
+    "url": "/research.html",
+    "dom_content_loaded_ms": 98,
+    "load_ms": 129,
+    "console_errors": 0,
+    "scroll_width_desktop": 1265,
+    "consent_visible": true
+  },
+  "judge": {
+    "url": "/judge.html",
+    "dom_content_loaded_ms": 88,
+    "load_ms": 91,
+    "sections": 7,
+    "console_errors": 0,
+    "scroll_width_desktop": 1280,
+    "mobile_scroll_width": 375,
+    "mobile_inner_width": 390
+  }
+}
