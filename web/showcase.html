@@ -6,7 +6,7 @@
   <link rel="icon" href="data:," />
   <meta name="description" content="络象经纬：国风浑天星图与中医知识图谱三维教学平台入口，联通临床带教、复诊方药、三维解剖与阳气课堂。" />
   <title>络象经纬 · 中医三维经络与浑天知识星图</title>
-  <link rel="stylesheet" href="showcase.css?v=20261130spirit" />
+  <link rel="stylesheet" href="showcase.css?v=20261130unified" />
 </head>
 <body class="cs-body">
   <div id="scroll-progress" class="cs-progress" aria-hidden="true"></div>
@@ -30,7 +30,7 @@
       <a href="judge.html">评委速览</a>
     </nav>
 
-    <a class="cs-header-cta" href="lab.html">进入带教台 ↗</a>
+    <a class="cs-header-cta" href="structure.html?defense=1">5 分钟答辩 ↗</a>
   </header>
 
   <!-- 全屏国风浑天星夜 × 交互式中医知识星图进入界面 -->
@@ -71,15 +71,21 @@
         </defs>
       </svg>
 
-      <!-- 顶部阴阳双鱼微徽 + 动态轮播中医精神箴言 -->
+      <!-- 顶部阴阳双鱼微徽 + 实时子午流注当令时辰 + 动态中医精神箴言 -->
       <div class="cs-spirit-crest">
-        <svg class="cs-taiji-mini" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <circle cx="18" cy="18" r="16.5" stroke="#e2c07d" stroke-width="1.2" opacity="0.8"/>
-          <path d="M18 1.5A16.5 16.5 0 0 1 18 34.5A8.25 8.25 0 0 1 18 18A8.25 8.25 0 0 0 18 1.5Z" fill="#e2c07d" opacity="0.88"/>
-          <path d="M18 34.5A16.5 16.5 0 0 1 18 1.5A8.25 8.25 0 0 1 18 18A8.25 8.25 0 0 0 18 34.5Z" fill="#174540" opacity="0.9"/>
-          <circle cx="18" cy="9.75" r="2.2" fill="#0b1f1e"/>
-          <circle cx="18" cy="26.25" r="2.2" fill="#e2c07d"/>
-        </svg>
+        <div class="cs-crest-top">
+          <svg class="cs-taiji-mini" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <circle cx="18" cy="18" r="16.5" stroke="#e2c07d" stroke-width="1.2" opacity="0.8"/>
+            <path d="M18 1.5A16.5 16.5 0 0 1 18 34.5A8.25 8.25 0 0 1 18 18A8.25 8.25 0 0 0 18 1.5Z" fill="#e2c07d" opacity="0.88"/>
+            <path d="M18 34.5A16.5 16.5 0 0 1 18 1.5A8.25 8.25 0 0 1 18 18A8.25 8.25 0 0 0 18 34.5Z" fill="#174540" opacity="0.9"/>
+            <circle cx="18" cy="9.75" r="2.2" fill="#0b1f1e"/>
+            <circle cx="18" cy="26.25" r="2.2" fill="#e2c07d"/>
+          </svg>
+          <span class="cs-shichen-live" id="cs-shichen-live">
+            <i aria-hidden="true"></i>
+            <span id="cs-shichen-text">子午流注 · 气血周行</span>
+          </span>
+        </div>
         <div class="cs-motto-pill">
           <svg width="14" height="10" viewBox="0 0 20 12" fill="none" aria-hidden="true">
             <path d="M1 8.5C3.5 8.5 4.2 5 6.8 5C8.4 5 9.2 6.5 10 6.5C10.8 6.5 11.6 5 13.2 5C15.8 5 16.5 8.5 19 8.5" stroke="#e2c07d" stroke-width="1.3" stroke-linecap="round"/>
@@ -116,22 +122,40 @@
         以浑天星图贯通脏腑、十四经、361 国标经穴与经典方药；悬停或拖动任意星点探寻脉络，一键步入三维课堂。
       </p>
 
-      <!-- 国风切角流光动态主按钮 -->
-      <div class="cs-portal-actions">
-        <a class="cs-btn-gold" href="lab.html">
-          <span>进入临床带教台</span>
-          <i aria-hidden="true">→</i>
-        </a>
-        <a class="cs-btn-glass" href="index.html?demo=1">
-          <span class="corner-tl" aria-hidden="true"></span>
-          <span class="corner-br" aria-hidden="true"></span>
-          <b>三维教学工作台</b>
-        </a>
-        <a class="cs-btn-glass" href="structure.html?defense=1">
-          <span class="corner-tl" aria-hidden="true"></span>
-          <span class="corner-br" aria-hidden="true"></span>
-          <b>▶ 5 分钟答辩接力</b>
-        </a>
+      <!-- 优化后的双层功能按钮布局：主双璧入口 + 快捷四站直达 -->
+      <div class="cs-action-stack">
+        <div class="cs-portal-actions">
+          <a class="cs-btn-gold" href="lab.html">
+            <span>进入临床带教台</span>
+            <i aria-hidden="true">→</i>
+          </a>
+          <a class="cs-btn-jade" href="index.html?demo=1">
+            <span>打开三维工作台</span>
+            <i aria-hidden="true">→</i>
+          </a>
+        </div>
+        <div class="cs-quick-dock" aria-label="答辩与教学快捷入口">
+          <a class="cs-quick-btn" href="structure.html?defense=1">
+            <span class="corner-tl" aria-hidden="true"></span>
+            <span class="corner-br" aria-hidden="true"></span>
+            <b>▶ 5 分钟答辩接力</b>
+          </a>
+          <a class="cs-quick-btn" href="structure.html">
+            <span class="corner-tl" aria-hidden="true"></span>
+            <span class="corner-br" aria-hidden="true"></span>
+            <b>人体断层图谱</b>
+          </a>
+          <a class="cs-quick-btn" href="clinic.html">
+            <span class="corner-tl" aria-hidden="true"></span>
+            <span class="corner-br" aria-hidden="true"></span>
+            <b>复诊方药核查</b>
+          </a>
+          <a class="cs-quick-btn" href="judge.html#defense-workbench">
+            <span class="corner-tl" aria-hidden="true"></span>
+            <span class="corner-br" aria-hidden="true"></span>
+            <b>评委速览 ↗</b>
+          </a>
+        </div>
       </div>
     </div>
 
@@ -377,7 +401,7 @@
     <span>BodyParts3D CC BY-SA 2.1 Japan · 代码 MIT · Three.js MIT</span>
   </footer>
 
-  <script type="module" src="src/showcase.js?v=20261130spirit"></script>
-  <script type="module" src="src/defense-guide.js?v=20261130spirit"></script>
+  <script type="module" src="src/showcase.js?v=20261130unified"></script>
+  <script type="module" src="src/defense-guide.js?v=20261130unified"></script>
 </body>
 </html>
