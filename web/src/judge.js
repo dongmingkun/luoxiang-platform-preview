@@ -1,4 +1,13 @@
-// Navigation only: no progress scores, browser storage or research writes.
+import { readRelease } from "./model-release.js";
+
+readRelease().then(release => {
+  if (release.mode !== "local") return;
+  for (const link of document.querySelectorAll("[data-report]")) {
+    link.href = "./data/verification/" + link.dataset.report + ".json";
+  }
+  document.getElementById("local-reports").hidden = false;
+});
+
 const buttons = [...document.querySelectorAll('[data-task]')];
 const panels = [...document.querySelectorAll('[data-task-panel]')];
 function selectTask(button) {

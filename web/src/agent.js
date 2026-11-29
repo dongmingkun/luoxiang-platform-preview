@@ -46,15 +46,11 @@ export function analyzeText(text, selectedLabels = []) {
   const secondId = ranked[1]?.[0] || null;
   const top = topId ? PATTERNS[topId] : null;
   const second = secondId ? PATTERNS[secondId] : null;
-  const confidence = top
-    ? clamp(0.42 + merged.length * 0.06 + Math.min(ranked[0][1], 8) * 0.035, 0.42, 0.93)
-    : 0;
   return {
     symptoms: merged,
     scores,
     top,
     second,
-    confidence,
     redFlags: detectRedFlags(text),
   };
 }
@@ -89,9 +85,9 @@ export function buildAnalysisReply(analysis, pattern, formula) {
     return "我还需要更多线索。可以点选上方的常见症状，或用一句话描述，例如「怕冷、腰膝酸软、夜尿多」。";
   }
   const sym = analysis.symptoms.map(s => s.label).join("、") || "你描述的症状";
-  const second = analysis.second ? `，次要可能为「${analysis.second.name}」` : "";
+  const count = analysis.symptoms.filter(s => s.patterns?.[pattern.id] > 0).length;
   return [
-    `从你提到的「${sym}」看，教学匹配度最高的是 **${pattern.name}**（${pattern.subtitle}，规则匹配度约 ${Math.round(analysis.confidence * 100)}%，不是诊断概率）${second}。`,
+    `已识别「${sym}」。其中 ${count} 项命中 **${pattern.name}** 的教学规则（${pattern.subtitle}）。`,
     affectedSummary(pattern) + "。",
     `经典方示例：**${formula?.name || "—"}**（${formula?.actions || ""}）。这只是方名与作用方向的教学演示，不含剂量，也不能替代面诊。`,
     "我已把该证候的 3D 表现投射到模型：可以先看「服药前」，再拖动疗程滑块观察模拟变化。",

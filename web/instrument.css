@@ -1,0 +1,168 @@
+/* Shared paper, brass and ink finishes use the platform's existing Chinese typefaces. */
+:root {
+  --copper: #a4773a;
+  --warm-line: #cdbd99;
+  --pine-deep: #0e3732;
+  --signal: #75e0cd;
+}
+.lx-topbar,
+.show-topbar,
+.r-topbar,
+.studio-header {
+  background: linear-gradient(112deg, #fcfcf7 25%, #f1f5ef 80%, #f6f0e2);
+  border-bottom: 1px solid #bacac0;
+  box-shadow:
+    0 1px 0 #fcfcf9 inset,
+    0 3px 15px #193a3210;
+}
+.lx-mark,
+.show-mark,
+.studio-mark {
+  border: 1px solid #967541;
+  border-radius: 9px 3px;
+  background: linear-gradient(135deg, #255e50, #113b32);
+  box-shadow:
+    inset 0 0 0 2px #234d40,
+    inset 0 0 0 3px #aa935a;
+  color: #fff2cb;
+}
+.lx-nav a[aria-current="page"],
+.show-topbar nav a[aria-current="page"] {
+  box-shadow: inset 0 -2px 0 #a8854b;
+}
+:where(button, a, select, input, textarea, summary):focus-visible {
+  outline: 2px solid #258675;
+  outline-offset: 3px;
+}
+.flow-settings {
+  font-size: 13px;
+}
+.flow-settings summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.flow-display {
+  margin-top: 8px;
+  padding: 11px 12px;
+  border: 1px solid #7494896b;
+  border-radius: 9px;
+  background: #e9f1e9;
+  color: #153d36;
+  line-height: 1.5;
+}
+.flow-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.flow-fields label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 650;
+  margin: 0;
+}
+.flow-fields select {
+  width: auto;
+  padding: 4px 6px;
+  min-height: 31px;
+  border: 1px solid #85a39a;
+  border-radius: 5px;
+  color: #103a30;
+  background: #fffefa;
+  font: inherit;
+}
+.flow-specimen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0 2px;
+}
+.flow-specimen span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.flow-specimen i {
+  position: relative;
+  flex: 1;
+  margin: 0 5px 0 0;
+  height: 2px;
+  border-radius: 4px;
+  background: #428c80;
+}
+.flow-specimen i.fast {
+  height: 5px;
+  background: #916119;
+}
+.flow-specimen i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  background: #0b5d52;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  animation: flow-marker 7.2s linear infinite;
+}
+.flow-specimen i.fast::after {
+  width: 9px;
+  height: 9px;
+  background: #73470b;
+  animation-duration: 1.8s;
+}
+.flow-display small {
+  font-size: 11px;
+  color: #46675e;
+}
+@keyframes flow-marker {
+  from {
+    left: 0;
+    transform: translateY(-50%);
+  }
+  to {
+    left: calc(100% - 9px);
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-specimen i::after {
+    animation: none;
+    left: 60%;
+    transform: translateY(-50%);
+  }
+}
+.classroom-view > .flow-settings {
+  margin: 2px 16px 10px;
+  color: #e0eede;
+}
+.studio-stage .view-head,
+.ds-stage-head,
+.atlas-center.is-dark .stage-heading,
+.classroom-view .view-top {
+  background: linear-gradient(107deg, #10382f, #142f2c 73%, #274638);
+  border-bottom: 1px solid #927c4c;
+}
+.studio-nav-links a[aria-current="page"],
+.chart-nav button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px 0 #9d804a;
+}
+.show-screen,
+.teacher-boundary,
+.herb-notice,
+.judge-hero,
+.r-side-card {
+  border-color: #b7c8ba;
+  box-shadow:
+    inset 0 2px 0 #b7a479,
+    0 10px 24px #27442d0b;
+}
+.show-stat strong,
+.herb-facts dd,
+.review-metric dd,
+.stage-range-head b {
+  font-variant-numeric: tabular-nums;
+}

@@ -6,14 +6,16 @@ const path = require('node:path');
 
 const base = process.env.TCM_TEST_URL || 'http://127.0.0.1:8020';
 const out = path.resolve(process.env.TCM_EVIDENCE_DIR || path.join(__dirname, '../challenge_cup/evidence/frontend_studio_2026-11-26'));
-const showcaseHeroOut = path.resolve(path.join(__dirname, '../web/assets/showcase-demo.jpg'));
+const showcaseHeroOut = path.resolve(process.env.TCM_CAPTURE_HERO || path.join(out, 'showcase-demo.jpg'));
 
 const checks = [], errors = [], failures = [], external = [], writes = [], geometry = [];
 const check = (name, value) => { assert.ok(value, name); checks.push(name); };
 
 (async () => {
   await fs.mkdir(out, { recursive: true });
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch(process.env.TCM_CHROMIUM
+    ? { executablePath: process.env.TCM_CHROMIUM, args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] }
+    : { channel: 'chrome', headless: true });
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     context.on('page', page => {
@@ -33,7 +35,10 @@ const check = (name, value) => { assert.ok(value, name); checks.push(name); };
     await page.waitForFunction(() => Boolean(window.__tcmScene), { timeout: 30000 });
     await page.waitForTimeout(450);
 
-    check('real scene is loaded, not an anatomy screenshot', await page.locator('#canvas-wrap canvas').count() === 1);
+    check('live WebGL canvas is mounted in the stage', await page.evaluate(() => {
+      const canvas = window.__tcmScene.renderer.domElement;
+      return document.getElementById('canvas-wrap').contains(canvas) && canvas.getContext('webgl2') !== null;
+    }));
     check('model resting view is stable', await page.evaluate(() => !window.__tcmScene.controls.autoRotate));
     check('demo still hides free symptoms', !await page.locator('#chat-input').isVisible() && !await page.locator('#symptom-chips').isVisible());
     check('four standard cases remain available', await page.locator('#sample-cases button').count() === 4);
@@ -106,12 +111,12 @@ const check = (name, value) => { assert.ok(value, name); checks.push(name); };
 
     // Verify layers tab
     await page.locator('[data-studio-tab="layers"]').click();
-    check('layers tab reveals existing toggles', await page.locator('#layer-toggles button').count() === 8 && await page.locator('#skin-opacity').isVisible());
+    check('layers tab reveals anatomy and flow toggles', await page.locator('#layer-toggles button').count() === 6 && await page.locator('#skin-opacity').isVisible());
     await page.locator('#layer-toggles [data-layer="skeleton"]').click();
     check('original layer button works', await page.locator('#layer-toggles [data-layer="skeleton"]').evaluate(el => el.classList.contains('is-on')));
-    await page.locator('#btn-mode-holo').click();
-    check('holographic visual mode preserved', await page.evaluate(() => window.__tcmScene.visualMode === 'holo'));
-    await page.screenshot({ path: path.join(out, 'studio-layers-holo.png') });
+    await page.locator('#btn-mode-points').click();
+    check('point distribution view', await page.evaluate(() => window.__tcmScene.visualMode === 'points'));
+    await page.screenshot({ path: path.join(out, 'studio-layers-points.png') });
     await page.locator('#btn-mode-real').click();
     await page.locator('#btn-sex-female').click();
     await page.waitForFunction(() => document.getElementById('btn-sex-female').classList.contains('is-on'));
@@ -133,14 +138,13 @@ const check = (name, value) => { assert.ok(value, name); checks.push(name); };
         width: innerWidth,
         scroll: document.documentElement.scrollWidth,
         stage: document.getElementById('canvas-wrap').getBoundingClientRect().toJSON(),
-        navHidden: innerWidth <= 960 ? getComputedStyle(document.getElementById('studio-nav')).visibility === 'hidden' : true,
+        navHidden: innerWidth <= 1080 ? !document.getElementById('studio-nav').getClientRects().length : true,
       }));
       geometry.push(g);
       check(`no horizontal overflow ${width}`, g.scroll <= width);
       check(`usable real 3D viewport ${width}`, g.stage.width >= 300 && g.stage.height >= 300);
-      if (width <= 960) {
-        const navClosedOnResize = await page.evaluate(() => !document.body.classList.contains('nav-open') && getComputedStyle(document.getElementById('studio-nav')).visibility === 'hidden');
-        check(`mobile sidebar stays closed on resize ${width}`, navClosedOnResize);
+      if (width <= 1080) {
+        check(`mobile sidebar stays closed on resize ${width}`, g.navHidden && await page.locator('#studio-menu').getAttribute('aria-expanded') === 'false');
       }
       if (width === 390) {
         await page.locator('#studio-menu').click();
@@ -173,7 +177,7 @@ const check = (name, value) => { assert.ok(value, name); checks.push(name); };
 
     await fs.writeFile(
       path.join(out, 'verification.json'),
-      JSON.stringify({ date: '2026-11-26', browser: await browser.version(), checks, geometry, errors, failures, external, writes }, null, 2) + '\n',
+      JSON.stringify({ date: new Date().toISOString(), browser: await browser.version(), checks, geometry, errors, failures, external, writes }, null, 2) + '\n',
     );
     console.log(JSON.stringify({ passed: checks.length, labelOverlap, errors, failures, external, writes }));
   } finally {

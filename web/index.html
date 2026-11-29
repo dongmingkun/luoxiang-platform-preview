@@ -8,8 +8,7 @@
   <title>络象经纬 · 阴阳二气与经络 3D 教学工作台</title>
   <link rel="stylesheet" href="styles.css?v=20261108teacher" />
   <link rel="stylesheet" href="studio.css?v=20261126award2" />
-  <link rel="stylesheet" href="studio-night.css?v=20261126atlas" />
-  <link rel="stylesheet" href="vue-studio.css?v=20261126vue" />
+  <link rel="stylesheet" href="model-tools.css?v=20261127inspect" />
   <script>
     window.__logs = [];
     for (const level of ["error", "warn"]) {
@@ -21,6 +20,7 @@
     }
     window.addEventListener("error", e => window.__logs.push("window: " + e.message));
   </script>
+  <link rel="stylesheet" href="instrument.css">
 </head>
 <body class="studio-body">
   <svg class="studio-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -54,7 +54,8 @@
         <a href="index.html" aria-current="page"><svg><use href="#icon-body"/></svg><span>三维教学</span><i></i></a>
         <a href="structure.html"><svg><use href="#icon-cube"/></svg><span>人体结构</span></a>
         <a href="yangqi.html"><svg><use href="#icon-sun"/></svg><span>阳气运行</span></a>
-        <a href="lab.html"><svg><use href="#icon-pin"/></svg><span>算法实训</span></a>
+        <a href="lab.html"><svg><use href="#icon-pin"/></svg><span>临床带教</span></a>
+        <a href="clinic.html"><svg><use href="#icon-book"/></svg><span>复诊与方药</span></a>
         <a href="dataset.html"><svg><use href="#icon-chart"/></svg><span>数据推演</span></a>
       </nav>
 
@@ -108,6 +109,7 @@
               <h2>人体解剖 · 阴阳气血经络视图</h2>
             </div>
             <div class="stage-head-right">
+              <small data-view-release class="view-release"></small>
               <span class="stage-ready" id="stage-ready"><i></i> 正在载入本机模型</span>
             </div>
           </div>
@@ -161,26 +163,23 @@
             </div>
 
             <div class="flow-hud" id="flow-hud" title="数值为教学可视化参数，不是生理测量。">
-              <span class="flow-title">实时参数</span>
+              <span class="flow-title">教学演示参数</span>
               <span class="flow-readout balance"><i></i>平衡 <b id="flow-balance">100%</b></span>
               <span class="flow-readout qi"><i></i>气 <b id="flow-qi">—</b></span>
               <span class="flow-readout blood"><i></i>血 <b id="flow-blood">—</b></span>
             </div>
 
             <div class="viewport-legend">
-              <span><i class="swatch yin"></i>阴经</span>
-              <span><i class="swatch yang"></i>阳经</span>
+              <span class="channel-key"><i class="swatch yin"></i>阴经<span class="point-suffix">穴位</span></span>
+              <span class="channel-key"><i class="swatch yang"></i>阳经<span class="point-suffix">穴位</span></span>
               <span><i class="swatch blocked"></i>瘀阻</span>
-              <span class="hint">拖拽旋转 · 滚轮缩放 · 点击脏腑标注聚焦</span>
+              <span class="hint" data-drag-hint>拖动旋转 · 轻点经穴查看</span>
             </div>
 
-            <div class="clock-readout" id="clock-readout">
-              <span class="clock-dot"></span>
-              <span id="clock-text">子午流注 · 运行中</span>
-            </div>
           </div>
 
           <div class="view-tools">
+            <span class="drag-tools" role="group" aria-label="拖动方式"><button type="button" data-drag-mode="rotate" aria-pressed="true" title="鼠标左键或单指拖动旋转" disabled>旋转</button><button type="button" data-drag-mode="pan" aria-pressed="false" title="鼠标左键或单指拖动平移" disabled>平移</button></span>
             <div class="tool-group">
               <span class="tool-label">模型</span>
               <button id="btn-sex-male" class="tool is-on" type="button" aria-pressed="true" title="男性教学模型">男</button>
@@ -188,17 +187,26 @@
             </div>
             <div class="tool-group">
               <span class="tool-label">视效</span>
-              <button id="btn-mode-real" class="tool is-on" type="button" title="写实解剖材质与肤色">真实</button>
-              <button id="btn-mode-holo" class="tool" type="button" title="全息五行与流注视效">全息</button>
+              <button id="btn-mode-real" class="tool is-on" type="button" aria-pressed="true">人体观察</button>
+              <button id="btn-mode-points" class="tool" type="button" aria-pressed="false">穴位分布</button>
             </div>
             <div class="tool-group">
-              <button id="btn-labels" class="tool is-on" type="button" aria-pressed="true" title="显示或隐藏双侧脏腑标注"><svg><use href="#icon-pin"/></svg>标注</button>
+              <button id="btn-labels" class="tool is-on" type="button" aria-pressed="true" title="显示或隐藏双侧脏腑标注"><svg><use href="#icon-pin"/></svg>器官名</button>
+              <button id="btn-ink" class="tool" type="button" aria-pressed="false" aria-controls="ink-tools" disabled>标注</button>
               <button id="btn-view-reset" class="tool" type="button" title="复位至标准正面视角">复位</button>
-              <button id="btn-rotate" class="tool" type="button" title="开启或暂停自动环绕">环绕</button>
+              <button id="btn-rotate" class="tool" type="button" aria-pressed="false" title="开启或暂停自动环绕">自动环绕</button>
               <button id="btn-compare" class="tool tool-accent" type="button" aria-pressed="false" title="展开服药前后数据与 3D 状态对比视图"><svg><use href="#icon-split"/></svg>前后对比</button>
             </div>
           </div>
 
+          <div class="ink-tools" id="ink-tools" hidden>
+            <button type="button" data-ink-mode="pen" aria-pressed="true">画笔</button>
+            <button type="button" data-ink-mode="text" aria-pressed="false">文字</button>
+            <input id="ink-text" type="text" aria-label="标注文字" placeholder="输入后点击画面落点" maxlength="60" hidden />
+            <button type="button" data-ink-undo disabled>撤销</button>
+            <button class="ink-export" type="button" data-ink-save disabled>导出带标记 PNG</button>
+            <p id="ink-status" role="status">在当前视图截图上标记。画笔拖动书写，文字输入后点击画面。</p>
+          </div>
           <div class="stage-timeline" id="stage-timeline">
             <button id="stage-play" type="button" disabled aria-label="播放教学变化">▶ 播放</button>
             <div class="stage-range">
@@ -339,19 +347,20 @@
                 <div class="preset-buttons">
                   <button type="button" class="preset-btn is-on" data-layer-preset="real">写实教学</button>
                   <button type="button" class="preset-btn" data-layer-preset="meridian">经络流注</button>
-                  <button type="button" class="preset-btn" data-layer-preset="holo">全息全景</button>
+                  <button type="button" class="preset-btn" data-layer-preset="points">穴位分布</button>
                 </div>
               </div>
 
               <section class="card layers-card">
-                <div class="card-title"><span>解剖与经络透视图层</span><span class="tag">8 LAYERS</span></div>
+                <div class="card-title"><span>解剖与经络透视图层</span><span class="tag">6 LAYERS</span></div>
                 <div class="skin-row">
                   <label for="skin-opacity">皮肤透明度</label>
                   <input id="skin-opacity" class="range small" type="range" min="0" max="0.35" step="0.01" value="0.10" />
                   <b id="skin-opacity-value">标准</b>
                 </div>
                 <div id="layer-toggles" class="layer-toggles"></div>
-                <p class="privacy-note"><b>模型说明</b> 男女教学模型按人体比例、胸廓与骨盆轮廓区分，隐私与署名规范见评委速览。</p>
+                <details class="flow-settings"><summary>循行动画与图例</summary><div id="flow-display" class="flow-display"></div></details>
+                <p class="privacy-note"><b>隐私保护</b> 骨盆外表面去性化处理，不展示外生殖器与生殖系统细节；男女模型以比例、胸廓与骨盆轮廓区分。</p>
               </section>
 
               <div class="layer-explainer">
@@ -377,9 +386,19 @@
     </div>
   </div>
 
+  <dialog class="ink-dialog" id="ink-dialog" aria-labelledby="ink-dialog-title">
+    <h2 id="ink-dialog-title">保存这一页的标注？</h2>
+    <p>当前笔迹或文字尚未导出。离开前可以保存带标记的图片。</p>
+    <div>
+      <button type="button" data-ink-save-leave>导出并离开</button>
+      <button type="button" data-ink-discard>放弃并离开</button>
+      <form method="dialog"><button>继续编辑</button></form>
+    </div>
+  </dialog>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-  <script type="module" src="src/app.js?v=20261126qi"></script>
-  <script type="module" src="src/vue-studio.js?v=20261126vue"></script>
-  <script type="module" src="src/defense-guide.js?v=20261126award"></script>
+  <script type="module" src="src/app.js?v=20261127inspect"></script>
+  <script type="module" src="src/studio.js?v=20261127inspect"></script>
+  <script type="module" src="src/defense-guide.js?v=20261127inspect"></script>
+<script type="module" src="src/model-release.js"></script>
 </body>
 </html>

@@ -1,29 +1,19 @@
+import { showRelease } from "./model-release.js";
+import { LESSONS } from "./yangqi-lessons.js";
+import { TASKS } from "./teaching-library.js";
+import { PATTERNS, FORMULAS } from "./knowledge.js";
+showRelease(document.getElementById("model-release"));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function animateCount(el) {
-  const target = Number(el.dataset.count || 0);
-  if (!Number.isFinite(target) || target <= 0) {
-    el.textContent = '0';
-    return;
-  }
-  if (reduceMotion) {
-    el.textContent = target.toLocaleString('zh-CN');
-    return;
-  }
-  const start = performance.now();
-  const duration = 850;
-  const tick = now => {
-    const t = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - t, 3);
-    el.textContent = Math.round(target * eased).toLocaleString('zh-CN');
-    if (t < 1) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+function showCount(id, count) {
+  if (Number.isSafeInteger(count)) document.getElementById("stat-"+id).textContent=count.toLocaleString("zh-CN");
 }
-
-document.querySelectorAll('[data-count]').forEach(el => {
-  animateCount(el);
-});
+showCount("tools",document.querySelectorAll(".show-modules .show-module").length);
+showCount("lessons",Object.keys(LESSONS).length);
+showCount("points",[...TASKS.values()].filter(task=>task.id!=="wei").length);
+showCount("patterns",Object.keys(PATTERNS).length);
+showCount("formulas",Object.keys(FORMULAS).length);
+fetch("./data/herbs/quality.json").then(r=>r.ok?r.json():null).then(q=>showCount("herbs",q?.row_count)).catch(()=>{});
 
 const revealItems = document.querySelectorAll('.show-section, .show-stats, .show-boundary');
 revealItems.forEach(el => el.classList.add('show-reveal'));

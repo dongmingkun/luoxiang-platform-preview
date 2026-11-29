@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { bodyCurve } from "./body-paths.js";
 
 const ELEMENT_COLORS = {
   木: new THREE.Color("#43d98b"),
@@ -44,7 +45,7 @@ const ACUPOINT_REFS = {
   HT: [{ u: 0.22, name: "极泉 HT1" }, { u: 0.56, name: "少海 HT3" }, { u: 0.88, name: "神门 HT7" }],
   SI: [{ u: 0.16, name: "后溪 SI3" }, { u: 0.52, name: "小海 SI8" }, { u: 0.86, name: "听宫 SI19" }],
   BL: [{ u: 0.32, name: "肺俞 BL13" }, { u: 0.48, name: "肾俞 BL23" }, { u: 0.76, name: "委中 BL40" }],
-  KI: [{ u: 0.08, name: "涌泉 KI1" }, { u: 0.18, name: "太溪 KI3" }, { u: 0.66, name: "气穴 KI13" }],
+  KI: [{ u: 0.012, name: "涌泉 KI1" }, { u: 0.065, name: "太溪 KI3" }, { u: 0.66, name: "气穴 KI13" }],
   PC: [{ u: 0.30, name: "曲泽 PC3" }, { u: 0.76, name: "内关 PC6" }, { u: 0.92, name: "劳宫 PC8" }],
   TE: [{ u: 0.20, name: "外关 TE5" }, { u: 0.52, name: "天井 TE10" }, { u: 0.86, name: "翳风 TE17" }],
   GB: [{ u: 0.24, name: "风池 GB20" }, { u: 0.56, name: "环跳 GB30" }, { u: 0.76, name: "阳陵泉 GB34" }],
@@ -56,12 +57,13 @@ function profileFor(baseId) {
 }
 
 const VERT = /* glsl */ `
+  uniform float uRadiusOffset;
   varying vec2 vUv;
   varying vec3 vNormalW;
   varying vec3 vWorldPos;
   void main() {
     vUv = uv;
-    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vec4 wp = modelMatrix * vec4(position + normal * uRadiusOffset, 1.0);
     vWorldPos = wp.xyz;
     vNormalW = normalize(mat3(modelMatrix) * normal);
     gl_Position = projectionMatrix * viewMatrix * wp;
@@ -118,7 +120,7 @@ const FRAG = /* glsl */ `
       block * (0.55 + 0.30 * sin(t * 7.0 + vUv.x * 48.0))) * gate * endFade;
     col *= energy;
 
-    float alpha = clamp((0.14 + pulse * 0.68 + rim * 0.24 + block * 0.78) * endFade, 0.0, 1.0);
+    float alpha = clamp((max(0.14, uBaseGlow * 0.88) + pulse * 0.52 + rim * 0.24 + block * 0.78) * endFade, 0.0, 1.0);
     alpha = clamp(alpha * uIntensity, 0.0, 0.95);
 
     if (uHeartbeat > 0.001) {
@@ -168,6 +170,7 @@ function flowMaterial(colorA, colorB, coreColor, opts = {}) {
     fragmentShader: FRAG,
     uniforms: {
       uTime: { value: 0 },
+      uRadiusOffset: { value: 0 },
       uPhase: { value: 0 },
       uIntensity: { value: opts.intensity ?? 1.0 },
       uDirection: { value: 1 },
@@ -190,10 +193,9 @@ function flowMaterial(colorA, colorB, coreColor, opts = {}) {
   });
 }
 
-function makeTube(points, radius, tubularSegments = 180) {
-  const vec = points.map(p => new THREE.Vector3(p.x, p.y, p.z));
-  const curve = new THREE.CatmullRomCurve3(vec, false, "catmullrom", 0.25);
-  const geo = new THREE.TubeGeometry(curve, tubularSegments, radius, 7, false);
+function makeTube(points, radius, tubularSegments = 180, surface = null, radialSegments = 7) {
+  const curve = bodyCurve(points, surface);
+  const geo = new THREE.TubeGeometry(curve, tubularSegments, radius, radialSegments, false);
   return { curve, geo };
 }
 
@@ -256,7 +258,7 @@ function createFlowBeads(curve, color, coreColor, pulseCount, kind, baseId, owne
   };
 }
 
-export function createMeridianSystem(data) {
+export function createMeridianSystem(data, surface = null) {
   const group = new THREE.Group();
   group.name = "MeridianSystem";
   const vesselGroup = new THREE.Group();
@@ -269,11 +271,19 @@ export function createMeridianSystem(data) {
   const meridians = [];
   const vessels = [];
   const flows = [];
-  const acupointGeo = new THREE.SphereGeometry(0.0085, 12, 10);
+  const reducedMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const acupointGeo = new THREE.SphereGeometry(0.007, 16, 12);
+  const rimGeo = new THREE.TorusGeometry(0.009, 0.0016, 6, 24);
+  const rimMaterial = new THREE.MeshBasicMaterial({ color: 0x183c3c });
+  const up = new THREE.Vector3(0, 0, 1);
 
   for (const path of data.meridians || []) {
-    const prof = profileFor(path.baseId);
-    const { curve, geo } = makeTube(path.points, 0.0044 * prof.thick);
+    if (path.points?.length < 2 || !path.points) continue;
+    const referenceId = path.baseId === "REN" ? "RN" : path.baseId;
+    const prof = profileFor(referenceId);
+    const authored = data.surfaceAtlas === 1;
+    const { curve, geo } = makeTube(path.points, 0.0052 * prof.thick,
+      Math.max(220, path.points.length * 2), authored ? null : surface, 10);
     const isYin = path.polarity === "yin";
     // 阳经呈温煦流金色，阴经呈清润青碧色，视觉柔和分明、不刺眼
     const base = new THREE.Color(isYin ? "#2fb8ea" : "#f0943b");
@@ -292,23 +302,34 @@ export function createMeridianSystem(data) {
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = path.id;
     mesh.renderOrder = 4;
+    mat.blending = THREE.NormalBlending;
     mesh.userData = { path, curve, isYin };
     group.add(mesh);
 
-    // 示范腧穴节点（参考 GB/T 12346）：仅在对应经脉高亮聚焦时清晰亮起，避免满身杂点
+    // 让侧光和底圈标出穴位高于体表的部分。
     const acuGroup = new THREE.Group();
     acuGroup.name = `${path.id}_Acupoints`;
-    const acuMat = new THREE.MeshBasicMaterial({
-      color: core.clone(),
-      transparent: true,
-      opacity: 0.0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+    const acuMat = new THREE.MeshPhongMaterial({
+      color: isYin ? 0x45d9cf : 0xf8b24f,
+      emissive: isYin ? 0x124c49 : 0x583406, emissiveIntensity: 0.42,
+      specular: 0xe4fff8, shininess: 46,
     });
-    for (const ref of ACUPOINT_REFS[path.baseId] || []) {
-      const pt = curve.getPointAt(ref.u);
+    const anchors = new Map((path.acupoints || []).map(a => [a.code, a]));
+    for (const ref of ACUPOINT_REFS[referenceId] || []) {
+      const anchor = anchors.get(ref.name.split(" ").at(-1));
       const node = new THREE.Mesh(acupointGeo, acuMat);
-      node.position.copy(pt);
+      if (anchor) {
+        const n = new THREE.Vector3().copy(anchor.normal).normalize();
+        node.userData.normal = n;
+        node.userData.surface = new THREE.Vector3().copy(anchor.surface);
+        node.position.copy(node.userData.surface).addScaledVector(n, 0.006);
+        const rim = new THREE.Mesh(rimGeo, rimMaterial);
+        rim.quaternion.setFromUnitVectors(up, n);
+        rim.position.copy(n).multiplyScalar(-0.003);
+        node.add(rim);
+      } else {
+        node.position.copy(curve.getPointAt(ref.u));
+      }
       node.renderOrder = 7;
       node.userData.acupointName = ref.name;
       acuGroup.add(node);
@@ -318,6 +339,7 @@ export function createMeridianSystem(data) {
     const mEntry = {
       id: path.id,
       baseId: path.baseId,
+      referenceId,
       name: path.name,
       shortName: path.shortName,
       element: path.element,
@@ -397,20 +419,34 @@ export function createMeridianSystem(data) {
     meridians,
     vessels,
     flows,
+    surface,
     style: "real",
+    flowSpeed: 1,
+    setFlowDisplay({speed, width}) {
+      this.flowSpeed = speed;
+      for (const m of meridians) m.material.uniforms.uRadiusOffset.value = m.mesh.geometry.parameters.radius * (width-1);
+    },
     currentState: null,
     currentAffected: [],
     currentDayNight: "day",
-    setStyle(mode) { this.style = mode === "holo" ? "holo" : "real"; },
+    setStyle(mode) {
+      this.style = mode === "points" ? "points" : "real";
+      for (const m of meridians) for (const node of m.acuGroup.children) {
+        node.scale.setScalar(this.style === "points" ? 1.45 : 0.82);
+        for (const rim of node.children) rim.visible = this.style === "points";
+      }
+    },
     setFlowVisible(visible) { flowGroup.visible = visible; },
     setVisible(visible) { group.visible = visible; },
     setVesselsVisible(visible) { vesselGroup.visible = visible; },
     tick(time, dtArg) {
-      const dt = Number.isFinite(dtArg) ? Math.min(Math.max(dtArg, 0), 0.05) : Math.min(Math.max(time - lastTime, 0), 0.05);
+      const step = Number.isFinite(dtArg) ? dtArg : time - lastTime;
+      const dt = reducedMotion?.matches ? 0 : THREE.MathUtils.clamp(step, 0, 0.05);
       lastTime = time;
+      if (reducedMotion?.matches) time = 0;
 
       for (const m of meridians) {
-        m.phase += dt * m.speed * m.direction;
+        m.phase += dt * m.speed * m.direction * this.flowSpeed;
         m.material.uniforms.uTime.value = time;
         m.material.uniforms.uPhase.value = m.phase;
       }
@@ -422,7 +458,6 @@ export function createMeridianSystem(data) {
 
       if (!flowGroup.visible) return;
       const state = this.currentState || { qi: 1, blood: 1, stagnation: 0, blockedMeridian: "" };
-      const real = this.style !== "holo";
       const night = this.currentDayNight === "night";
 
       for (const f of flows) {
@@ -472,10 +507,10 @@ export function createMeridianSystem(data) {
         const depth = f.profile ? f.profile.depth : 1;
         let op;
         if (isQi) {
-          op = real ? (affected ? 0.56 + depth * 0.34 : 0.14 + depth * 0.20) : 0.82;
+          op = affected ? 0.56 + depth * 0.34 : 0.14 + depth * 0.20;
           if (night) op *= owner.isYin ? 1.15 : 0.58;
         } else {
-          op = real ? 0.48 : 0.82;
+          op = 0.48;
         }
         f.material.uniforms.uOpacity.value = THREE.MathUtils.clamp(op, 0.06, 0.95);
         f.material.uniforms.uColor.value.copy(
@@ -487,7 +522,6 @@ export function createMeridianSystem(data) {
       this.currentState = state;
       this.currentAffected = affectedBaseIds;
       this.currentDayNight = dayNight === "night" ? "night" : "day";
-      const real = this.style !== "holo";
       const night = this.currentDayNight === "night";
 
       // 证候量: 以 0.5 为阴阳平衡基准
@@ -541,37 +575,32 @@ export function createMeridianSystem(data) {
         if (blocked) { intensity *= 0.55; speed *= 0.20; urgent *= 0.65; }
 
         // 浮沉与聚焦对比：高亮当令/受累经脉，压暗非重点背景经脉，让十二正经循行路线清晰可辨
-        const surf = 0.25 + p.depth * 0.75;
         const hasFocus = affectedBaseIds.length > 0;
-        if (real) {
-          intensity *= affected ? (0.52 + surf * 0.56) : (hasFocus ? (0.06 + surf * 0.11) : (0.14 + surf * 0.22));
-        } else {
-          intensity *= affected ? (0.72 + p.depth * 0.38) : (hasFocus ? (0.16 + p.depth * 0.18) : (0.52 + p.depth * 0.44));
-        }
+        intensity *= affected || this.inspected === m ? 1.45 : (hasFocus ? 0.68 : 1.1);
+        if (this.style === "points") intensity *= 0.78;
 
         m.speed = THREE.MathUtils.clamp(speed, 0.04, 1.05);
         m.direction = blocked ? -1 : 1;
 
         if (m.acuMat) {
-          m.acuMat.opacity = affected ? (real ? 0.78 : 0.92) : 0.0;
-          m.acuGroup.visible = affected;
+          m.acuGroup.visible = true;
         }
 
         const u = m.material.uniforms;
-        u.uIntensity.value = THREE.MathUtils.clamp(intensity, real ? 0.03 : 0.06, 1.85);
+        u.uIntensity.value = THREE.MathUtils.clamp(intensity, 0.03, 1.85);
         u.uDirection.value = m.direction;
         u.uTailPower.value = 1.9 + THREE.MathUtils.clamp(urgent, 0.25, 1.4) * 0.85;
         u.uBlockage.value = blocked ? state.stagnation : 0;
         u.uBlockPos.value = 0.46;
-        u.uBaseGlow.value = blocked ? 0.02 : (affected ? 0.06 + p.depth * 0.07 : 0.025 + p.depth * 0.04);
+        u.uBaseGlow.value = blocked ? 0.42 : 0.84;
       }
 
       for (const v of vessels) {
         const u = v.material.uniforms;
         v.speed = THREE.MathUtils.clamp((0.12 + state.blood * 0.30) * (1 - stag * 0.45), 0.05, 0.75);
-        u.uIntensity.value = THREE.MathUtils.clamp((0.20 + state.blood * 0.40) * (real ? 0.42 : 0.95), 0.02, 1.3);
+        u.uIntensity.value = THREE.MathUtils.clamp((0.20 + state.blood * 0.40) * (0.42), 0.02, 1.3);
         u.uBlockage.value = state.stagnation * 0.35;
-        u.uBaseGlow.value = real ? 0.03 : 0.07;
+        u.uBaseGlow.value = 0.03;
       }
     },
     getBlockedCurve(baseId) {

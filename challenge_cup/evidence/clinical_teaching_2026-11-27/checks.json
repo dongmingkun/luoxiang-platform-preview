@@ -1,0 +1,63 @@
+{
+  "base": "http://127.0.0.1:8020",
+  "checks": [
+    "1280px: 3D surface pick, hidden reference, randomized organ identification and review, source sequence, recomputed relative distance, lesson round trip, mismatched and invalid files, duplicate import, paired time observations",
+    "390px: 3D surface pick, hidden reference, randomized organ identification and review, source sequence, recomputed relative distance, lesson round trip, mismatched and invalid files, duplicate import, paired time observations",
+    "unavailable uses reading-only fallback without a spatial record",
+    "changed-bytes uses reading-only fallback without a spatial record",
+    "canonical female files tested in isolated browser routing; live model directory untouched"
+  ],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "external": [],
+  "writes": [],
+  "viewports": {
+    "390": {
+      "height": 844,
+      "availableAfterNavigationMs": 2045,
+      "softwareRafMs": {
+        "samples": 30,
+        "median": 83.3,
+        "p95": 83.4
+      },
+      "examInput": "foot-kidney"
+    },
+    "1280": {
+      "height": 800,
+      "availableAfterNavigationMs": 2217,
+      "softwareRafMs": {
+        "samples": 30,
+        "median": 83.3,
+        "p95": 100.1
+      },
+      "examInput": "heart-lung"
+    }
+  },
+  "release": {
+    "mode": "local",
+    "files": {
+      "anatomy_female.glb": {
+        "expected": "a662f27122db497d8ba1d3c7e3d2b632aef85c6934f8218252c657a912d84dae",
+        "actual": "a8828ca5c7eb1ddbc4d5114e4d66fa31e5a1ccd9912d35679cf9da45d71219e6",
+        "status": "mismatch"
+      },
+      "anatomy_male.glb": {
+        "expected": "6fcde5d2c345495cc24ebe15954f7d98bf05cc40f3d7e7724c8c73172e938131",
+        "actual": "6fcde5d2c345495cc24ebe15954f7d98bf05cc40f3d7e7724c8c73172e938131",
+        "status": "verified"
+      },
+      "meridians.json": {
+        "expected": "8ac7b1c395f869d49c9d679c8021a24c3412b3e4b26f6c53cbef219d6afbb4e5",
+        "actual": "8ac7b1c395f869d49c9d679c8021a24c3412b3e4b26f6c53cbef219d6afbb4e5",
+        "status": "verified"
+      },
+      "meridians_female.json": {
+        "expected": "503c26adca881172cc95d1d88883cb024dca16620366b2a1b704f8d3382739d6",
+        "actual": "394d0ff0821ccbd8075c7646c5fde02cf1736bb2febae0c2b47840f74954be79",
+        "status": "mismatch"
+      }
+    }
+  },
+  "browser": "156.0.8078.4",
+  "passed": true
+}

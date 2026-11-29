@@ -149,7 +149,7 @@ const PATTERN_BASE = {
     meridians: ["KI", "DU", "BL"],
     formula: "jinkui",
     alternatives: ["yougui"],
-    improvements: ["肾器官由暗转亮", "肾经/督脉流速提升", "下焦瘀滞下降", "太极失衡减缓"],
+    improvements: ["肾器官由暗转亮", "肾经/督脉流速提升", "下焦瘀滞下降", "教学平衡参数上升"],
     accent: "#5ea8ff",
   },
   yinDef: {
@@ -177,7 +177,7 @@ const PATTERN_BASE = {
     meridians: ["LR", "GB", "PC"],
     formula: "xuefu",
     alternatives: ["xiaoyao"],
-    improvements: ["肝经紫色阻滞消退", "瘀点减少", "血流与气机恢复", "太极旋转趋于平稳"],
+    improvements: ["肝经紫色阻滞消退", "瘀点减少", "演示光流逐渐连贯", "教学平衡参数上升"],
     accent: "#b06cff",
   },
   spleenDef: {

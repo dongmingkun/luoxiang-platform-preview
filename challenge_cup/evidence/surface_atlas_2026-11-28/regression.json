@@ -1,0 +1,90 @@
+{
+  "localDate": "2026-11-28",
+  "url": "http://127.0.0.1:8020",
+  "browser": "158.0.4370.45",
+  "tests": {
+    "clinical_teaching": {
+      "checks": [
+        "1280px: 3D surface pick, hidden reference, randomized organ identification and review, source sequence, recomputed relative distance, lesson round trip, mismatched and invalid files, duplicate import, paired time observations",
+        "390px: 3D surface pick, hidden reference, randomized organ identification and review, source sequence, recomputed relative distance, lesson round trip, mismatched and invalid files, duplicate import, paired time observations",
+        "unavailable uses reading-only fallback without a spatial record",
+        "changed-bytes uses reading-only fallback without a spatial record"
+      ],
+      "consoleErrors": [],
+      "failedResponses": []
+    },
+    "female_model": {
+      "checks": [
+        "index",
+        "structure",
+        "dataset",
+        "yangqi",
+        "lab"
+      ],
+      "consoleErrors": [],
+      "failedResponses": []
+    },
+    "meridian_inspector": {
+      "checks": [
+        "718px drawer, camera orbit, canvas line, point card, glow, pen and text, navigation dialog and PNG",
+        "atlas organ zoom card and integrated-channel overlay",
+        "distinct defense stops, internal bend and checked live release state",
+        "four Web 3D pages without horizontal overflow at 390px and 1280px"
+      ],
+      "consoleErrors": [],
+      "failedResponses": []
+    },
+    "frontend_studio": {
+      "checks": [
+        "new studio shell is used",
+        "live WebGL canvas is mounted in the stage",
+        "model resting view is stable",
+        "demo still hides free symptoms",
+        "four standard cases remain available",
+        "bilateral organ callouts have zero overlap",
+        "clicking organ callout opens quick-inspect popover",
+        "organ popover reset closes cleanly",
+        "camera back view shows active state",
+        "camera front view shows active state",
+        "case behavior preserved kidneyYang",
+        "case behavior preserved liverStag",
+        "case behavior preserved yinDef",
+        "case behavior preserved spleenDef",
+        "compare button opens before/after HUD with active state",
+        "compare HUD closes cleanly",
+        "simulation tab has original controls",
+        "original slider updates stage proxy",
+        "stage slider dispatches original teaching state",
+        "stage play proxies actual player",
+        "stage pause proxies actual player",
+        "layers tab reveals anatomy and flow toggles",
+        "original layer button works",
+        "point distribution view",
+        "female model toggle preserved",
+        "tab keyboard navigation is functional",
+        "no horizontal overflow 1920",
+        "usable real 3D viewport 1920",
+        "no horizontal overflow 1440",
+        "usable real 3D viewport 1440",
+        "no horizontal overflow 1280",
+        "usable real 3D viewport 1280",
+        "no horizontal overflow 768",
+        "usable real 3D viewport 768",
+        "mobile sidebar stays closed on resize 768",
+        "no horizontal overflow 390",
+        "usable real 3D viewport 390",
+        "mobile sidebar stays closed on resize 390",
+        "mobile navigation opens",
+        "mobile navigation closes with keyboard",
+        "reset disables both teaching timelines",
+        "ordinary mode retains original symptom controls",
+        "no UI state is persisted or uploaded",
+        "showcase remains reachable",
+        "no console or page errors",
+        "no failed or external requests"
+      ],
+      "consoleErrors": [],
+      "failedResponses": []
+    }
+  }
+}

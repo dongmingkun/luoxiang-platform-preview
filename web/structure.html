@@ -8,7 +8,9 @@
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
   <link rel="stylesheet" href="structure.css?v=20261126award" />
+  <link rel="stylesheet" href="model-tools.css?v=20261127inspect" />
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+  <link rel="stylesheet" href="instrument.css">
 </head>
 <body class="atlas-body">
   <header class="lx-topbar">
@@ -21,7 +23,7 @@
       <a href="index.html">三维教学</a>
       <a href="structure.html" aria-current="page">人体结构</a>
       <a href="yangqi.html">阳气运行</a>
-      <a href="lab.html">算法实训</a>
+      <a href="lab.html">临床带教</a>
       <a href="dataset.html">数据推演</a>
       <a href="herbs.html">药材资料</a>
       <a href="teacher.html">教师端</a>
@@ -81,6 +83,7 @@
           <input id="skin-opacity" type="range" min="0" max="0.65" step="0.01" value="0.10" />
           <label class="toggle"><span>骨骼空间参照</span><input id="show-skeleton" type="checkbox" checked /></label>
           <label class="toggle"><span>双侧名称与引导线</span><input id="show-labels" type="checkbox" checked /></label>
+          <label class="toggle"><span>经脉参照</span><input id="atlas-meridians" type="checkbox" disabled /></label>
           <div class="slicer-box">
             <div class="slicer-head">
               <span>实时断层剖切</span>
@@ -110,6 +113,7 @@
         </div>
         <div class="stage-head-tools">
           <button id="toggle-stage-theme" class="theme-chip" type="button" aria-pressed="false" title="切换深色光学舞台与浅色图谱底色">深色光学</button>
+          <small data-view-release class="view-release"></small>
           <span id="model-badge" class="model-badge">等待载入</span>
         </div>
       </div>
@@ -129,12 +133,13 @@
 
         <div class="stage-caption">
           <span id="mesh-count">本地模型 · 待载入</span>
-          <span>拖拽旋转 · 滚轮缩放 · 点击器官或标注聚焦</span>
+          <span data-drag-hint>拖动旋转 · 滚轮缩放 · 轻点器官聚焦</span>
         </div>
       </div>
 
       <div class="stage-bottom-bar">
         <div class="view-toolbar" role="group" aria-label="标准解剖视图">
+          <span class="drag-tools" role="group" aria-label="拖动方式"><button type="button" data-drag-mode="rotate" aria-pressed="true" title="鼠标左键或单指拖动旋转" disabled>旋转</button><button type="button" data-drag-mode="pan" aria-pressed="false" title="鼠标左键或单指拖动平移" disabled>平移</button></span>
           <button data-view="front" class="active" aria-pressed="true">正面</button>
           <button data-view="back" aria-pressed="false">背面</button>
           <button data-view="left" aria-pressed="false">左侧</button>
@@ -191,7 +196,8 @@
     <span>BodyParts3D © DBCLS · <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/" target="_blank" rel="noopener">CC BY-SA 2.1 Japan</a> · 代码 / Three.js MIT</span>
   </footer>
 
-  <script type="module" src="src/structure.js?v=20261126award2"></script>
-  <script type="module" src="src/defense-guide.js?v=20261126award"></script>
+  <script type="module" src="src/structure.js?v=20261127inspect"></script>
+  <script type="module" src="src/defense-guide.js?v=20261127inspect"></script>
+<script type="module" src="src/model-release.js"></script>
 </body>
 </html>

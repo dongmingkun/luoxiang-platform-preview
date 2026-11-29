@@ -1,7 +1,8 @@
+import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js";
 // 数据推演：把队友提供的 CSV/JSON 时序数据映射到 3D 阴阳气血与经络。
 // 纯前端解析，不上传文件；数据来源/许可由导入者在文件中声明。
 
-import { TCMScene3D } from "./scene3d.js?v=20261126qi";
+import { TCMScene3D } from "./scene3d.js?v=20261127inspect";
 import { ORGAN_META, MERIDIAN_NAMES, ZANG_KEYS, NORMAL_STATE, lerpState, clamp } from "./knowledge.js?v=20261107defense";
 import { isHerbReference } from "./herb-catalog.mjs?v=20261108herbs";
 
@@ -110,15 +111,15 @@ const MERIDIAN_ALIASES = (() => {
 
 const LAYER_DEFS = [
   ["skin", "皮肤"], ["organs", "器官"], ["skeleton", "骨骼"],
-  ["meridians", "经络"], ["vessels", "血脉"], ["flow", "气血流"], ["clock", "流注环"], ["taiji", "太极/丹田"],
+  ["meridians", "经络"], ["vessels", "血脉"], ["flow", "气血流"],
 ];
 const REAL_LAYERS = {
   skin: true, organs: true, skeleton: false, meridians: true,
   vessels: false, flow: true, clock: false, taiji: false,
 };
-const HOLO_LAYERS = {
-  skin: true, organs: true, skeleton: true, meridians: true,
-  vessels: true, flow: true, clock: true, taiji: true,
+const POINT_LAYERS = {
+  skin: true, organs: false, skeleton: false, meridians: true,
+  vessels: false, flow: false, clock: false, taiji: false,
 };
 const layers = { ...REAL_LAYERS };
 
@@ -868,7 +869,7 @@ function applyDay(day) {
     const bal = Math.round(clamp(1 - Math.abs(state.yang - state.yin), 0, 1) * 100);
     const blockedName = state.blockedMeridian ? (MERIDIAN_NAMES[state.blockedMeridian] || state.blockedMeridian) : "无特定阻滞";
     ui.mappingRows.innerHTML = `
-      <div class="mapping-row"><b>yin ${state.yin.toFixed(2)} / yang ${state.yang.toFixed(2)}</b><span>→ 阴阳平衡 ${bal}% · 驱动太极转速与阴/阳经明暗对比</span></div>
+      <div class="mapping-row"><b>yin ${state.yin.toFixed(2)} / yang ${state.yang.toFixed(2)}</b><span>→ 教学平衡参数 ${bal}% · 调节阴经与阳经的明暗</span></div>
       <div class="mapping-row"><b>qi ${state.qi.toFixed(2)}</b><span>→ 经络粒子流速倍率 ×${state.qi.toFixed(2)} · 影响肺/肾脏器发光度</span></div>
       <div class="mapping-row"><b>blood ${state.blood.toFixed(2)}</b><span>→ 心脏搏动节律 ${bpm} BPM · 驱动血脉管流速度</span></div>
       <div class="mapping-row"><b>stagnation ${state.stagnation.toFixed(2)} · ${esc(blockedName)}</b><span>→ 阻滞经络紫色波动强度 ${Math.round(state.stagnation * 100)}% 与瘀点半径</span></div>
@@ -1089,26 +1090,32 @@ function bindTimelineEvents() {
 }
 
 function applyLayerPreset(mode) {
-  Object.assign(layers, mode === "real" ? REAL_LAYERS : HOLO_LAYERS);
+  Object.assign(layers, mode === "real" ? REAL_LAYERS : POINT_LAYERS);
   document.querySelectorAll(".layer-pill").forEach((b) => {
     b.classList.toggle("is-on", Boolean(layers[b.dataset.layer]));
   });
   if (scene) scene.setLayers(layers);
 }
 
-function setVisualMode(mode) {
-  visualMode = mode === "holo" ? "holo" : "real";
+function setVisualMode(mode, applyPreset = true) {
+  visualMode = mode === "points" ? "points" : "real";
   if (scene) scene.setVisualMode(visualMode);
-  applyLayerPreset(visualMode);
-  const opacity = visualMode === "real" ? 0.18 : 0.10;
+  if (applyPreset) applyLayerPreset(visualMode);
+  const opacity = applyPreset ? (visualMode === "real" ? 0.18 : 0.35) : Number(ui.skinOpacity.value);
   ui.skinOpacity.value = String(opacity);
-  ui.skinOpacityValue.textContent = opacity < 0.04 ? "透视" : opacity < 0.12 ? "清透" : "标准";
+  ui.skinOpacity.disabled = visualMode === "points";
+  ui.skinOpacityValue.textContent = visualMode === "points" ? "体表" : opacity < 0.04 ? "透视" : opacity < 0.12 ? "清透" : "标准";
   if (scene) scene.setSkinOpacity(opacity);
-  $("btn-mode-real")?.classList.toggle("is-on", visualMode === "real");
-  $("btn-mode-holo")?.classList.toggle("is-on", visualMode === "holo");
+  for (const key of ["real", "points"]) {
+    const button = $("btn-mode-" + key);
+    button.classList.toggle("is-on", visualMode === key);
+    button.setAttribute("aria-pressed", String(visualMode === key));
+  }
 }
 
 function setSexButtons(value) {
+  setModelButton(ui.btnSexMale, "male", scene?.release);
+  setModelButton(ui.btnSexFemale, "female", scene?.release);
   ui.btnSexMale?.classList.toggle("is-on", value === "male");
   ui.btnSexFemale?.classList.toggle("is-on", value === "female");
   ui.btnSexMale?.setAttribute("aria-pressed", String(value === "male"));
@@ -1126,7 +1133,7 @@ async function changeSex(next) {
     if (!ok) throw new Error("sex model load failed");
     sex = next;
     setSexButtons(sex);
-    setVisualMode(visualMode);
+    setVisualMode(visualMode, false);
     if (currentCase) applyDay(currentDay);
     setStatus(next === "female"
       ? "已切换女性模型（比例重建；骨盆外表面已做隐私处理）。"
@@ -1135,24 +1142,23 @@ async function changeSex(next) {
     console.error(err);
     sex = prev;
     setSexButtons(sex);
-    setVisualMode(visualMode);
+    setVisualMode(visualMode, false);
     setStatus("性别模型切换失败，请确认两张 GLB 与本地服务均可用。", "error");
   } finally {
     sexLoading = false;
-    [ui.btnSexMale, ui.btnSexFemale].forEach(b => { if (b) b.disabled = false; });
+    setSexButtons(sex);
   }
 }
 
 function bindSceneControls() {
   $("btn-mode-real").addEventListener("click", () => setVisualMode("real"));
-  $("btn-mode-holo").addEventListener("click", () => setVisualMode("holo"));
+  $("btn-mode-points").addEventListener("click", () => setVisualMode("points"));
   ui.btnSexMale?.addEventListener("click", () => changeSex("male"));
   ui.btnSexFemale?.addEventListener("click", () => changeSex("female"));
   $("btn-view-reset").addEventListener("click", () => scene?.resetView());
-  $("btn-rotate").addEventListener("click", (e) => {
+  $("btn-rotate").addEventListener("click", () => {
     if (!scene) return;
-    scene.controls.autoRotate = !scene.controls.autoRotate;
-    e.currentTarget.classList.toggle("is-on", scene.controls.autoRotate);
+    scene.setAutoRotate(!scene.controls.autoRotate);
   });
   ui.skinOpacity.addEventListener("input", () => {
     const value = Number(ui.skinOpacity.value);
@@ -1274,13 +1280,20 @@ async function boot() {
   bindSceneControls();
 
   scene = new TCMScene3D($("canvas-wrap"), ui.labels, ui.loadingText);
+  scene.container.addEventListener("tcm:rotation", event => {
+    const button = $("btn-rotate");
+    button.classList.toggle("is-on", event.detail);
+    button.setAttribute("aria-pressed", String(event.detail));
+    button.textContent = event.detail ? "暂停环绕" : "自动环绕";
+  });
   try {
     await scene.init();
     scene.setLayers(layers);
     scene.setSkinOpacity(Number(ui.skinOpacity.value));
     scene.setState(NORMAL_STATE, [], []);
     setVisualMode("real");
-    setSexButtons("male");
+    sex = scene.sex;
+    setSexButtons(sex);
     ui.loading.classList.add("is-hidden");
     setTimeout(() => ui.loading.remove(), 500);
     window.__datasetScene = scene;
@@ -1290,9 +1303,15 @@ async function boot() {
       organs: scene.organs?.size,
     });
   } catch (err) {
-    console.error(err);
-    ui.loadingText.textContent = "3D 模型加载失败；数据仍可导入，请通过本地 HTTP 服务打开并确认 assets/anatomy_male.glb 存在。";
-    setStatus("3D 加载失败；数据解析与曲线仍可用。", "error");
+    if (err instanceof ModelUnavailableError) {
+      setSexButtons(null);
+      showModelUnavailable(err.message + "当前可导入数据、查看曲线与原始表格。");
+    } else {
+      console.error(err);
+      ui.loadingText.textContent = "模型暂不可用，请在演示总览核对本机文件。可继续导入数据和查看曲线。";
+      setStatus("3D 加载失败；数据解析与曲线仍可用。", "error");
+    }
+    scene = null;
   }
 
   const params = new URLSearchParams(location.search);

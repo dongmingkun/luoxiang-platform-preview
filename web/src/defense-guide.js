@@ -18,9 +18,9 @@ const STATIONS = [
   {
     id: "dataset",
     page: "dataset.html",
-    title: "时序溯源与容错",
+    title: "导入数据与核验",
     budgetSec: 80,
-    cue: "演示原始采样点 vs 线性插值、字段→3D映射链及异常边界自检，声明教学模拟非临床数据。",
+    cue: "导入教学文件，找回一个原始采样点，再定位两点之间的线性插值。展示校验异常文件的提示，本段聚焦数据来源与容错。",
     url: "dataset.html?demo=1&defense=1",
   },
   {
@@ -32,12 +32,12 @@ const STATIONS = [
     url: "herbs.html?q=%E9%BB%84%E8%8A%AA&defense=1",
   },
   {
-    id: "index",
-    page: "index.html",
-    title: "三维辨证与对比",
+    id: "yangqi",
+    page: "lab.html",
+    title: "换位复点与讲评",
     budgetSec: 70,
-    cue: "演示标准教学案例、双侧标注聚焦与 0–28 天前后对比 HUD，声明教学模拟非疗效预测。",
-    url: "index.html?demo=1&case=kidneyYang&defense=1",
+    cue: "辨认金色示教点，交给观众换位复点并回答经文次序。提交后比较两点，并说明相对距离的计算方法。",
+    url: "lab.html?defense=1",
   },
   {
     id: "judge",
@@ -76,6 +76,12 @@ function buildExitHref() {
   url.searchParams.delete("defense");
   url.searchParams.delete("t");
   return url.toString();
+}
+
+function navigate(href) {
+  const url = new URL(href, window.location.href).href;
+  const allowed = document.dispatchEvent(new CustomEvent("tcm:navigate", { cancelable: true, detail: { url } }));
+  if (allowed) window.location.href = url;
 }
 
 function injectStyles() {
@@ -291,7 +297,7 @@ function initDefenseGuide() {
   injectStyles();
 
   const page = getCurrentPageName();
-  let currentIndex = STATIONS.findIndex((s) => s.page === page);
+  let currentIndex = STATIONS.findIndex((s) => s.page === (page === "yangqi.html" ? "lab.html" : page));
   if (currentIndex < 0) currentIndex = 0;
   const station = STATIONS[currentIndex];
 
@@ -342,7 +348,7 @@ function initDefenseGuide() {
     btn.textContent = String(idx + 1);
     btn.title = `第 ${idx + 1} 站：${st.title}（建议 ${st.budgetSec}s）`;
     btn.addEventListener("click", () => {
-      window.location.href = buildStationHref(st.url, elapsedSec);
+      navigate(buildStationHref(st.url, elapsedSec));
     });
     dots.appendChild(btn);
   });
@@ -372,7 +378,7 @@ function initDefenseGuide() {
   prevBtn.disabled = currentIndex === 0;
   prevBtn.addEventListener("click", () => {
     if (currentIndex > 0) {
-      window.location.href = buildStationHref(STATIONS[currentIndex - 1].url, elapsedSec);
+      navigate(buildStationHref(STATIONS[currentIndex - 1].url, elapsedSec));
     }
   });
 
@@ -383,9 +389,9 @@ function initDefenseGuide() {
   nextBtn.textContent = hasNext ? `下一站：${STATIONS[currentIndex + 1].title} →` : "答辩收束 ✓";
   nextBtn.addEventListener("click", () => {
     if (hasNext) {
-      window.location.href = buildStationHref(STATIONS[currentIndex + 1].url, elapsedSec);
+      navigate(buildStationHref(STATIONS[currentIndex + 1].url, elapsedSec));
     } else {
-      window.location.href = buildExitHref();
+      navigate(buildExitHref());
     }
   });
   nav.append(prevBtn, nextBtn);
@@ -419,7 +425,7 @@ function initDefenseGuide() {
   exitBtn.textContent = "退出";
   exitBtn.title = "退出答辩接力条，返回常规页面";
   exitBtn.addEventListener("click", () => {
-    window.location.href = buildExitHref();
+    navigate(buildExitHref());
   });
   utils.append(cueBtn, collapseBtn, exitBtn);
 
