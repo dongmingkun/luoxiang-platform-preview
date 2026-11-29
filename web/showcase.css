@@ -303,21 +303,40 @@ button { font: inherit; cursor: pointer; }
   color: #ffffff;
 }
 
-/* 点击/选中星点时出现的极简悬浮星图卡片 */
+/* 点击星点后紧贴该星点动态跟随的悬浮星图卡片 */
 .cs-node-card {
   position: absolute;
-  right: clamp(18px, 3vw, 40px);
-  top: 86px;
-  z-index: 12;
-  width: min(310px, calc(100vw - 32px));
-  padding: 16px 18px;
+  left: 0;
+  top: 0;
+  z-index: 14;
+  width: min(292px, calc(100vw - 24px));
+  padding: 15px 17px;
   border-radius: 14px;
-  border: 1px solid rgba(94, 234, 212, 0.38);
-  background: rgba(9, 16, 29, 0.88);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
-  animation: cardPop 0.25s var(--cs-ease) both;
+  border: 1px solid color-mix(in srgb, var(--node-color, #5eead4) 52%, transparent);
+  background: rgba(8, 15, 28, 0.90);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.56),
+    0 0 28px color-mix(in srgb, var(--node-color, #5eead4) 22%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  will-change: transform, opacity;
+  overflow: hidden;
+  transition: opacity 0.22s ease, border-color 0.25s ease;
+}
+.cs-node-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--node-color, #5eead4), #ffffff, transparent);
+  animation: cardBeam 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.cs-node-card.is-entering {
+  animation: nodeBloom 0.36s var(--cs-ease) both;
 }
 .nc-head {
   display: flex;
@@ -329,10 +348,11 @@ button { font: inherit; cursor: pointer; }
   font-family: var(--cs-font-mono);
   font-size: 11.5px;
   font-weight: 700;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(94, 234, 212, 0.14);
-  color: var(--cs-cyan);
+  background: color-mix(in srgb, var(--node-color, #5eead4) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--node-color, #5eead4) 40%, transparent);
+  color: var(--node-color, #5eead4);
 }
 .nc-close {
   width: 26px;
@@ -342,33 +362,42 @@ button { font: inherit; cursor: pointer; }
   background: rgba(255, 255, 255, 0.08);
   color: #cbd5e1;
   font-size: 12px;
+  transition: background 0.18s ease, transform 0.18s ease;
 }
-.nc-close:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+.nc-close:hover { background: rgba(255, 255, 255, 0.18); color: #ffffff; transform: rotate(90deg); }
 .cs-node-card h3 {
   margin: 0 0 6px;
-  font-size: 19px;
+  font-size: 18.5px;
   font-weight: 700;
   color: #ffffff;
 }
 .cs-node-card p {
   margin: 0 0 12px;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: #b7c8db;
+  font-size: 13px;
+  line-height: 1.62;
+  color: #bed0e2;
 }
 .nc-links {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 14px;
+  margin-bottom: 13px;
 }
+.nc-links button,
 .nc-links span {
   font-size: 11.5px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #dbe6f2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e2ecf6;
+  transition: all 0.18s var(--cs-ease);
+}
+.nc-links button:hover {
+  border-color: var(--node-color, #5eead4);
+  background: color-mix(in srgb, var(--node-color, #5eead4) 18%, transparent);
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 .nc-jump {
   display: flex;
@@ -377,12 +406,13 @@ button { font: inherit; cursor: pointer; }
   width: 100%;
   padding: 9px 12px;
   border-radius: 8px;
-  background: var(--cs-cyan);
-  color: #041e1b;
+  background: var(--node-color, #5eead4);
+  color: #05161a;
   font-size: 13.5px;
   font-weight: 700;
+  transition: transform 0.18s var(--cs-ease), filter 0.18s ease;
 }
-.nc-jump:hover { filter: brightness(1.08); }
+.nc-jump:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
 /* 底部单行极简控制条 */
 .cs-bottom-bar {
@@ -744,7 +774,15 @@ button { font: inherit; cursor: pointer; }
 .cs-reveal.is-in { opacity: 1; transform: translateY(0); }
 
 @keyframes focalRise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes cardPop { from { opacity: 0; transform: translateY(-8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes cardBeam {
+  0% { left: -55%; opacity: 0.2; }
+  50% { opacity: 1; }
+  100% { left: 105%; opacity: 0.2; }
+}
+@keyframes nodeBloom {
+  from { opacity: 0; filter: blur(4px); }
+  to { opacity: 1; filter: blur(0); }
+}
 @keyframes csPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.84); } }
 @keyframes bobDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
 

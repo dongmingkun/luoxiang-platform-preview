@@ -154,25 +154,97 @@ function initCosmosGraph() {
   resize();
   window.addEventListener("resize", resize);
 
+  const cardPos = { x: 0, y: 0, ready: false };
+  const ripples = [];
+
+  function findLinkedNode(labelText) {
+    return nodes.find(n => n.label === labelText || n.label.startsWith(labelText) || labelText.startsWith(n.label));
+  }
+
+  function computeCardTarget(node) {
+    const cw = nodeCard?.offsetWidth || 292;
+    const ch = nodeCard?.offsetHeight || 210;
+    const gap = 30;
+    let tx;
+    let side;
+    if (w < 640) {
+      tx = Math.max(12, Math.min(w - cw - 12, node.x - cw * 0.5));
+      side = node.y < h * 0.5 ? "bottom" : "top";
+    } else {
+      // 优先向远离屏幕中央“络象经纬”的外侧展开，若靠边缘则自动翻向内侧
+      const preferLeft = node.x < w * 0.5;
+      const canLeft = node.x - cw - gap >= 16;
+      const canRight = node.x + gap + cw <= w - 16;
+      if (preferLeft) {
+        if (canLeft) { tx = node.x - cw - gap; side = "left"; }
+        else { tx = node.x + gap; side = "right"; }
+      } else {
+        if (canRight) { tx = node.x + gap; side = "right"; }
+        else { tx = node.x - cw - gap; side = "left"; }
+      }
+    }
+    tx = Math.max(16, Math.min(w - cw - 16, tx));
+    let ty = w < 640
+      ? (side === "bottom" ? node.y + 34 : node.y - ch - 34)
+      : node.y - ch * 0.36;
+    ty = Math.max(74, Math.min(h - ch - 84, ty));
+    return { tx, ty, cw, ch, side };
+  }
+
   function openNodeCard(node) {
+    const wasOpen = Boolean(selectedNode && nodeCard && !nodeCard.hidden);
     selectedNode = node;
     if (!nodeCard || !node) return;
+    nodeCard.style.setProperty("--node-color", node.color || "#5eead4");
     ncType.textContent = node.type;
     ncTitle.textContent = node.label;
     ncDesc.textContent = node.desc;
     ncJump.href = node.href;
     ncLinks.replaceChildren();
     for (const lk of node.links || []) {
-      const s = document.createElement("span");
-      s.textContent = lk;
-      ncLinks.append(s);
+      const targetNode = findLinkedNode(lk);
+      if (targetNode && targetNode !== node) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = lk + " →";
+        btn.addEventListener("click", () => openNodeCard(targetNode));
+        ncLinks.append(btn);
+      } else {
+        const s = document.createElement("span");
+        s.textContent = lk;
+        ncLinks.append(s);
+      }
     }
     nodeCard.hidden = false;
+    nodeCard.classList.remove("is-entering");
+    void nodeCard.offsetWidth;
+    nodeCard.classList.add("is-entering");
+
+    // 首次点击从该星点坐标弹性弹出；切换关联星点时则从旧位置平滑飞向新星点
+    const { tx, ty } = computeCardTarget(node);
+    if (!wasOpen || !cardPos.ready) {
+      cardPos.x = node.x + (tx >= node.x ? 10 : -40);
+      cardPos.y = node.y - 24;
+      cardPos.ready = true;
+    }
+    if (reduceMotion) {
+      cardPos.x = tx;
+      cardPos.y = ty;
+      nodeCard.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+    }
+
+    // 触发星点涟漪脉冲波纹
+    ripples.push({ node, start: performance.now(), color: node.color || "#5eead4" });
+    if (reduceMotion) render(performance.now());
   }
-  ncClose?.addEventListener("click", () => {
+
+  function closeNodeCard() {
     selectedNode = null;
+    cardPos.ready = false;
     if (nodeCard) nodeCard.hidden = true;
-  });
+    if (reduceMotion) render(performance.now());
+  }
+  ncClose?.addEventListener("click", closeNodeCard);
 
   function hitTest(px, py) {
     for (let i = nodes.length - 1; i >= 0; i--) {
@@ -219,6 +291,8 @@ function initCosmosGraph() {
     const moved = downPos ? Math.hypot(px - downPos.x, py - downPos.y) : 99;
     if (draggingNode && moved < 6) {
       openNodeCard(draggingNode);
+    } else if (!draggingNode && moved < 6 && selectedNode) {
+      closeNodeCard();
     }
     draggingNode = null;
     downPos = null;
@@ -381,6 +455,83 @@ function initCosmosGraph() {
       }
     }
     ctx.globalAlpha = 1;
+
+    // 6. 绘制点击星点扩散涟漪波纹
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      const prog = (now - rp.start) / 950;
+      if (prog >= 1) {
+        ripples.splice(i, 1);
+        continue;
+      }
+      const easeOut = 1 - Math.pow(1 - prog, 3);
+      ctx.save();
+      ctx.strokeStyle = rp.color;
+      ctx.globalAlpha = (1 - prog) * 0.72;
+      ctx.lineWidth = 2 * (1 - prog * 0.6);
+      ctx.beginPath();
+      ctx.arc(rp.node.x, rp.node.y, rp.node.r + easeOut * 48, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 7. 选中星点卡片动态弹性跟随 + 实时光束系绳连线
+    if (selectedNode && nodeCard && !nodeCard.hidden) {
+      const { tx, ty, cw, ch, side } = computeCardTarget(selectedNode);
+      if (reduceMotion) {
+        cardPos.x = tx;
+        cardPos.y = ty;
+      } else {
+        cardPos.x += (tx - cardPos.x) * 0.16;
+        cardPos.y += (ty - cardPos.y) * 0.16;
+      }
+      nodeCard.style.transform = `translate3d(${cardPos.x.toFixed(1)}px, ${cardPos.y.toFixed(1)}px, 0)`;
+
+      // 计算系绳落点（吸附到卡片面向星点的一侧边缘）
+      let ax = cardPos.x;
+      let ay = Math.max(cardPos.y + 24, Math.min(cardPos.y + ch - 24, selectedNode.y));
+      if (side === "left") ax = cardPos.x + cw;
+      else if (side === "right") ax = cardPos.x;
+      else {
+        ax = Math.max(cardPos.x + 24, Math.min(cardPos.x + cw - 24, selectedNode.x));
+        ay = side === "bottom" ? cardPos.y : cardPos.y + ch;
+      }
+
+      // 柔和弯折光束系绳（从星点直连卡片锚点）
+      const mx = selectedNode.x + (ax - selectedNode.x) * 0.45;
+      const my = selectedNode.y;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(selectedNode.x, selectedNode.y);
+      ctx.quadraticCurveTo(mx, my, ax, ay);
+      ctx.strokeStyle = selectedNode.color || "#5eead4";
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.lineDashOffset = reduceMotion ? 0 : -t * 28;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 卡片边缘发光锚点
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = selectedNode.color || "#5eead4";
+      ctx.beginPath();
+      ctx.arc(ax, ay, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 沿系绳流向卡片的动态星火
+      if (!reduceMotion) {
+        const u = (t * 0.85) % 1;
+        const inv = 1 - u;
+        const sx = inv * inv * selectedNode.x + 2 * inv * u * mx + u * u * ax;
+        const sy = inv * inv * selectedNode.y + 2 * inv * u * my + u * u * ay;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
 
     if (!reduceMotion) {
       raf = requestAnimationFrame(render);
