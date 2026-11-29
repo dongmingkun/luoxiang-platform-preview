@@ -46,18 +46,6 @@ function onScroll() {
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-/* 背景景深大字鼠标细微视差 */
-const heroSec = document.getElementById("ex-hero");
-const backdropWord = document.getElementById("ex-backdrop-word");
-if (heroSec && backdropWord && !reduceMotion) {
-  heroSec.addEventListener("pointermove", e => {
-    const r = heroSec.getBoundingClientRect();
-    const dx = ((e.clientX - r.left) / r.width - 0.5) * -18;
-    const dy = ((e.clientY - r.top) / r.height - 0.5) * -12;
-    backdropWord.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-  });
-}
-
 /* ==========================================================================
  * 2. 首屏实时 Three.js 3D 人体解剖与十四经流注展厅雕塑
  * ========================================================================== */
@@ -305,8 +293,8 @@ function initHero3D() {
       const center = box.getCenter(new THREE.Vector3());
       const height = Math.max(0.1, size.y);
       plinth.position.y = box.min.y + 0.01;
-      controls.target.set(center.x, box.min.y + height * 0.485, center.z);
-      camera.position.set(center.x + 0.46, box.min.y + height * 0.54, height * 2.32);
+      controls.target.set(center.x, box.min.y + height * 0.50, center.z);
+      camera.position.set(center.x + 0.42, box.min.y + height * 0.54, height * 2.18);
 
       scene.add(modelRoot);
       modelRoot.updateWorldMatrix(true, true);
