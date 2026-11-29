@@ -1,14 +1,20 @@
-import { showRelease } from "./model-release.js";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { showRelease, readRelease, verifiedAssets, canLoad } from "./model-release.js";
+import { createBodySurface } from "./body-paths.js";
+import { createMeridianSystem } from "./meridians.js?v=20261127inspect";
 import { LESSONS } from "./yangqi-lessons.js";
 import { TASKS } from "./teaching-library.js";
 import { PATTERNS, FORMULAS } from "./knowledge.js";
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* 1. 模型完整性指纹自检 */
+/* ==========================================================================
+ * 1. 模型完整性 SHA-256 指纹核验 + 真实数据计数
+ * ========================================================================== */
 showRelease(document.getElementById("model-release"));
 
-/* 2. 真实内容计数 + 滚动到位平滑数字滚表 */
 const statTargets = new Map();
 function registerStat(id, count) {
   const el = document.getElementById("stat-" + id);
@@ -16,10 +22,9 @@ function registerStat(id, count) {
   statTargets.set(el, count);
   el.textContent = count.toLocaleString("zh-CN");
 }
-
-registerStat("tools", document.querySelectorAll(".show-modules .show-module").length);
+registerStat("tools", document.querySelectorAll(".dir-row").length);
 registerStat("lessons", Object.keys(LESSONS).length);
-registerStat("points", [...TASKS.values()].filter(task => task.id !== "wei").length);
+registerStat("points", [...TASKS.values()].filter(t => t.id !== "wei").length);
 registerStat("patterns", Object.keys(PATTERNS).length);
 registerStat("formulas", Object.keys(FORMULAS).length);
 fetch("./data/herbs/quality.json")
@@ -29,272 +34,472 @@ fetch("./data/herbs/quality.json")
   })
   .catch(() => {});
 
-function animateCounters() {
-  if (reduceMotion) return;
-  const duration = 900;
-  const startTime = performance.now();
-  const entries = [...statTargets.entries()].map(([el, target]) => ({
-    el,
-    from: Math.max(0, Math.floor(target * 0.68)),
-    target,
-  }));
-  const tick = now => {
-    const t = Math.min(1, (now - startTime) / duration);
-    const eased = 1 - Math.pow(1 - t, 3);
-    for (const item of entries) {
-      const val = Math.round(item.from + (item.target - item.from) * eased);
-      item.el.textContent = val.toLocaleString("zh-CN");
-    }
-    if (t < 1) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-}
-
-/* 3. 顶部滚动进度条 + 导航玻璃态阴影 */
+/* 顶部进度条 & 导航滚动态 */
 const progressBar = document.getElementById("scroll-progress");
-const topbar = document.getElementById("show-topbar");
-function updateScrollUI() {
+const headerEl = document.getElementById("ex-header");
+function onScroll() {
   const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
   if (progressBar) progressBar.style.width = `${pct.toFixed(2)}%`;
-  if (topbar) topbar.classList.toggle("is-scrolled", window.scrollY > 18);
+  if (headerEl) headerEl.classList.toggle("is-scrolled", window.scrollY > 24);
 }
-window.addEventListener("scroll", updateScrollUI, { passive: true });
-updateScrollUI();
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
 
-/* 4. 英雄剧场：Live Canvas 阴阳二气经脉流动粒子背景 */
-function initQiCanvas() {
-  const canvas = document.getElementById("qi-canvas");
-  if (!canvas || reduceMotion) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+/* 背景景深大字鼠标细微视差 */
+const heroSec = document.getElementById("ex-hero");
+const backdropWord = document.getElementById("ex-backdrop-word");
+if (heroSec && backdropWord && !reduceMotion) {
+  heroSec.addEventListener("pointermove", e => {
+    const r = heroSec.getBoundingClientRect();
+    const dx = ((e.clientX - r.left) / r.width - 0.5) * -18;
+    const dy = ((e.clientY - r.top) / r.height - 0.5) * -12;
+    backdropWord.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+  });
+}
 
-  let w = 0;
-  let h = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const mouse = { x: -999, y: -999, active: false };
+/* ==========================================================================
+ * 2. 首屏实时 Three.js 3D 人体解剖与十四经流注展厅雕塑
+ * ========================================================================== */
+const ORGAN_STYLE = {
+  Brain: ["#7b62a8", [-0.28, 0.10, 0.14]],
+  Trachea: ["#4aa39a", [0.16, 0.10, 0.08]],
+  Airways: ["#328a86", [0.18, 0.14, 0.06]],
+  Lungs: ["#3d9990", [0.34, 0.04, 0.10]],
+  Heart: ["#c74b44", [-0.36, 0.08, 0.12]],
+  Liver: ["#a96e3b", [-0.40, 0.09, 0.04]],
+  Stomach: ["#ce814e", [0.38, 0.13, 0.04]],
+  Spleen: ["#a64f80", [0.42, 0.04, -0.09]],
+  Pancreas: ["#bf963a", [0.32, 0.16, -0.12]],
+  Gallbladder: ["#5d8b46", [-0.34, 0.18, -0.14]],
+  Kidneys: ["#4376ba", [-0.32, -0.08, -0.13]],
+  LargeIntestine: ["#996852", [-0.32, 0.16, -0.24]],
+  SmallIntestine: ["#bc7c58", [0.32, 0.18, -0.22]],
+  Bladder: ["#3f8ea8", [0.20, 0.10, -0.32]],
+};
 
-  const particles = Array.from({ length: 46 }, (_, i) => ({
-    x: Math.random(),
-    y: Math.random(),
-    vx: (Math.random() - 0.5) * 0.00035,
-    vy: -0.00018 - Math.random() * 0.00045,
-    r: 1.2 + Math.random() * 2.2,
-    warm: i % 3 === 0,
-    phase: Math.random() * Math.PI * 2,
-  }));
+function initHero3D() {
+  const stage = document.getElementById("hero-3d-stage");
+  const loaderEl = document.getElementById("hero-3d-loader");
+  const loaderText = document.getElementById("hero-3d-loader-text");
+  if (!stage) return;
 
-  function resize() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    w = Math.max(1, rect.width);
-    h = Math.max(1, rect.height);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  } catch {
+    if (loaderText) loaderText.textContent = "当前浏览器未开启 WebGL";
+    return;
   }
-  resize();
-  window.addEventListener("resize", resize);
 
-  const theater = canvas.parentElement;
-  theater.addEventListener("pointermove", e => {
-    const rect = theater.getBoundingClientRect();
-    mouse.x = e.clientX - rect.left;
-    mouse.y = e.clientY - rect.top;
-    mouse.active = true;
-  });
-  theater.addEventListener("pointerleave", () => {
-    mouse.active = false;
-  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  stage.appendChild(renderer.domElement);
 
-  function drawRibbon(t, baseY, amp, freq, color, width) {
-    ctx.beginPath();
-    for (let x = 0; x <= w; x += 24) {
-      const y = baseY + Math.sin(x * freq + t) * amp + Math.cos(x * freq * 0.5 - t * 0.7) * (amp * 0.45);
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
+  camera.position.set(0.35, 0.96, 3.65);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.enablePan = false;
+  controls.enableZoom = false; // 保留页面自然纵滚体验，专注 360° 拖动旋转
+  controls.autoRotate = !reduceMotion;
+  controls.autoRotateSpeed = 0.72;
+  controls.minPolarAngle = Math.PI * 0.24;
+  controls.maxPolarAngle = Math.PI * 0.76;
+  controls.target.set(0, 0.88, 0);
+
+  // 展厅柔光布光（适配温润宣纸底色）
+  scene.add(new THREE.HemisphereLight(0xfffdf7, 0x6b7c74, 2.15));
+  const key = new THREE.DirectionalLight(0xfffaf0, 2.35);
+  key.position.set(2.4, 4.2, 4.6);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x7cc8b8, 1.35);
+  rim.position.set(-3.2, 2.2, -3.0);
+  scene.add(rim);
+
+  // 展厅地面精密同心圆刻度底座
+  const plinth = new THREE.Group();
+  const ringMatOuter = new THREE.LineBasicMaterial({ color: 0x121614, transparent: true, opacity: 0.16 });
+  const ringMatInner = new THREE.LineBasicMaterial({ color: 0xb83b2a, transparent: true, opacity: 0.28 });
+  function makeCircle(radius, mat, seg = 96) {
+    const pts = [];
+    for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * Math.PI * 2;
+      pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
     }
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
+    return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
+  }
+  const outerRing = makeCircle(0.62, ringMatOuter);
+  const innerRing = makeCircle(0.42, ringMatInner);
+  plinth.add(outerRing, innerRing);
+  plinth.position.y = 0.02;
+  scene.add(plinth);
+
+  let modelRoot = null;
+  let meridianNet = null;
+  let skins = [];
+  let bones = [];
+  let organEntries = [];
+  let heroMode = "meridian"; // meridian | explode | xray
+  let currentExplode = 0;
+  let targetExplode = 0;
+  let entranceScale = 0.92;
+  let loadSeq = 0;
+
+  function disposeTree(obj) {
+    if (!obj) return;
+    const geos = new Set();
+    const mats = new Set();
+    obj.traverse(n => {
+      if (n.geometry) geos.add(n.geometry);
+      if (n.material) {
+        const arr = Array.isArray(n.material) ? n.material : [n.material];
+        arr.forEach(m => mats.add(m));
+      }
+    });
+    geos.forEach(g => g.dispose());
+    mats.forEach(m => m.dispose());
   }
 
-  let raf = 0;
-  function frame(now) {
-    const t = now * 0.00075;
-    ctx.clearRect(0, 0, w, h);
+  function applyHeroMode(mode) {
+    heroMode = mode;
+    targetExplode = mode === "explode" ? 0.68 : 0;
 
-    // 三道柔润流光经脉曲线
-    drawRibbon(t, h * 0.28, 28, 0.0042, "rgba(110, 231, 183, 0.10)", 1.3);
-    drawRibbon(-t * 0.85 + 1.4, h * 0.58, 34, 0.0036, "rgba(242, 196, 109, 0.11)", 1.4);
-    drawRibbon(t * 0.65 + 2.6, h * 0.78, 22, 0.0048, "rgba(82, 214, 255, 0.08)", 1.1);
+    document.querySelectorAll("[data-hero-mode]").forEach(btn => {
+      const on = btn.dataset.heroMode === mode;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
 
-    // 游动气血微粒与柔和连线
-    for (let i = 0; i < particles.length; i += 1) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
-      if (p.x < -0.05) p.x = 1.05;
-      if (p.x > 1.05) p.x = -0.05;
+    for (const s of skins) {
+      const op = mode === "meridian" ? 0.19 : mode === "xray" ? 0.08 : 0.05;
+      s.visible = true;
+      s.material.opacity = op;
+      s.material.transparent = true;
+      s.material.depthWrite = false;
+      s.material.needsUpdate = true;
+    }
+    for (const b of bones) {
+      b.visible = mode !== "explode";
+      b.material.opacity = mode === "xray" ? 0.78 : 0.24;
+      b.material.transparent = true;
+      b.material.depthWrite = mode === "xray";
+      b.material.needsUpdate = true;
+    }
+    for (const o of organEntries) {
+      o.mesh.visible = true;
+      o.mesh.material.opacity = mode === "xray" ? 0.34 : 0.96;
+      o.mesh.material.transparent = mode === "xray";
+      o.mesh.material.depthWrite = mode !== "xray";
+      o.mesh.material.needsUpdate = true;
+    }
+    if (meridianNet) {
+      meridianNet.setVisible(mode === "meridian");
+    }
+  }
 
-      const px = p.x * w;
-      const py = p.y * h;
-      const glow = 0.45 + 0.45 * Math.sin(t * 3 + p.phase);
+  async function loadSculpture(sex = "male") {
+    const seq = ++loadSeq;
+    if (loaderEl) loaderEl.classList.remove("is-hidden");
+    if (loaderText) loaderText.textContent = sex === "female" ? "正在装载女性比例三维模型…" : "正在装载实时三维经络雕塑…";
 
-      // 鼠标磁场微连线
-      if (mouse.active) {
-        const dist = Math.hypot(px - mouse.x, py - mouse.y);
-        if (dist < 150) {
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = p.warm
-            ? `rgba(242, 196, 109, ${(1 - dist / 150) * 0.22})`
-            : `rgba(110, 231, 183, ${(1 - dist / 150) * 0.22})`;
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
-        }
+    try {
+      const release = await readRelease();
+      let glbBuf;
+      let meridianData = null;
+
+      if (release?.mode === "local" && canLoad(release, sex)) {
+        const pair = await verifiedAssets(release, sex);
+        glbBuf = pair.anatomy;
+        meridianData = pair.meridians;
+      } else {
+        const glbName = `anatomy_${sex}.glb`;
+        const merName = sex === "female" ? "meridians_female.json" : "meridians.json";
+        const [glbRes, merRes] = await Promise.all([
+          fetch(`./assets/${glbName}`),
+          fetch(`./assets/${merName}`).catch(() => null),
+        ]);
+        if (!glbRes.ok) throw new Error("三维模型文件未就绪");
+        glbBuf = await glbRes.arrayBuffer();
+        if (merRes?.ok) meridianData = await merRes.json();
       }
 
-      ctx.beginPath();
-      ctx.arc(px, py, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.warm
-        ? `rgba(245, 206, 122, ${0.32 + glow * 0.48})`
-        : `rgba(104, 232, 186, ${0.28 + glow * 0.46})`;
-      ctx.fill();
+      const parsed = await new GLTFLoader().parseAsync(glbBuf, "");
+      if (seq !== loadSeq) {
+        disposeTree(parsed.scene);
+        return;
+      }
+
+      if (modelRoot) {
+        scene.remove(modelRoot);
+        disposeTree(modelRoot);
+      }
+      if (meridianNet) {
+        scene.remove(meridianNet.group);
+        disposeTree(meridianNet.group);
+        meridianNet = null;
+      }
+
+      modelRoot = parsed.scene;
+      skins = [];
+      bones = [];
+      organEntries = [];
+
+      modelRoot.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const key = mesh.name.replace(/^ORGAN_/, "");
+        const old = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        old.forEach(m => m?.dispose?.());
+
+        if (ORGAN_STYLE[key]) {
+          mesh.material = new THREE.MeshStandardMaterial({
+            color: ORGAN_STYLE[key][0],
+            roughness: 0.52,
+            metalness: 0.04,
+            side: THREE.DoubleSide,
+          });
+          organEntries.push({
+            mesh,
+            home: mesh.position.clone(),
+            vec: new THREE.Vector3(...ORGAN_STYLE[key][1]),
+          });
+        } else if (mesh.name.startsWith("TCM_Body")) {
+          mesh.material = new THREE.MeshStandardMaterial({
+            color: "#6b857e",
+            roughness: 0.55,
+            metalness: 0.02,
+            transparent: true,
+            opacity: 0.19,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          });
+          skins.push(mesh);
+        } else if (mesh.name.includes("Skeleton")) {
+          mesh.material = new THREE.MeshStandardMaterial({
+            color: "#cbbda2",
+            roughness: 0.65,
+            metalness: 0.02,
+            transparent: true,
+            opacity: 0.24,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          });
+          bones.push(mesh);
+        } else {
+          mesh.material = new THREE.MeshStandardMaterial({
+            color: "#9aa8a2",
+            roughness: 0.65,
+            transparent: true,
+            opacity: 0.2,
+          });
+        }
+      });
+
+      const box = new THREE.Box3().setFromObject(modelRoot);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const height = Math.max(0.1, size.y);
+      plinth.position.y = box.min.y + 0.01;
+      controls.target.set(center.x, box.min.y + height * 0.485, center.z);
+      camera.position.set(center.x + 0.46, box.min.y + height * 0.54, height * 2.32);
+
+      scene.add(modelRoot);
+      modelRoot.updateWorldMatrix(true, true);
+
+      if (meridianData && skins.length) {
+        meridianNet = createMeridianSystem(meridianData, createBodySurface(skins[0]));
+        scene.add(meridianNet.group);
+        meridianNet.setVesselsVisible(false);
+        meridianNet.update({ qi: 1.0, blood: 0.9, yin: 1.0, yang: 1.0, stagnation: 0, inflammation: 0 });
+      }
+
+      entranceScale = 0.93;
+      applyHeroMode(heroMode);
+      if (loaderEl) loaderEl.classList.add("is-hidden");
+    } catch {
+      if (seq === loadSeq && loaderText) {
+        loaderText.textContent = "三维雕塑等待本地模型就绪";
+      }
+    }
+  }
+
+  function resize() {
+    const w = stage.clientWidth || 1;
+    const h = stage.clientHeight || 1;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  document.querySelectorAll("[data-hero-mode]").forEach(btn => {
+    btn.addEventListener("click", () => applyHeroMode(btn.dataset.heroMode));
+  });
+  document.querySelectorAll("[data-hero-sex]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const sex = btn.dataset.heroSex;
+      document.querySelectorAll("[data-hero-sex]").forEach(b => {
+        const on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      loadSculpture(sex);
+    });
+  });
+
+  let raf = 0;
+  function tick() {
+    raf = requestAnimationFrame(tick);
+    const nowSec = performance.now() * 0.001;
+
+    // 柔和入场缩放与脏腑平滑展开动画
+    if (modelRoot) {
+      if (entranceScale < 0.999) {
+        entranceScale += (1 - entranceScale) * 0.09;
+        modelRoot.scale.setScalar(entranceScale);
+      }
+      if (Math.abs(targetExplode - currentExplode) > 0.001) {
+        currentExplode += (targetExplode - currentExplode) * 0.11;
+        for (const o of organEntries) {
+          o.mesh.position.copy(o.home).addScaledVector(o.vec, currentExplode);
+        }
+      }
     }
 
-    raf = requestAnimationFrame(frame);
+    if (!reduceMotion) {
+      outerRing.rotation.y = nowSec * 0.09;
+      innerRing.rotation.y = -nowSec * 0.16;
+    }
+
+    if (meridianNet?.group.visible) {
+      meridianNet.tick(nowSec);
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
   }
-  raf = requestAnimationFrame(frame);
+  tick();
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) cancelAnimationFrame(raf);
-    else raf = requestAnimationFrame(frame);
-  });
-}
-initQiCanvas();
-
-/* 5. 右侧剧场：3D 鼠标透视倾角 + 双实拍画面自动/点击切换 */
-const SLIDES = [
-  {
-    chrome: "络象经纬 · 临床带教台",
-    href: "lab.html#LU9",
-    img: "media/clinical-teaching.jpg",
-    alt: "临床带教台实拍：太渊 LU9 腕部体表局部示教与经脉参照",
-    left: "浏览器实时渲染 · 教师示教",
-    right: "太渊 LU9 · 腕部体表",
-  },
-  {
-    chrome: "络象经纬 · 三维教学工作台",
-    href: "index.html?demo=1&case=kidneyYang",
-    img: "assets/showcase-demo.jpg",
-    alt: "三维教学工作台实拍：双侧脏腑标注、经络流注与标准案例",
-    left: "十四经 26 曲线 · 标准案例",
-    right: "阳虚怕冷案 · 肾阳虚示例",
-  },
-];
-
-function initHeroStage() {
-  const stage = document.getElementById("hero-tilt-stage");
-  const glare = document.getElementById("screen-glare");
-  const viewport = document.getElementById("stage-link");
-  const img = document.getElementById("stage-img");
-  const chromeTitle = document.getElementById("stage-chrome-title");
-  const barLeft = document.getElementById("stage-bar-left");
-  const barRight = document.getElementById("stage-bar-right");
-  const buttons = [...document.querySelectorAll(".stage-switcher button")];
-  if (!stage || !img || !buttons.length) return;
-
-  let current = 0;
-  let timer = 0;
-
-  function showSlide(idx) {
-    current = (idx + SLIDES.length) % SLIDES.length;
-    const s = SLIDES[current];
-    buttons.forEach((b, i) => b.setAttribute("aria-selected", String(i === current)));
-    viewport.classList.add("is-switching");
-    setTimeout(() => {
-      viewport.href = s.href;
-      img.src = s.img;
-      img.alt = s.alt;
-      if (chromeTitle) chromeTitle.textContent = s.chrome;
-      if (barLeft) barLeft.innerHTML = `<i></i> ${s.left}`;
-      if (barRight) barRight.textContent = s.right;
-      viewport.classList.remove("is-switching");
-    }, 150);
-  }
-
-  buttons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      clearInterval(timer);
-      showSlide(Number(btn.dataset.slide));
-    });
+    else tick();
   });
 
-  if (!reduceMotion) {
-    timer = setInterval(() => showSlide(current + 1), 5200);
-    stage.addEventListener("pointerenter", () => clearInterval(timer));
-
-    stage.addEventListener("pointermove", e => {
-      const rect = stage.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width;
-      const ny = (e.clientY - rect.top) / rect.height;
-      const rx = (0.5 - ny) * 7.5;
-      const ry = (nx - 0.5) * 9;
-      stage.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-      if (glare) {
-        glare.style.setProperty("--gx", `${(nx * 100).toFixed(1)}%`);
-        glare.style.setProperty("--gy", `${(ny * 100).toFixed(1)}%`);
-      }
-    });
-    stage.addEventListener("pointerleave", () => {
-      stage.style.transform = "rotateX(0deg) rotateY(0deg)";
-    });
-  }
+  loadSculpture("male");
 }
-initHeroStage();
+initHero3D();
 
-/* 6. 聚光灯卡片鼠标追踪微光 */
-if (!reduceMotion) {
-  document.querySelectorAll(".spotlight-card").forEach(card => {
-    card.addEventListener("pointermove", e => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
-      card.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
+/* ==========================================================================
+ * 3. 模块目录实时分类筛选
+ * ========================================================================== */
+const filterTabs = [...document.querySelectorAll(".ex-filter-tabs button")];
+const dirRows = [...document.querySelectorAll(".dir-row")];
+filterTabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    const cat = tab.dataset.filter;
+    filterTabs.forEach(t => t.setAttribute("aria-selected", String(t === tab)));
+    dirRows.forEach(row => {
+      const show = cat === "all" || row.dataset.cat === cat;
+      row.hidden = !show;
     });
-  });
-}
-
-/* 7. 滚动交错入场编排 */
-const revealSections = document.querySelectorAll(".show-stats, .show-section, .show-boundary");
-revealSections.forEach(sec => {
-  sec.classList.add("show-reveal");
-  const children = sec.querySelectorAll(".show-step, .show-module, .evidence-card");
-  children.forEach((child, idx) => {
-    child.classList.add("show-reveal-item");
-    child.style.setProperty("--stagger", `${Math.min(idx, 8) * 55}ms`);
   });
 });
 
-let countersStarted = false;
+/* ==========================================================================
+ * 4. 四步课堂闭环：交互式动感时间轨
+ * ========================================================================== */
+const LOOP_STAGES = [
+  {
+    kicker: "STEP 01 · 教师端三维局灶标定",
+    heading: "按体表与经脉选定局灶示教点，一键进入学生视口",
+    desc: "依托 390 条结构化备课素材与 361 条 GB/T 12346 经穴出处，带教教师在三维解剖实体上标定示教点并附经典条文，无需手绘平面示意图。",
+    val: "390",
+    label: "条结构化三维备课素材",
+    href: "lab.html",
+    cta: "进入临床带教台",
+  },
+  {
+    kicker: "STEP 02 · 学生换视角三维独立复点",
+    heading: "隐藏教师示教标，自由旋转体表完成空间取穴考核",
+    desc: "学生在不同视角下于 3D 人体体表独立复点，并作答经脉流注次序；提交后自动同屏对比两点空间相对距离与经典原文出处。",
+    val: "361",
+    label: "条国标经穴定位出处核对",
+    href: "lab.html#LU9",
+    cta: "体验换视角复点",
+  },
+  {
+    kicker: "STEP 03 · 脱敏病例首诊与复诊并排核查",
+    heading: "四诊演变、选穴调整与经典方药加减同屏对照",
+    desc: "基于 HL7 FHIR R4 脱敏教学病例，将首诊与复诊状态并排拆解，联动 50,854 条药材目录原行号校验，培养辨证与复诊思辨能力。",
+    val: "10",
+    label: "首经典教学方剂示例对照",
+    href: "clinic.html",
+    cta: "打开复诊方药工作台",
+  },
+  {
+    kicker: "STEP 04 · 班级点穴 CSV 汇总与薄弱项诊断",
+    heading: "纯本地零上传汇总课堂偏差，驱动精准讲评复盘",
+    desc: "导入学生本地导出的考核记录 CSV，自动识别班级高频偏离穴位并生成教学复盘视图，同时支持 101 列教研对照实验契约导出。",
+    val: "101",
+    label: "列教学对照研究数据契约",
+    href: "teacher.html#pilot",
+    cta: "打开教师备课与讲评端",
+  },
+];
+
+const loopNodes = [...document.querySelectorAll(".loop-node")];
+const loopRailFill = document.getElementById("loop-rail-fill");
+const loopPanel = document.getElementById("loop-stage-panel");
+function setLoopStage(idx) {
+  const s = LOOP_STAGES[idx];
+  if (!s) return;
+  loopNodes.forEach((n, i) => {
+    const on = i === idx;
+    n.classList.toggle("is-active", on);
+    n.setAttribute("aria-selected", String(on));
+  });
+  if (loopRailFill) loopRailFill.style.width = `${((idx + 1) / LOOP_STAGES.length) * 100}%`;
+  if (!loopPanel) return;
+  loopPanel.classList.add("is-switching");
+  setTimeout(() => {
+    document.getElementById("loop-kicker").textContent = s.kicker;
+    document.getElementById("loop-heading").textContent = s.heading;
+    document.getElementById("loop-desc").textContent = s.desc;
+    document.getElementById("loop-metric-val").textContent = s.val;
+    document.getElementById("loop-metric-label").textContent = s.label;
+    document.getElementById("loop-cta").href = s.href;
+    document.getElementById("loop-cta-text").textContent = s.cta;
+    loopPanel.classList.remove("is-switching");
+  }, 120);
+}
+loopNodes.forEach(node => {
+  node.addEventListener("click", () => setLoopStage(Number(node.dataset.loop)));
+});
+
+/* ==========================================================================
+ * 5. 滚动显隐编排
+ * ========================================================================== */
+const revealEls = document.querySelectorAll(".ex-section");
 if (reduceMotion || !("IntersectionObserver" in window)) {
-  revealSections.forEach(sec => sec.classList.add("is-in"));
+  revealEls.forEach(el => el.classList.add("is-in"));
 } else {
-  const observer = new IntersectionObserver(
+  revealEls.forEach(el => el.classList.add("ex-reveal"));
+  const io = new IntersectionObserver(
     entries => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
           entry.target.classList.add("is-in");
-          if (entry.target.classList.contains("show-stats") && !countersStarted) {
-            countersStarted = true;
-            setTimeout(animateCounters, 120);
-          }
-          observer.unobserve(entry.target);
+          io.unobserve(entry.target);
         }
       }
     },
-    { threshold: 0.06 },
+    { threshold: 0.08 },
   );
-  revealSections.forEach(sec => observer.observe(sec));
+  revealEls.forEach(el => io.observe(el));
 }
