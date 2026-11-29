@@ -8,6 +8,7 @@
   <title>教师端 · 教学控制台 | 络象经纬</title>
   <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
   <link rel="stylesheet" href="teacher.css?v=20261126award" />
+  <link rel="stylesheet" href="instrument.css">
 </head>
 <body class="teacher-body">
   <header class="lx-topbar">
@@ -20,7 +21,7 @@
       <a href="index.html?demo=1">三维教学</a>
       <a href="structure.html">人体结构</a>
       <a href="yangqi.html">阳气运行</a>
-      <a href="lab.html">算法实训</a>
+      <a href="lab.html">临床带教</a>
       <a href="dataset.html">数据推演</a>
       <a href="herbs.html">药材资料</a>
       <a href="teacher.html" aria-current="page">教师端</a>
@@ -36,10 +37,14 @@
     <section class="teacher-hero" aria-labelledby="teacher-title">
       <div>
         <div class="teacher-kicker">CLASSROOM CONSOLE · 备课与课堂演示</div>
-        <h2 id="teacher-title">从一个标准案例，<br /><span>展开课堂三维演示。</span></h2>
-        <p class="teacher-lede">课前按证型核对经典方剂与药味原文，课中一键跳转答辩标准案例模式，课后在当前浏览器导出本机演示记录。</p>
+        <h2 id="teacher-title">备好一节课，<br /><span>看清学生落点在哪里。</span></h2>
+        <p class="teacher-lede">为实习生选定一个体表参照，保存教案。课后载入学生主动导出的课堂记录，按同一示教点组织讲评。</p>
         <nav class="teacher-shortcuts" aria-label="本页快捷导航">
-          <a class="lx-btn primary" href="#cases">标准教学案例 ↓</a>
+          <a class="lx-btn primary" href="lab.html">进入临床带教台 →</a>
+          <a class="lx-btn" href="clinic.html">复诊与方药复核 →</a>
+          <a class="lx-btn" href="#pilot">课堂讲评与试用记录 ↓</a>
+          <a class="lx-btn" href="#cases">标准教学案例 ↓</a>
+          <a class="lx-btn" href="yangqi.html?lesson=wei">阳气课堂与随堂自测 →</a>
           <a class="lx-btn" href="#knowledge">方剂与药味对照 ↓</a>
           <a class="lx-btn" href="#records">本机演示记录 ↓</a>
         </nav>
@@ -52,6 +57,26 @@
       </aside>
     </section>
 
+    <section id="pilot" class="teacher-card teacher-section" aria-labelledby="pilot-title">
+      <div class="teacher-section-head"><div><h2 id="pilot-title">课堂讲评与试用记录</h2></div></div>
+      <div class="pilot-grid"><section><h3>汇总同一示教点的作答</h3>
+        <p class="teacher-note">选择带教台导出的复点 JSON。按任务、模型版本、示教位置分组，距离从记录中的坐标重算。</p>
+        <label class="lx-btn pilot-file">导入复点记录<input id="review-files" type="file" accept=".json,application/json" multiple></label>
+        <p id="review-status" role="status">尚未导入课堂记录。</p>
+        <ul id="review-groups"></ul>
+      </section><section><h3>比较同一节课的备课用时</h3>
+        <p class="teacher-note">由同一位带教者为“足少阴入肾”分别准备图文课与三维课。两次都计入查资料、准备演示和设计提问的时间。</p>
+        <form id="pilot-form"><div class="pilot-inputs">
+          <label>实际记录日期<input type="date" id="pilot-date" required></label>
+          <label>备课顺序<select id="pilot-order" required><option value="">请选择</option><option value="text_first">图文在先</option><option value="platform_first">平台在先</option></select></label>
+          <label>图文备课（分钟）<input id="pilot-before" type="number" step="any" min="0" required></label>
+          <label>平台备课（分钟）<input id="pilot-after" type="number" step="any" min="0" required></label>
+          <label>一次性部署与培训（分钟，可空）<input id="pilot-setup" type="number" step="any" min="0"></label>
+        </div><p id="pilot-result" role="status">填写两次实际用时后显示本次差额。</p>
+        <button type="submit" id="pilot-export" class="lx-btn" disabled>导出本次实测 CSV</button></form>
+      </section></div>
+      <p class="teacher-note">本页的导入与比较在当前标签页内进行。课堂练习与备课用时分别记录，学校试点和采购需另行核实。</p>
+    </section>
     <section aria-labelledby="facts-title">
       <div class="teacher-section-head">
         <div>
@@ -61,7 +86,7 @@
         <span class="teacher-tag">内容数量 ≠ 教学使用量</span>
       </div>
       <dl id="fact-cards" class="fact-grid"></dl>
-      <p class="teacher-note">证型、经典方示例与症状标签按平台知识库实时统计；14 个器官、十四经（双侧共 26 条曲线）沿用既有模型口径，实际整合版本以演示机加载为准。</p>
+      <p class="teacher-note">证型、经典方示例与症状标签按平台知识库实时统计；14 个器官、十四经的 26 条投影沿用既有模型整合口径，实际整合版本以演示机加载为准。</p>
     </section>
 
     <section id="cases" class="teacher-card teacher-section" aria-labelledby="cases-title">
@@ -127,27 +152,6 @@
       </table>
     </section>
 
-    <section id="exam-analytics" class="teacher-card teacher-section" aria-labelledby="exam-analytics-title">
-      <div class="teacher-section-head">
-        <div>
-          <div class="teacher-kicker">04 · ACUPOINT EXAM ANALYTICS</div>
-          <h2 id="exam-analytics-title">班级点穴考核汇总 · 薄弱穴位诊断</h2>
-        </div>
-        <div class="teacher-export">
-          <label class="lx-btn primary" for="exam-csv-input" style="cursor:pointer">导入学生考核 CSV（可多选）</label>
-          <input id="exam-csv-input" type="file" accept=".csv" multiple hidden />
-          <button id="btn-exam-sample" class="lx-btn" type="button">载入格式示例</button>
-        </div>
-      </div>
-      <p class="teacher-note">导入学生在 <a href="lab.html">算法实训 · 点穴考核 ↗</a> 导出的本机 CSV（不含个人身份信息），自动汇总各穴位平均三维偏差（mm）、均分与薄弱项排序，辅助教师针对性讲评与对照实验前后测统计。</p>
-      <p id="exam-analytics-status" class="record-count" aria-live="polite">尚未导入考核 CSV（本地浏览器解析，不上传任何文件）。</p>
-      <table id="exam-analytics-table" class="teacher-table" hidden>
-        <caption>班级薄弱穴位排行（按平均三维偏差 mm 降序排列）</caption>
-        <thead><tr><th scope="col">穴位（国标码）</th><th scope="col">归经</th><th scope="col">作答次数</th><th scope="col">平均偏差 (mm)</th><th scope="col">平均得分</th><th scope="col">教学建议</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </section>
-
     <noscript><p class="teacher-boundary">请启用 JavaScript 以读取教学内容与本机记录。当前未生成任何记录。</p></noscript>
 
     <footer class="teacher-footer">
@@ -156,6 +160,7 @@
     </footer>
   </main>
 
-  <script type="module" src="src/teacher.js?v=20261127lab"></script>
+  <script type="module" src="src/teacher.js?v=20261126award"></script>
+  <script type="module" src="src/teacher-pilot.js"></script>
 </body>
 </html>

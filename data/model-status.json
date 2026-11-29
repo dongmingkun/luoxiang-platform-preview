@@ -1,0 +1,9 @@
+{
+  "mode": "static",
+  "files": {
+    "anatomy_male.glb": { "status": "bundled" },
+    "meridians.json": { "status": "bundled" },
+    "anatomy_female.glb": { "status": "bundled" },
+    "meridians_female.json": { "status": "bundled" }
+  }
+}

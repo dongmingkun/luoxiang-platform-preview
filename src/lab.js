@@ -1,783 +1,411 @@
 import * as THREE from "three";
-import { TCMScene3D } from "./scene3d.js?v=20261126qi";
-import { NORMAL_STATE } from "./knowledge.js?v=20261107defense";
-import { solveBoneCunAcupoints, scoreAcupointClick, evaluateAgainstExpertCsv } from "./cun-locator.js?v=20261127lab2";
-import { KG_NODES, KG_EDGES, KG_NODE_TYPES, getKgStats, getNodeNeighbors } from "./tcm-kg.js?v=20261127lab2";
-import { PRESET_QUESTIONS, queryLocalQA } from "./local-qa.js?v=20261127lab2";
+import { TCMScene3D } from "./scene3d.js";
+import { LessonRoutes } from "./yangqi-routes.js";
+import { LESSONS } from "./yangqi-lessons.js";
+import { readRelease, pairStatus, statusText, fingerprint, verifiedAssets } from "./model-release.js";
+import { TeachingSurface } from "./teaching-surface.js";
+import { makeBodyLocator } from "./body-locator.js";
+import { mountMaterialDeck } from "./material-deck.js";
+import { onModelTap, settleViewMotion } from "./view-navigation.js";
+import { TASKS, mountLibrary } from "./teaching-library.js";
+import { PLAN, REVIEW, download, readDistance } from "./teaching-record.js";
 
 const $ = id => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const panel = $("lab-canvas");
+const sexButtons = [...document.querySelectorAll("[data-sex]")];
+const cameras = [...document.querySelectorAll("[data-camera]")];
+const select = $("practice-point");
+let scene, routes, surface, release, reference, answer, result;
+let phase="teach", sex="male", origin="projection", task=TASKS.get("wei"), marking=false, loading=true;
+let kidneyLetter="A";
+let reviewOrgans=false;
+let anchor, channel, locate, classicSlide=null;
+let bonePreview=false, shownMaterial;
+const stage=document.querySelector(".model-stage");
+const leaders=["source","region","answer","peer"].map(name=>({
+  name, group:document.querySelector('[data-leader="'+name+'"]'), tag:document.querySelector('[data-tag="'+name+'"]'),
+}));
+const screenPoint=new THREE.Vector3();
+const sexName = value => value === "female" ? "女模" : "男模";
+const originName = () => origin === "teacher" ? "教师选定的体表位置" : "教学投影的体表参照";
 
-const ui = {
-  loading: $("loading"), loadingText: $("loading-text"),
-  canvasWrap: $("canvas-wrap"),
-  perfPill: $("perf-pill"), fpsChip: $("fps-chip"),
-  stageTitle: $("stage-title"), stageModeChip: $("stage-mode-chip"),
-  hudKicker: $("hud-kicker"), hudTitle: $("hud-title"), hudSub: $("hud-sub"),
-  paramHeight: $("param-height"), paramHeightVal: $("param-height-val"),
-  paramBuild: $("param-build"), paramBuildVal: $("param-build-val"),
-  cunTv: $("cun-tv"), cunTh: $("cun-th"), cunFa: $("cun-fa"), cunLl: $("cun-ll"),
-  locatorRefDiff: $("locator-ref-diff"),
-  acupointList: $("acupoint-list"), acuCountTag: $("acu-count-tag"),
-  btnLandmarks: $("btn-toggle-landmarks"), btnExportAcu: $("btn-export-acupoints"),
-  // Exam
-  btnExamStart: $("btn-exam-start"), btnExamHint: $("btn-exam-hint"),
-  btnExamNext: $("btn-exam-next"), btnExamSkip: $("btn-exam-skip"),
-  btnExportExam: $("btn-export-exam"),
-  examStatus: $("exam-status"), examTarget: $("exam-target"),
-  examQNo: $("exam-q-no"), examQTitle: $("exam-q-title"), examQMeta: $("exam-q-meta"),
-  examQHint: $("exam-q-hint"), examFeedback: $("exam-feedback"),
-  examDone: $("exam-done"), examMeanMm: $("exam-mean-mm"), examMeanScore: $("exam-mean-score"),
-  examHistory: $("exam-history"),
-  // KG
-  kgSvg: $("kg-svg"), kgStatsTag: $("kg-stats-tag"),
-  kgDetailTitle: $("kg-detail-title"), kgDetailType: $("kg-detail-type"),
-  kgDetailSummary: $("kg-detail-summary"), kgNeighbors: $("kg-neighbors"), kgDetailLink: $("kg-detail-link"),
-  // QA
-  qaForm: $("qa-form"), qaInput: $("qa-input"), qaPresets: $("qa-presets"),
-  qaResult: $("qa-result"), qaResTitle: $("qa-res-title"), qaResBadge: $("qa-res-badge"),
-  qaResAnswer: $("qa-res-answer"), qaResQuote: $("qa-res-quote"),
-  qaResSource: $("qa-res-source"), qaResAction: $("qa-res-action"), qaResLink: $("qa-res-link"),
-};
-
-let scene = null;
-let sex = "male";
-let visualMode = "real";
-let activeTab = "locator";
-let showLandmarks = true;
-let solved = null;
-let selectedAcuId = "ST36";
-
-// 3D Overlay Groups inside scene.scene
-let locatorGroup = null;
-let landmarkGroup = null;
-let examOverlayGroup = null;
-const acuMeshes = new Map();
-
-// Exam state
-let examActive = false;
-let examQueue = [];
-let examIndex = 0;
-let examAnsweredCurrent = false;
-const examRecords = [];
-
-// QA sequence timer
-let qaSeqTimer = 0;
-
-function setHud(kicker, title, sub) {
-  if (ui.hudKicker) ui.hudKicker.textContent = kicker;
-  if (ui.hudTitle) ui.hudTitle.textContent = title;
-  if (ui.hudSub) ui.hudSub.textContent = sub;
+function message(value="") { $("lab-message").textContent=value; }
+const teachingView = mode => mode==="pan" ? "示教视图 · 可平移" : "示教视图 · 可旋转";
+panel.addEventListener("tcm:drag-mode", event=>{
+  if (surface && phase==="teach") $("stage-state").textContent=teachingView(event.detail);
+});
+function clearCameras() { cameras.forEach(b=>b.setAttribute("aria-pressed","false")); }
+function preset(name) {
+  scene.setCameraPreset(name,false);
+  cameras.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.camera===name)));
 }
-
-function clearGroup(g) {
-  if (!g) return;
-  while (g.children.length) {
-    const child = g.children.pop();
-    if (child.geometry) child.geometry.dispose();
-    if (child.material) child.material.dispose();
+function moveCamera(target, offset) {
+  scene.setAutoRotate(false);
+  settleViewMotion(scene.controls);
+  scene._cameraTween=null;
+  scene.controls.target.copy(target);
+  scene.camera.position.copy(target).add(offset);
+  scene.controls.update();
+  clearCameras();
+}
+function overview(oblique=false) {
+  const height=surface.height;
+  const y=scene.skin ? new THREE.Box3().setFromObject(scene.skin).min.y : 0;
+  const dist=height / (2*Math.tan(THREE.MathUtils.degToRad(scene.camera.fov/2))) * 1.11;
+  const angle=oblique ? 2.64 : -0.32;
+  moveCamera(new THREE.Vector3(0,y+height*.5,0),new THREE.Vector3(Math.sin(angle)*dist,0.04,Math.cos(angle)*dist));
+}
+function focusReference() {
+  if (!reference || !surface) return;
+  const point=surface.position(reference);
+  const normal=origin==="projection" && anchor?.userData.normal
+    ? anchor.userData.normal.clone() : surface.face(reference.face).getNormal(new THREE.Vector3());
+  const distance=surface.height * (/手|腕|足|踝|肘|指|膝|臂/.test(task.region) ? .33 : .46);
+  const cameraSide=Math.sign(point.x)||1;
+  const views=[normal,new THREE.Vector3(cameraSide*.55,.15,1),new THREE.Vector3(cameraSide,.12,.35),new THREE.Vector3(cameraSide*.55,.1,-1)];
+  const target=point.clone().addScaledVector(normal,.003);
+  const view=views.map(v=>v.normalize()).find(v=>!scene.bodySurface.occludes(point.clone().addScaledVector(v,distance),target)) || normal;
+  moveCamera(point,view.multiplyScalar(distance));
+}
+function showFrame() {
+  const teaching=phase!=="practice";
+  const theory=classicSlide?.step || (task.id==="wei" ? LESSONS.wei.steps[1] : null);
+  const organs=theory ? [theory.from,theory.to].filter(k=>scene?.organs.has(k)) : [];
+  if (task.id==="wei" && !classicSlide && (phase==="practice" || reviewOrgans)) organs.push("Heart");
+  const target=surface && reference && teaching ? surface.position(reference) : null;
+  const canShowBones=Boolean(!theory && phase==="teach" && target && scene?.skeleton);
+  const bones=canShowBones && bonePreview;
+  $("bone-reference").hidden=!canShowBones;
+  $("bone-reference").setAttribute("aria-pressed",String(bones));
+  $("bone-reference").textContent=bones?"回看体表":"查看骨性参照";
+  if (scene && surface) {
+    scene.setOrganFilter(organs);
+    scene.setVisualMode(bones || (theory && organs.length) ? "real" : "points");
+    scene.setSkinOpacity(bones ? .06 : theory ? .15 : .35);
+    scene.setSurfaceFocus(!theory && phase==="teach" ? target : null,surface.height*.085);
+    surface.setBoneFocus(bones ? target : null);
+    scene.setLayers({skin:true,organs:Boolean(organs.length),skeleton:bones,meridians:false,vessels:false,flow:false,clock:false,taiji:false});
+    routes.group.visible=teaching && !reviewOrgans;
+  }
+  $("body-locator").hidden=!teaching || !reference || !surface || reviewOrgans;
+  if (locate && !$("body-locator").hidden) locate(target);
+  $("lab-flow").hidden=!teaching;
+  $("lesson-strip").hidden=!teaching;
+  $("stage-caption").textContent=!teaching ? "体表空间辨认" : theory ? "经典循行示教" : task.meridianName+"　/　"+task.region;
+  $("feature-title").textContent=classicSlide ? classicSlide.item.name : theory ? "观察方向" : task.id+"　"+task.name;
+  $("feature-text").textContent=theory ? (theory.from==="foot" ? "实线沿足少阴向上，虚线接至同侧肾参照" :
+    theory.meridian || theory.route==="day" ? "沿亮线追踪体表走向，留意箭头指向" : theory.short+"　·　虚线表示经文方向") :
+    (reference ? (task.landmarks?.join(" · ") || task.text) : "定位原文研读 · 本穴由教师自选参照");
+  if (teaching) {
+    const label=document.querySelector('[data-tag="source"]');
+    const side=channel?.side==="L"?"左":channel?.side==="R"?"右":"";
+    label.textContent=origin==="teacher"?"教师选点":task.id==="wei"?"太溪 KI3":side+task.name+" "+task.id;
   }
 }
-
-function downloadText(filename, content, mime = "text/csv;charset=utf-8") {
-  const blob = new Blob(["\uFEFF" + content], { type: mime });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
-}
-
-/* ============================================================
- * 1. 骨度分寸自动定位算法与 3D 体表渲染
- * ============================================================ */
-function runBoneCunSolver() {
-  if (!scene) return;
-  const heightCm = Number(ui.paramHeight?.value || 172);
-  const buildRatio = Number(ui.paramBuild?.value || 1.0);
-  if (ui.paramHeightVal) ui.paramHeightVal.textContent = `${heightCm} cm`;
-  if (ui.paramBuildVal) ui.paramBuildVal.textContent = `${buildRatio.toFixed(2)}×`;
-
-  solved = solveBoneCunAcupoints({
-    bodyMesh: scene.skin,
-    meridianSystem: scene.meridians,
-    sex,
-    heightCm,
-    buildRatio,
-  });
-
-  if (ui.cunTv) ui.cunTv.textContent = `${solved.cunMetrics.trunkVertCm} cm`;
-  if (ui.cunTh) ui.cunTh.textContent = `${solved.cunMetrics.trunkHorizCm} cm`;
-  if (ui.cunFa) ui.cunFa.textContent = `${solved.cunMetrics.forearmCm} cm`;
-  if (ui.cunLl) ui.cunLl.textContent = `${solved.cunMetrics.lowerLegCm} cm`;
-  if (ui.locatorRefDiff) {
-    ui.locatorRefDiff.textContent = `${solved.snappedCount} / ${solved.points.length} 穴`;
-  }
-  if (ui.acuCountTag) ui.acuCountTag.textContent = `${solved.points.length} 穴`;
-
-  renderLocator3D();
-  renderAcupointList();
-}
-
-function renderLocator3D() {
-  if (!scene || !solved) return;
-  clearGroup(locatorGroup);
-  clearGroup(landmarkGroup);
-  acuMeshes.clear();
-
-  const hideInExam = activeTab === "exam" && examActive && !examAnsweredCurrent;
-  locatorGroup.visible = !hideInExam;
-  landmarkGroup.visible = showLandmarks && activeTab === "locator";
-
-  for (const pt of solved.points) {
-    const isSel = pt.id === selectedAcuId;
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(isSel ? 0.014 : 0.009, 14, 12),
-      new THREE.MeshBasicMaterial({
-        color: isSel ? 0x6ee7b7 : 0x34d399,
-        transparent: true,
-        opacity: isSel ? 0.98 : 0.84,
-      }),
-    );
-    mesh.position.copy(pt.pos);
-    mesh.renderOrder = 14;
-    locatorGroup.add(mesh);
-    acuMeshes.set(pt.id, mesh);
-
-    if (isSel) {
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.017, 0.023, 24),
-        new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }),
-      );
-      ring.position.copy(pt.pos);
-      ring.lookAt(scene.camera.position);
-      ring.renderOrder = 15;
-      locatorGroup.add(ring);
-    }
-  }
-
-  for (const lm of solved.landmarks) {
-    const mesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.011, 0),
-      new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.82 }),
-    );
-    mesh.position.copy(lm.pos);
-    mesh.renderOrder = 13;
-    landmarkGroup.add(mesh);
+function projectLabels() {
+  const w=panel.clientWidth, h=panel.clientHeight;
+  for (const {name,group,tag} of leaders) {
+    const target=name==="region" ? scene.organs.get("Kidneys")?.center : name==="peer" ? scene.organs.get("Heart")?.center : surface.markers[name==="source"?0:1].position;
+    const visible=target && (name==="region" ? !classicSlide && (phase!=="review" || reviewOrgans) && task.id==="wei" : name==="peer" ? !classicSlide && (phase==="practice" || reviewOrgans) && task.id==="wei" :
+      name==="source" ? reference && phase!=="practice" && !reviewOrgans : answer && phase!=="teach" && !reviewOrgans);
+    if (visible) screenPoint.copy(target).project(scene.camera);
+    const localPin=name==="source" && phase==="teach" && scene.visualMode==="points";
+    const exposed=!localPin || !visible || !scene.bodySurface.occludes(scene.camera.position,target);
+    if (localPin) surface.markers[0].visible=Boolean(visible && exposed);
+    const show=visible && exposed && Math.abs(screenPoint.x)<.98 && Math.abs(screenPoint.y)<.98 && Math.abs(screenPoint.z)<=1;
+    tag.hidden=!show;
+    group.style.display=show?"":"none";
+    if(!show) continue;
+    const x=(screenPoint.x+1)*w/2, y=(1-screenPoint.y)*h/2;
+    const left=name==="source" || name==="peer";
+    const tx=left?12:w-tag.offsetWidth-12;
+    const ty=Math.max(56,Math.min(h-48,y+(left?-20:16)));
+    const end=left?tx+tag.offsetWidth:tx;
+    tag.style.left=tx+"px"; tag.style.top=ty+"px";
+    group.firstElementChild.setAttribute("d",`M ${x} ${y} L ${end+(left?13:-13)} ${ty} H ${end}`);
+    group.lastElementChild.setAttribute("cx",x); group.lastElementChild.setAttribute("cy",y);
   }
 }
-
-function focusAcupoint(id) {
-  if (!solved || !scene) return;
-  const pt = solved.points.find(p => p.id === id);
-  if (!pt) return;
-  selectedAcuId = pt.id;
-  renderLocator3D();
-  renderAcupointList();
-
-  scene.setAffected([pt.organ], [pt.meridian]);
-  const zSign = pt.face === "back" ? -1 : 1;
-  const target = pt.pos.clone();
-  const camPos = pt.pos.clone().add(new THREE.Vector3(pt.pos.x * 0.4, 0.08, zSign * 1.15));
-  scene.controls.autoRotate = false;
-  $("btn-rotate")?.classList.remove("is-on");
-  scene._cameraTween = { pos: camPos, target, speed: 0.14 };
-
-  setHud(
-    `GB/T 12346 · ${pt.id}`,
-    `${pt.name}（${pt.meridianName}）`,
-    `${pt.formula}｜坐标 (${pt.coordCm.x}, ${pt.coordCm.y}, ${pt.coordCm.z}) cm`,
-  );
-}
-
-function renderAcupointList() {
-  if (!ui.acupointList || !solved) return;
-  ui.acupointList.innerHTML = "";
-  for (const pt of solved.points) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `acu-item${pt.id === selectedAcuId ? " is-active" : ""}`;
-    btn.innerHTML = `
-      <div class="acu-item-top"><strong>${pt.name}</strong><code>${pt.id}</code></div>
-      <div class="acu-item-sub">${pt.meridianName} · ${pt.region}</div>
-    `;
-    btn.addEventListener("click", () => focusAcupoint(pt.id));
-    ui.acupointList.appendChild(btn);
+function updateControls() {
+  const available=Boolean(surface) && !loading;
+  scene?.navigation?.setAvailable(available);
+  $("begin-practice").disabled=!available || !reference || marking || Boolean(classicSlide);
+  $("mark-reference").disabled=!available || Boolean(classicSlide);
+  $("mark-reference").setAttribute("aria-pressed",String(marking));
+  $("mark-reference").textContent=marking ? "取消选点" : "在体表另选示教点";
+  $("export-plan").disabled=!available || !reference || marking;
+  $("import-plan").disabled=loading || !surface;
+  select.disabled=loading || phase!=="teach";
+  for (const b of sexButtons) {
+    b.disabled=loading || phase!=="teach" || pairStatus(release,b.dataset.sex)!=="verified";
+    b.setAttribute("aria-pressed",String(b.dataset.sex===sex));
+    b.title=statusText(release,b.dataset.sex);
   }
+  cameras.forEach(b=>b.disabled=!available);
+  $("lab-recenter").disabled=!available;
+  $("look-at").disabled=!available || phase==="practice" || !reference;
+  $("submit-practice").disabled=!answer || (task.id==="wei" && (!document.querySelector("input[name=direction]:checked") || !document.querySelector("input[name=spatial]:checked")));
+  panel.dataset.picking=String(marking || phase==="practice");
 }
-
-function exportAcupointsCsv() {
-  if (!solved) return;
-  const header = "code,name,meridian,region,sex,height_cm,build_ratio,x_cm,y_cm,z_cm,ref_diff_mm,cun_formula";
-  const rows = solved.points.map(p => [
-    p.id, p.name, p.meridianName, p.region, solved.sex, solved.heightCm, solved.buildRatio,
-    p.coordCm.x, p.coordCm.y, p.coordCm.z, p.refErrorMm ?? "", `"${p.formula}"`,
-  ].join(","));
-  downloadText(`luoxiang_acupoints_${solved.sex}_${solved.heightCm}cm.csv`, [header, ...rows].join("\n"));
-}
-
-/* ============================================================
- * 2. 3D 交互式点穴考核闭环（Raycaster 精准拾取 + 毫米偏差打分）
- * ============================================================ */
-function startExam(questionCount = 5) {
-  if (!solved) return;
-  const pool = ["ST36", "SP6", "CV12", "CV4", "ST25", "GV14", "GV4", "LI11", "PC6", "CV17", "BL23", "BL13", "GB34", "SP9", "LU5", "HT7"]
-    .map(id => solved.points.find(p => p.id === id))
-    .filter(Boolean);
-  for (let i = pool.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+function showPhase(next, focus=true) {
+  if (phase!==next) reviewOrgans=false;
+  phase=next;
+  marking=false;
+  const ids=["teach","practice","review"];
+  for (const [i,id] of ids.entries()) {
+    $(id+"-body").hidden=id!==next;
+    const li=document.querySelectorAll(".progress-steps li")[i];
+    if (id===next) li.setAttribute("aria-current","step"); else li.removeAttribute("aria-current");
   }
-  examQueue = pool.slice(0, Math.min(questionCount, pool.length));
-  examIndex = 0;
-  examRecords.length = 0;
-  examActive = true;
-  examAnsweredCurrent = false;
-  clearGroup(examOverlayGroup);
-
-  ui.examStatus.hidden = true;
-  ui.examTarget.hidden = false;
-  ui.btnExamHint.disabled = false;
-  ui.btnExportExam.disabled = true;
-  ui.canvasWrap.classList.add("is-exam-cursor");
-  renderExamQuestion();
-  renderExamStats();
-}
-
-function renderExamQuestion() {
-  const q = examQueue[examIndex];
-  if (!q) {
-    finishExam();
-    return;
+  $("lesson-type").textContent=next==="teach" ? (task.id==="wei" ? "卫气昼夜 · 专题带教" : task.meridianName) : "体表空间辨认";
+  $("task-title").textContent=next==="teach" ? (task.id==="wei" ? "从足少阴读到肾" : task.name+" · 体表参照") :
+    next==="practice" ? "从新视角找回示教点" : "把两个落点放在一起";
+  $("model-title").textContent=next==="practice" ? "独立复点" : task.name;
+  $("stage-state").textContent=!surface ? (loading ? "正在核对模型文件" : "原文阅读") : next==="practice" ? "换位练习 · 示教标记已隐藏" :
+    next==="review" ? "讲评视图 · 两点对照" : teachingView(scene.renderer.domElement.dataset.dragMode);
+  $("stage-key").hidden=!surface || (next==="practice" && !answer);
+  $("stage-key").firstElementChild.hidden=next==="practice" || !reference;
+  $("student-key").hidden=next==="teach" || !answer;
+  $("source-library").hidden=next==="practice";
+  $("mobile-answer").hidden=next!=="practice";
+  $("direction-field").hidden=task.id!=="wei";
+  $("spatial-field").hidden=task.id!=="wei";
+  const peerLetter=kidneyLetter==="A"?"B":"A";
+  document.querySelector('[data-tag=region]').textContent=next==="practice" ? "参照 "+kidneyLetter : reviewOrgans ? kidneyLetter+" · 肾" : "腰部 · 肾参照";
+  document.querySelector('[data-tag=peer]').textContent=reviewOrgans ? peerLetter+" · 心" : "参照 "+peerLetter;
+  $("review-organs").hidden=next!=="review" || task.id!=="wei";
+  $("review-organs").setAttribute("aria-pressed",String(reviewOrgans));
+  $("review-organs").textContent=reviewOrgans ? "收起脏器对照" : "回看本题的两个脏器";
+  if (classicSlide && next==="teach") {
+    $("task-title").textContent=classicSlide.step.title;
+    $("model-title").textContent=classicSlide.step.short;
+    $("lesson-type").textContent=classicSlide.item.name;
+    $("stage-key").hidden=true;
   }
-  examAnsweredCurrent = false;
-  clearGroup(examOverlayGroup);
-  renderLocator3D();
-
-  // 将模型自动转向该穴位所在面（正面或背面），方便学生点击
-  scene?.setCameraPreset(q.face === "back" ? "back" : "front", true);
-  scene?.setAffected([], [q.meridian]);
-
-  ui.examQNo.textContent = `第 ${examIndex + 1} / ${examQueue.length} 题`;
-  ui.examQTitle.textContent = `请在 3D 体表点击定位：${q.name}（${q.id}）`;
-  ui.examQMeta.textContent = `归经：${q.meridianName} · 区域：${q.region}（${q.face === "back" ? "背面" : "正面"}）`;
-  ui.examQHint.textContent = `骨度分寸提示：${q.formula}`;
-  ui.examQHint.hidden = true;
-  ui.examFeedback.hidden = true;
-  ui.btnExamNext.hidden = true;
-  ui.btnExamSkip.hidden = false;
-
-  setHud("ACUPOINT EXAM", `考核中：请点击【${q.name} ${q.id}】`, `旋转调整视角后轻点体表落点；系统按三维毫米误差评分。`);
+  showFrame();
+  surface?.show(next==="practice" ? null : reference, next==="teach" ? null : answer);
+  if(surface) projectLabels();
+  updateControls();
+  if (focus) $("task-title").focus({preventScroll:true});
 }
-
-function handleExamClick(clientX, clientY) {
-  if (!examActive || examAnsweredCurrent || !scene || !scene.skin || !solved) return;
-  const q = examQueue[examIndex];
-  if (!q) return;
-
-  const rect = scene.renderer.domElement.getBoundingClientRect();
-  const ndc = new THREE.Vector2(
-    ((clientX - rect.left) / rect.width) * 2 - 1,
-    -((clientY - rect.top) / rect.height) * 2 + 1,
-  );
-  const raycaster = new THREE.Raycaster();
-  raycaster.setFromCamera(ndc, scene.camera);
-  const hits = raycaster.intersectObject(scene.skin, false);
-  if (!hits.length) {
-    setHud("ACUPOINT EXAM", "未点中人体体表", "请直接轻点 3D 人体模型表面完成取穴。");
-    return;
+function defaultReference() {
+  if (!surface) return null;
+  const code=task.id==="wei"?"KI3":task.id;
+  const channels=scene.meridians.meridians.filter(m=>m.referenceId===task.meridian);
+  const kidneySide=Math.sign(scene.organs.get("Kidneys")?.center.x || -1);
+  channel=channels.find(m=>Math.sign(m.curve.getPointAt(.1).x)===kidneySide) || channels[0];
+  anchor=channel?.acuGroup.children.find(o=>o.userData.acupointName.split(" ").at(-1)===code);
+  return anchor ? surface.nearest(anchor.userData.surface || anchor.getWorldPosition(new THREE.Vector3())) : null;
+}
+function useTask(id, saved, slide=null) {
+  if (!deck.current) {bonePreview=false;shownMaterial=null;}
+  classicSlide=slide;
+  task=TASKS.get(id);
+  select.value=id;
+  anchor=channel=null;
+  const projected=classicSlide ? null : defaultReference();
+  reference=saved?.reference ?? projected;
+  origin=saved?.origin ?? "projection";
+  answer=null; result=null;
+  document.querySelectorAll("#practice-body input").forEach(r=>r.checked=false);
+  $("course-quote").textContent=task.id==="wei" ? task.text : "定位阅读提示　"+task.text;
+  $("course-source").href=task.url;
+  $("course-source").textContent=task.source+" ↗";
+  $("course-extra").hidden=!task.extra;
+  if (task.extra) {
+    $("course-extra").href=task.extra.url;
+    $("course-extra").textContent=task.extra.title+" ↗";
   }
-
-  const clickedPos = hits[0].point.clone();
-  const { distMm, score, grade } = scoreAcupointClick(clickedPos, q.pos, solved.scaleToRealCm);
-  examAnsweredCurrent = true;
-  examRecords.push({
-    index: examIndex + 1,
-    code: q.id,
-    name: q.name,
-    meridian: q.meridianName,
-    region: q.region,
-    distMm,
-    score,
-    grade,
-    sex,
-    heightCm: solved.heightCm,
-  });
-
-  // 3D 可视化：学生点（橙色）+ 国标参考点（翠绿）+ 偏差连线
-  clearGroup(examOverlayGroup);
-  const userMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.015, 16, 12),
-    new THREE.MeshBasicMaterial({ color: 0xf97316 }),
-  );
-  userMesh.position.copy(clickedPos);
-  userMesh.renderOrder = 16;
-
-  const targetMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.015, 16, 12),
-    new THREE.MeshBasicMaterial({ color: 0x34d399 }),
-  );
-  targetMesh.position.copy(q.pos);
-  targetMesh.renderOrder = 16;
-
-  const lineGeo = new THREE.BufferGeometry().setFromPoints([clickedPos, q.pos]);
-  const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xfde68a }));
-  line.renderOrder = 16;
-
-  examOverlayGroup.add(userMesh, targetMesh, line);
-
-  ui.examFeedback.hidden = false;
-  ui.examFeedback.className = `exam-feedback${score < 60 ? " is-miss" : ""}`;
-  ui.examFeedback.innerHTML = `<b>${grade} · ${score} 分</b>（三维偏差 <b>${distMm} mm</b>）<br />参考骨度：${q.formula}`;
-  ui.btnExamNext.hidden = false;
-  ui.btnExamNext.textContent = examIndex + 1 < examQueue.length ? "下一题 →" : "查看本轮成绩 ✓";
-  ui.btnExamSkip.hidden = true;
-  ui.btnExportExam.disabled = false;
-
-  setHud(`得分 ${score} · ${grade}`, `${q.name} 偏差 ${distMm} mm`, "橙球＝你的取穴点，翠绿球＝国标骨度算法点。");
-  renderExamStats();
-}
-
-function finishExam() {
-  examActive = false;
-  ui.canvasWrap.classList.remove("is-exam-cursor");
-  ui.examTarget.hidden = true;
-  ui.examStatus.hidden = false;
-  const count = examRecords.length;
-  const meanMm = count ? (examRecords.reduce((a, r) => a + r.distMm, 0) / count).toFixed(1) : "—";
-  const meanScore = count ? Math.round(examRecords.reduce((a, r) => a + r.score, 0) / count) : 0;
-  ui.examStatus.innerHTML = `本轮考核完成！共作答 <b>${count}</b> 题，平均三维偏差 <b>${meanMm} mm</b>，平均分 <b>${meanScore}</b>。可导出 CSV 并导入教师端汇总班级薄弱穴位。`;
-  renderLocator3D();
-  setHud("EXAM COMPLETED", `本轮均分 ${meanScore} · 均差 ${meanMm} mm`, "可导出本机 CSV 送入教师端开展班级薄弱穴位统计。");
-}
-
-function renderExamStats() {
-  const n = examRecords.length;
-  if (ui.examDone) ui.examDone.textContent = `${n} / ${examQueue.length || 5}`;
-  if (ui.examMeanMm) {
-    ui.examMeanMm.textContent = n ? `${(examRecords.reduce((a, r) => a + r.distMm, 0) / n).toFixed(1)} mm` : "—";
+  $("course-instruction").textContent=task.note;
+  if (classicSlide) {
+    const material=classicSlide.item;
+    $("course-quote").textContent=classicSlide.step.text;
+    $("course-source").href=material.url; $("course-source").textContent=material.source+" ↗";
+    $("course-instruction").textContent=material.prompt || material.note;
+    $("course-extra").hidden=true;
   }
-  if (ui.examMeanScore) {
-    ui.examMeanScore.textContent = n ? `${Math.round(examRecords.reduce((a, r) => a + r.score, 0) / n)} 分` : "—";
+  $("ref-origin").textContent=classicSlide ? "按经文次序观察方向和参照结构。" : reference ? originName()+"。可在备课区重新标记。" :
+    surface ? "这项任务需要教师先在模型上选定参照。" : "原文可查阅。接入通过核验的模型后可开展复点。";
+  if (scene && routes) {
+    scene.setAffected(task.id==="wei"?["Kidneys"]:[],[]);
+    if (classicSlide) routes.setStep(classicSlide.step);
+    else if (task.id==="wei") routes.setStep(LESSONS.wei.steps[1]);
+    else routes.setSurfacePaths(channel ? [channel] : []);
+    if (classicSlide) { routes.frameStep(classicSlide.step);clearCameras(); }
+    else if (reference && task.id!=="wei") focusReference(); else overview();
   }
-  if (ui.examHistory) {
-    ui.examHistory.innerHTML = examRecords
-      .map(r => `<li><b>${r.name} (${r.code})</b>：偏差 ${r.distMm} mm · ${r.score} 分（${r.grade}）</li>`)
-      .join("");
-  }
+  message(); showPhase("teach",false);
 }
-
-function exportExamCsv() {
-  if (!examRecords.length) return;
-  const header = "timestamp,acupoint_code,acupoint_name,meridian,region,error_mm,score,grade,sex,height_cm";
-  const ts = new Date().toISOString();
-  const rows = examRecords.map(r => [
-    ts, r.code, r.name, r.meridian, r.region, r.distMm, r.score, r.grade, r.sex, r.heightCm,
-  ].join(","));
-  downloadText(`luoxiang_acupoint_exam_${Date.now()}.csv`, [header, ...rows].join("\n"));
+function plan() { return {schema:PLAN,task:task.id,sex,fingerprint:fingerprint(release,sex),origin,reference}; }
+function installSurface() {
+  surface?.dispose();
+  surface=new TeachingSurface(scene);
+  locate=makeBodyLocator(surface,$("locator-img"),$("locator-dot"));
+  scene.setVisualMode("real");
+  scene.setLabelsVisible(false);
+  scene.setSkinOpacity(.17);
+  scene.setLayers({skin:true,organs:true,skeleton:false,meridians:false,vessels:false,flow:false,clock:false,taiji:false});
+  scene.controls.minDistance=surface.height*.20;
+  if (!routes) routes=new LessonRoutes(scene,reduced);
+  scene.onFrame=dt=>{ if(routes.group.visible) routes.update(dt,!document.hidden); surface.update(); projectLabels(); };
 }
-
-/* ============================================================
- * 3. 中医五层知识图谱（分层 SVG + 点击联动 3D）
- * ============================================================ */
-function renderKnowledgeGraph(activeId = "cls_weiqi") {
-  if (!ui.kgSvg) return;
-  const stats = getKgStats();
-  if (ui.kgStatsTag) ui.kgStatsTag.textContent = `${stats.nodeCount} 节点 · ${stats.edgeCount} 边`;
-
-  // 85 节点全图聚焦渲染：在 5 列中优先展示当前节点及其 1–2 跳关联子图（每列最多展示 6 个关键节点，保持清晰可读）
-  const neighborIds = new Set([activeId]);
-  KG_EDGES.forEach(e => {
-    if (e.from === activeId) neighborIds.add(e.to);
-    if (e.to === activeId) neighborIds.add(e.from);
-  });
-  const secondHop = new Set(neighborIds);
-  KG_EDGES.forEach(e => {
-    if (neighborIds.has(e.from)) secondHop.add(e.to);
-    if (neighborIds.has(e.to)) secondHop.add(e.from);
-  });
-
-  const cols = ["classic", "organ", "meridian", "acupoint", "herb"];
-  const colX = { classic: 42, organ: 118, meridian: 195, acupoint: 272, herb: 348 };
-  const coords = new Map();
-  const visibleNodes = [];
-
-  for (const col of cols) {
-    const allCol = KG_NODES.filter(n => n.type === col);
-    const prioritized = [
-      ...allCol.filter(n => n.id === activeId),
-      ...allCol.filter(n => n.id !== activeId && neighborIds.has(n.id)),
-      ...allCol.filter(n => !neighborIds.has(n.id) && secondHop.has(n.id)),
-      ...allCol.filter(n => !secondHop.has(n.id)),
-    ].slice(0, 6);
-    const step = 318 / Math.max(1, prioritized.length);
-    prioritized.forEach((n, idx) => {
-      coords.set(n.id, { x: colX[col], y: 34 + step * (idx + 0.5) });
-      visibleNodes.push(n);
-    });
-  }
-
-  const svgNS = "http://www.w3.org/2000/svg";
-  ui.kgSvg.innerHTML = "";
-
-  cols.forEach(c => {
-    const t = document.createElementNS(svgNS, "text");
-    t.setAttribute("x", String(colX[c]));
-    t.setAttribute("y", "16");
-    t.setAttribute("text-anchor", "middle");
-    t.setAttribute("font-size", "9");
-    t.setAttribute("font-weight", "700");
-    t.setAttribute("fill", KG_NODE_TYPES[c].color);
-    t.textContent = KG_NODE_TYPES[c].label;
-    ui.kgSvg.appendChild(t);
-  });
-
-  KG_EDGES.forEach(e => {
-    const a = coords.get(e.from);
-    const b = coords.get(e.to);
-    if (!a || !b) return;
-    const isHi = e.from === activeId || e.to === activeId;
-    const path = document.createElementNS(svgNS, "path");
-    const mx = (a.x + b.x) * 0.5;
-    path.setAttribute("d", `M${a.x} ${a.y} C${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`);
-    path.setAttribute("class", `kg-edge${isHi ? " is-hi" : " is-dim"}`);
-    ui.kgSvg.appendChild(path);
-  });
-
-  visibleNodes.forEach(n => {
-    const c = coords.get(n.id);
-    if (!c) return;
-    const meta = KG_NODE_TYPES[n.type];
-    const g = document.createElementNS(svgNS, "g");
-    const isAct = n.id === activeId;
-    const isNear = neighborIds.has(n.id);
-    g.setAttribute("class", `kg-node${isAct ? " is-active" : ""}${!isNear ? " is-dim" : ""}`);
-    g.setAttribute("transform", `translate(${c.x} ${c.y})`);
-
-    const rect = document.createElementNS(svgNS, "rect");
-    rect.setAttribute("x", "-32");
-    rect.setAttribute("y", "-12");
-    rect.setAttribute("width", "64");
-    rect.setAttribute("height", "24");
-    rect.setAttribute("fill", isAct ? meta.color : meta.bg);
-    rect.setAttribute("stroke", meta.color);
-
-    const label = document.createElementNS(svgNS, "text");
-    label.setAttribute("y", "3");
-    if (isAct) label.setAttribute("fill", "#ffffff");
-    const shortLabel = n.type === "acupoint"
-      ? n.label.split(" ")[0]
-      : n.label.replace(/（.*?）/g, "").replace(/《|》/g, "").replace(/ 经穴标准$/, "").slice(0, 6);
-    label.textContent = shortLabel;
-
-    g.append(rect, label);
-    g.addEventListener("click", () => selectKgNode(n.id));
-    ui.kgSvg.appendChild(g);
-  });
-}
-
-function selectKgNode(nodeId) {
-  const node = KG_NODES.find(n => n.id === nodeId);
-  if (!node) return;
-  renderKnowledgeGraph(nodeId);
-
-  const meta = KG_NODE_TYPES[node.type];
-  if (ui.kgDetailTitle) ui.kgDetailTitle.textContent = node.label;
-  if (ui.kgDetailType) ui.kgDetailType.textContent = meta.label;
-  if (ui.kgDetailSummary) ui.kgDetailSummary.textContent = node.summary;
-
-  if (ui.kgNeighbors) {
-    ui.kgNeighbors.innerHTML = "";
-    for (const nb of getNodeNeighbors(nodeId)) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "kg-nb-pill";
-      btn.textContent = `${nb.rel} → ${nb.node.label.replace(/（.*?）/g, "")}`;
-      btn.addEventListener("click", () => selectKgNode(nb.node.id));
-      ui.kgNeighbors.appendChild(btn);
-    }
-  }
-
-  if (ui.kgDetailLink) {
-    if (node.link) {
-      ui.kgDetailLink.hidden = false;
-      ui.kgDetailLink.innerHTML = `<a href="${node.link}">前往关联专题页面核验 ↗</a>`;
-    } else {
-      ui.kgDetailLink.hidden = true;
-    }
-  }
-
-  // 联动 3D
-  if (scene && node.target) {
-    scene.setDayNight(node.target.mode === "night" ? "night" : "day");
-    scene.setAffected(node.target.organs || [], node.target.meridians || []);
-    if (node.target.acupoint) {
-      focusAcupoint(node.target.acupoint);
-    } else if (node.target.organs?.[0]) {
-      scene.focusOrgan(node.target.organs[0]);
-      setHud("KNOWLEDGE GRAPH", `图谱联动：${node.label}`, node.summary);
-    }
-  }
-}
-
-/* ============================================================
- * 4. 本地离线可溯源问答联动 3D
- * ============================================================ */
-function initQaPresets() {
-  if (!ui.qaPresets) return;
-  ui.qaPresets.innerHTML = "";
-  PRESET_QUESTIONS.forEach(q => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "qa-chip";
-    btn.textContent = q;
-    btn.addEventListener("click", () => {
-      if (ui.qaInput) ui.qaInput.value = q;
-      runQa(q);
-    });
-    ui.qaPresets.appendChild(btn);
-  });
-}
-
-function stopQaSequence() {
-  if (qaSeqTimer) clearInterval(qaSeqTimer);
-  qaSeqTimer = 0;
-}
-
-function runQa(text) {
-  stopQaSequence();
-  const res = queryLocalQA(text);
-  if (!res.ok) return;
-
-  ui.qaResult.hidden = false;
-  ui.qaResult.classList.toggle("is-blocked", !!res.blocked);
-  ui.qaResTitle.textContent = res.blocked ? "合规边界拦截" : (res.question || text);
-  ui.qaResBadge.textContent = res.blocked ? "非诊疗边界" : (res.confidence ? `本地溯源 · ${Math.round(res.confidence * 100)}%` : "未命中");
-  ui.qaResAnswer.textContent = res.answer;
-  ui.qaResQuote.textContent = res.quote || "";
-  ui.qaResQuote.hidden = !res.quote;
-  ui.qaResSource.textContent = res.source ? `出处：${res.source}` : "";
-  ui.qaResAction.textContent = res.actionLabel || "";
-  if (res.link) {
-    ui.qaResLink.hidden = false;
-    ui.qaResLink.innerHTML = `<a href="${res.link.href}">${res.link.text}</a>`;
-  } else {
-    ui.qaResLink.hidden = true;
-  }
-
-  // 触发 3D 联动
-  if (!scene || !res.action) return;
-  const act = res.action;
-  scene.setDayNight(act.night ? "night" : "day");
-  if (act.type === "weiqi_night") {
-    const seq = [
-      { organ: "Kidneys", mer: "KI", label: "① 卫气始注于肾（足少阴）" },
-      { organ: "Heart",   mer: "HT", label: "② 肾注于心（手少阴）" },
-      { organ: "Lungs",   mer: "LU", label: "③ 心注于肺（手太阴）" },
-      { organ: "Liver",   mer: "LR", label: "④ 肺注于肝（足厥阴）" },
-      { organ: "Spleen",  mer: "SP", label: "⑤ 肝注于脾（复归于肾）" },
-    ];
-    let step = 0;
-    const playStep = () => {
-      const s = seq[step % seq.length];
-      scene.setAffected([s.organ], [s.mer]);
-      setHud("QA → 3D 联动播放", `《灵枢·卫气行》夜入五脏`, s.label);
-      step += 1;
-    };
-    playStep();
-    qaSeqTimer = setInterval(playStep, 1800);
-  } else if (act.type === "acupoint" && act.acupointId) {
-    focusAcupoint(act.acupointId);
-  } else {
-    scene.setAffected(act.organs || [], act.meridians || []);
-    if (act.focusOrgan) scene.focusOrgan(act.focusOrgan);
-    setHud("QA → 3D 联动", res.question || text, res.actionLabel || "");
-  }
-}
-
-/* ============================================================
- * UI 绑定 & 性能监控（首屏加载耗时 + 实时 FPS）
- * ============================================================ */
-function switchTab(id) {
-  activeTab = id;
-  stopQaSequence();
-  document.querySelectorAll("[data-lab-tab]").forEach(t => {
-    t.setAttribute("aria-selected", String(t.dataset.labTab === id));
-  });
-  document.querySelectorAll("[data-lab-panel]").forEach(p => {
-    p.hidden = p.dataset.labPanel !== id;
-  });
-
-  const titles = {
-    locator: ["骨度分寸体表定位 · 三维实景验证", "定位视图"],
-    exam:    ["3D 交互式点穴考核 · 毫米偏差评分", "点穴考核"],
-    kg:      ["中医五层知识图谱 · 节点 3D 联动", "图谱视图"],
-    qa:      ["本地可溯源教学问答 · 3D 路径联动", "溯源问答"],
-  };
-  const [title, chip] = titles[id] || titles.locator;
-  if (ui.stageTitle) ui.stageTitle.textContent = title;
-  if (ui.stageModeChip) ui.stageModeChip.textContent = chip;
-
-  ui.canvasWrap.classList.toggle("is-exam-cursor", id === "exam" && examActive);
-  renderLocator3D();
-  if (id === "kg") renderKnowledgeGraph("cls_weiqi");
-}
-
-function startFpsMonitor() {
-  let frames = 0;
-  let last = performance.now();
-  const loop = now => {
-    frames += 1;
-    if (now - last >= 1000) {
-      const fps = Math.round((frames * 1000) / (now - last));
-      if (ui.fpsChip) ui.fpsChip.textContent = `FPS ${fps}`;
-      frames = 0;
-      last = now;
-    }
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-}
-
-function bindEvents() {
-  document.querySelectorAll("[data-lab-tab]").forEach(t => {
-    t.addEventListener("click", () => switchTab(t.dataset.labTab));
-  });
-
-  ui.paramHeight?.addEventListener("input", runBoneCunSolver);
-  ui.paramBuild?.addEventListener("input", runBoneCunSolver);
-  ui.btnLandmarks?.addEventListener("click", () => {
-    showLandmarks = !showLandmarks;
-    ui.btnLandmarks.classList.toggle("is-on", showLandmarks);
-    renderLocator3D();
-  });
-  ui.btnExportAcu?.addEventListener("click", exportAcupointsCsv);
-  $("expert-csv-input")?.addEventListener("change", async e => {
-    const file = e.target.files?.[0];
-    if (!file || !solved) return;
-    const res = evaluateAgainstExpertCsv(solved.points, await file.text());
-    const el = $("locator-expert-mae");
-    if (el) {
-      if (res.ok) {
-        el.classList.remove("is-pending");
-        el.textContent = `MAE ${res.maeMm} mm · RMSE ${res.rmseMm} mm (${res.matched}穴)`;
-      } else {
-        el.classList.add("is-pending");
-        el.textContent = res.message;
-      }
-    }
-    e.target.value = "";
-  });
-
-  // Exam events
-  ui.btnExamStart?.addEventListener("click", () => startExam(5));
-  $("btn-exam-start-10")?.addEventListener("click", () => startExam(10));
-  ui.btnExamHint?.addEventListener("click", () => {
-    if (ui.examQHint) ui.examQHint.hidden = !ui.examQHint.hidden;
-  });
-  ui.btnExamNext?.addEventListener("click", () => {
-    examIndex += 1;
-    renderExamQuestion();
-  });
-  ui.btnExamSkip?.addEventListener("click", () => {
-    examIndex += 1;
-    renderExamQuestion();
-  });
-  ui.btnExportExam?.addEventListener("click", exportExamCsv);
-
-  // Distinguish drag-orbit vs tap/click on 3D canvas for acupoint exam
-  let downPos = null;
-  ui.canvasWrap?.addEventListener("pointerdown", e => {
-    downPos = { x: e.clientX, y: e.clientY };
-  });
-  ui.canvasWrap?.addEventListener("pointerup", e => {
-    if (!downPos) return;
-    const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-    downPos = null;
-    if (dist < 7 && activeTab === "exam" && examActive) {
-      handleExamClick(e.clientX, e.clientY);
-    }
-  });
-
-  // QA events
-  ui.qaForm?.addEventListener("submit", e => {
-    e.preventDefault();
-    runQa(ui.qaInput?.value || "");
-  });
-
-  // Stage tools
-  $("btn-sex-male")?.addEventListener("click", () => changeSex("male"));
-  $("btn-sex-female")?.addEventListener("click", () => changeSex("female"));
-  $("btn-mode-real")?.addEventListener("click", () => applyMode("real"));
-  $("btn-mode-holo")?.addEventListener("click", () => applyMode("holo"));
-  $("btn-view-front")?.addEventListener("click", () => scene?.setCameraPreset("front", true));
-  $("btn-view-back")?.addEventListener("click", () => scene?.setCameraPreset("back", true));
-  $("btn-view-reset")?.addEventListener("click", () => scene?.resetView());
-  $("btn-rotate")?.addEventListener("click", e => {
-    if (!scene) return;
-    scene.controls.autoRotate = !scene.controls.autoRotate;
-    e.currentTarget.classList.toggle("is-on", scene.controls.autoRotate);
-  });
-}
-
-function applyMode(mode) {
-  visualMode = mode === "holo" ? "holo" : "real";
-  if (scene) {
-    scene.setVisualMode(visualMode);
-    scene.setLayers({
-      skin: true, organs: true, skeleton: visualMode === "holo",
-      meridians: true, vessels: false, flow: true, clock: false, taiji: false,
-    });
-    scene.setSkinOpacity(visualMode === "real" ? 0.16 : 0.10);
-  }
-  $("btn-mode-real")?.classList.toggle("is-on", visualMode === "real");
-  $("btn-mode-holo")?.classList.toggle("is-on", visualMode === "holo");
-}
-
-async function changeSex(next) {
-  if (!scene || next === sex) return;
-  const ok = await scene.setSex(next);
-  if (!ok) return;
-  sex = next;
-  $("btn-sex-male")?.classList.toggle("is-on", sex === "male");
-  $("btn-sex-female")?.classList.toggle("is-on", sex === "female");
-  if (ui.paramHeight) ui.paramHeight.value = sex === "female" ? "162" : "172";
-  applyMode(visualMode);
-  runBoneCunSolver();
-}
-
-async function boot() {
-  const t0 = performance.now();
-  initQaPresets();
-  bindEvents();
-  renderKnowledgeGraph("cls_weiqi");
-
-  scene = new TCMScene3D(ui.canvasWrap, $("labels"), ui.loadingText);
+async function loadSex(next) {
+  if (pairStatus(release,next)!=="verified") return;
+  loading=true; updateControls();
+  $("loading").hidden=false;
+  $("load-text").textContent="正在核对文件指纹并载入三维模型…";
   try {
-    await scene.init();
-    scene.controls.autoRotate = false;
-    scene.setState(NORMAL_STATE, [], []);
-    applyMode("real");
-
-    locatorGroup = new THREE.Group();
-    landmarkGroup = new THREE.Group();
-    examOverlayGroup = new THREE.Group();
-    scene.scene.add(locatorGroup, landmarkGroup, examOverlayGroup);
-
-    runBoneCunSolver();
-    focusAcupoint("ST36");
-
-    const loadMs = Math.round(performance.now() - t0);
-    if (ui.perfPill) ui.perfPill.innerHTML = `<i></i>本地离线 · 首屏 ${loadMs} ms`;
-
-    ui.loading.classList.add("is-hidden");
-    setTimeout(() => ui.loading.remove(), 450);
-    startFpsMonitor();
-    window.__labScene = scene;
-  } catch (err) {
-    console.error(err);
-    ui.loadingText.textContent = "3D 模型加载失败；请通过本地 HTTP 服务打开。";
+    const assets=await verifiedAssets(release,next);
+    if (!scene) {
+      scene=new TCMScene3D(panel,null,$("load-text"));
+      scene.sex=next;
+      await scene.init(assets);
+      scene.controls.addEventListener("start",()=>{clearCameras();if(deck.current)deck.pause();});
+      bindCanvas(scene.renderer.domElement);
+    } else if (!await scene.setSex(next,assets)) throw new Error("模型未能切换。");
+    sex=next;
+    installSurface();
+    loading=false;
+    if (deck.current) presentSlide(deck.current); else useTask(task.id);
+    $("loading").hidden=true;
+    panel.dataset.ready="yes";
+  } catch (error) {
+    if (surface) {
+      $("loading").hidden=true;
+      message("模型切换未完成，仍显示上一份教案。");
+    } else {
+      $("load-text").textContent="三维暂不可用。可继续查阅原文和经穴目录。";
+      panel.dataset.ready="no";
+      message(error.message);
+    }
+  } finally {
+    loading=false;
+    if (!surface) $("stage-state").textContent="原文阅读";
+    $("asset-note").textContent=["male","female"].map(s=>sexName(s)+" · "+statusText(release,s)).join("　/　")+
+      "。仅对指纹相符的模型开放复点。";
+    updateControls();
   }
 }
+function bindCanvas(canvas) {
+  onModelTap(canvas,e=>{
+    if (loading || (!marking && phase!=="practice")) return;
+    const picked=surface.pick(e.clientX,e.clientY);
+    if (!picked) { message("没有点中体表，请旋转或放大模型后再试。"); return; }
+    if (marking) {
+      reference=picked; origin="teacher"; marking=false;
+      $("ref-origin").textContent="教师选定的体表位置，可保存到这份教案。";
+    } else {
+      answer=picked;
+      $("pick-status").textContent="已记录本次落点，提交前可以重选。";
+    }
+    message(); showPhase(phase,false);
+  });
+}
 
-boot();
+for (const item of TASKS.values()) select.add(new Option(item.id==="wei"?item.name:item.id+" · "+item.name,item.id));
+function presentSlide(slide) {
+  if (shownMaterial!==slide.item) {bonePreview=slide.item.kind==="解剖";shownMaterial=slide.item;}
+  if (slide.step) useTask("wei",null,slide);
+  else useTask(slide.taskId);
+}
+const deck=mountMaterialDeck(presentSlide,()=>message("连播已结束，当前画面可继续讲解。"));
+function showStage() {
+  $("source-library").open=false;
+  stage.scrollIntoView({block:"start"}); $("model-title").tabIndex=-1; $("model-title").focus({preventScroll:true});
+}
+select.onchange=()=>{deck.stop();useTask(select.value);};
+mountLibrary(id=>{
+  deck.stop();useTask(id); $("prep-tools").open=true;showStage();
+},items=>{deck.start(items);showStage();});
+function expandStage(expand) {
+  stage.classList.toggle("is-projecting",expand);
+  document.body.classList.toggle("projecting-lesson",expand);
+  document.querySelectorAll("body > header, main > :not(.workbench), .workbench > :not(.model-stage)").forEach(el=>el.inert=expand);
+  $("present-large").setAttribute("aria-pressed",String(expand));
+  $("present-large").textContent=expand?"收起示教画面":"扩展示教画面";
+  if (!expand) $("present-large").focus({preventScroll:true});
+}
+$("present-large").onclick=()=>expandStage(!stage.classList.contains("is-projecting"));
+$("bone-reference").onclick=()=>{bonePreview=!bonePreview;showFrame();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape" && stage.classList.contains("is-projecting"))expandStage(false);});
+$("mark-reference").onclick=()=>{
+  deck.stop();
+  marking=!marking;
+  message(marking?"请在模型体表轻点示教位置。拖动可以调整视图。":"");
+  updateControls();
+};
+for (const b of cameras) b.onclick=()=>preset(b.dataset.camera);
+$("lab-recenter").onclick=()=>overview(phase!=="teach");
+for (const b of sexButtons) b.onclick=()=>{if(b.dataset.sex!==sex) {if(deck.current)deck.pause();loadSex(b.dataset.sex);}};
+$("look-at").onclick=()=>{
+  focusReference();
+};
+$("export-plan").onclick=()=>download("络象经纬_教案_"+task.id+".json",JSON.stringify(plan(),null,2));
+$("import-plan").onchange=async e=>{
+  const file=e.target.files[0]; e.target.value="";
+  if(!file) return;
+  const startedWith=surface;
+  try {
+    if(file.size>65536) throw new Error("请选择本平台导出的单份教案。");
+    const p=JSON.parse(await file.text());
+    if(surface!==startedWith || phase!=="teach" || loading) return;
+    if(p.schema!==PLAN || !TASKS.has(p.task) || !["teacher","projection"].includes(p.origin)) throw new Error("教案格式不符。");
+    if(p.sex!==sex || p.fingerprint!==fingerprint(release,sex)) throw new Error("请选用教案对应性别与版本的模型。");
+    if(!surface.valid(p.reference)) throw new Error("示教点超出本模型网格。");
+    deck.stop();useTask(p.task,p); message("教案已载入，示教点已恢复。");
+  } catch(error) {message(error instanceof SyntaxError ? "文件无法识别，请使用本平台导出的 JSON 教案。" : error.message);}
+};
+$("begin-practice").onclick=()=>{
+  deck.stop();
+  if (stage.classList.contains("is-projecting")) expandStage(false);
+  answer=null; result=null; $("prep-tools").open=false;
+  $("pick-status").textContent="等待点选体表";
+  document.querySelectorAll("#practice-body input").forEach(r=>r.checked=false);
+  kidneyLetter=crypto.getRandomValues(new Uint8Array(1))[0]%2 ? "B":"A";
+  overview(true); message(); showPhase("practice");
+  if(matchMedia("(max-width:800px)").matches) panel.scrollIntoView({block:"start"});
+};
+$("direction-field").onchange=updateControls;
+$("spatial-field").onchange=updateControls;
+$("cancel-practice").onclick=()=>{answer=null; overview(); message(); showPhase("teach");};
+$("submit-practice").onclick=()=>{
+  if(phase!=="practice" || !answer) return;
+  const direction=task.id==="wei"?document.querySelector("input[name=direction]:checked")?.value:null;
+  const spatial=task.id==="wei"?document.querySelector("input[name=spatial]:checked")?.value:null;
+  if(task.id==="wei" && (!direction || !spatial)) return;
+  result={...plan(),schema:REVIEW,id:crypto.randomUUID(),submittedAt:new Date().toISOString(),answer,
+    referenceWorld:surface.position(reference).toArray(),answerWorld:surface.position(answer).toArray(),bodyHeight:surface.height,direction,
+    spatial:spatial ? {question:"locate-kidney",selected:spatial,kidney:kidneyLetter} : null};
+  const distance=readDistance(result);
+  $("review-distance").textContent=distance.toFixed(2)+"%";
+  $("review-explanation").textContent="金色是示教点，青色是学生落点。数值为两点三维直线距离除以本模型皮肤网格的体高。请结合视角与体表参照讲评。";
+  $("spatial-feedback").hidden=!spatial;
+  $("spatial-feedback").textContent=spatial ? ("换位辨认"+(spatial===kidneyLetter?"答对。":"需复习。")+"本题 "+kidneyLetter+" 指向肾，另一条引线指向心。观察肾在腰部和心在胸部的相对位置。") : "";
+  $("direction-feedback").textContent=direction===null ? "本题仅记录同模型复点。" : direction==="foot-kidney" ?
+    "次序答对。请学生指出哪些来自经文，哪些属于模型的教学连线。" : "再看《卫气行》的起笔“常从足少阴注于肾”。心注于肺、脾复注于肾都出现在后文。";
+  message(); showPhase("review");
+};
+$("export-review").onclick=()=>{ if(result) download("络象经纬_复点_"+result.id+".json",JSON.stringify(result,null,2)); };
+$("review-organs").onclick=()=>{
+  if (phase!=="review" || task.id!=="wei") return;
+  reviewOrgans=!reviewOrgans;
+  showPhase("review",false);
+};
+$("restart").onclick=()=>useTask(task.id,{reference,origin});
+
+async function start() {
+  if (location.hash==="#source-library") $("source-library").open=true;
+  useTask(TASKS.has(location.hash.slice(1))?location.hash.slice(1):"wei");
+  release=await readRelease();
+  const available=["male","female"].find(s=>pairStatus(release,s)==="verified");
+  if(available) await loadSex(available);
+  else {
+    loading=false; panel.dataset.ready="no";
+    $("load-text").textContent="可先阅读原文。使用一键启动并由队长接入与清单相符的模型，即可开始三维练习。";
+    $("stage-state").textContent="原文阅读";
+    $("asset-note").textContent="男模 · "+statusText(release,"male")+"　/　女模 · "+statusText(release,"female");
+    updateControls();
+  }
+}
+start();

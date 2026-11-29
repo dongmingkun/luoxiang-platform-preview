@@ -348,7 +348,9 @@
 .show-stat {
   padding: 20px 16px;
   background: var(--show-surface);
+  text-decoration:none;
 }
+.show-stat:hover, .show-stat:focus-visible { background:#e8f2ec; }
 
 .show-stat strong {
   display: block;
@@ -624,3 +626,9 @@
 @media (prefers-reduced-motion: reduce) {
   .show-reveal { opacity: 1; transform: none; transition: none; }
 }
+.show-release { font-size:13px; margin-top:16px; color:#244e3e; max-width:100%; }
+.show-release summary { cursor:pointer; font-weight:650; }
+.show-release [data-model-summary] { font-weight:400; }
+.show-release p,.show-release ul { margin:8px 0; line-height:1.6; }
+.show-release ul { padding-left:18px; }.show-release li { overflow-wrap:anywhere; }
+.show-release code { display:block; word-break:break-all; font-size:11px; }

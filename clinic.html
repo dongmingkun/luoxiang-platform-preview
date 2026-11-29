@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="data:," />
+    <title>复诊与方药复核 · 络象经纬</title>
+    <link rel="stylesheet" href="platform-theme.css" />
+    <link rel="stylesheet" href="instrument.css" />
+    <link rel="stylesheet" href="clinic.css" />
+  </head>
+  <body>
+    <header class="lx-topbar">
+      <a class="lx-brand" href="showcase.html"
+        ><span class="lx-mark" aria-hidden="true">络</span
+        ><span><strong>络象经纬</strong><small>三维经络教学与评测</small></span></a
+      >
+      <nav class="lx-nav" aria-label="平台导航">
+        <a href="showcase.html">演示总览</a><a href="lab.html">临床带教</a
+        ><a href="clinic.html" aria-current="page">复诊与方药</a><a href="herbs.html">中草药资料</a
+        ><a href="teacher.html">教师端</a>
+      </nav>
+    </header>
+    <main class="clinic-main">
+      <header class="clinic-head">
+        <div>
+          <a class="back" href="lab.html">← 临床带教台</a>
+          <h1>复诊与方药复核</h1>
+          <p>对照历次四诊，记录辨证依据，核对方药变更。</p>
+        </div>
+        <div class="file-tools">
+          <label class="open-file"
+            >导入脱敏记录<input
+              id="record-file"
+              type="file"
+              accept=".json,application/json,application/fhir+json" /></label
+          ><button id="export-case" type="button">保存记录</button>
+        </div>
+      </header>
+      <div class="clinic-layout">
+        <aside class="chart-rail">
+          <div class="rail-cap">就诊时间线 <span id="visit-count"></span></div>
+          <label class="alias"
+            >病例代号<input
+              id="case-alias"
+              type="text"
+              maxlength="80"
+              autocomplete="off"
+              placeholder="填写教学代号"
+          /></label>
+          <div id="visit-list" aria-label="选择就诊记录"></div>
+          <button id="add-visit" class="rail-add" type="button">＋ 新增一次复诊</button>
+          <div class="rail-foot">
+            <button type="button" id="new-case">新建空白病例</button
+            ><button type="button" id="load-sample">载入教学示例</button>
+          </div>
+          <p>资料仅在当前标签页处理，关闭前可保存到本机。</p>
+        </aside>
+        <section class="chart-work" aria-labelledby="visit-title">
+          <header class="visit-head">
+            <div>
+              <span id="visit-source"></span>
+              <h2 id="visit-title"></h2>
+            </div>
+            <div class="compare-pick">
+              <label for="compare-visit">对照就诊</label
+              ><select id="compare-visit"></select>
+            </div>
+          </header>
+          <nav class="chart-nav" aria-label="复诊工作区">
+            <button type="button" data-pane="chart" aria-pressed="true">病历对照</button
+            ><button type="button" data-pane="rx" aria-pressed="false">方药草稿</button
+            ><button type="button" data-pane="handover" aria-pressed="false">复核与交接</button>
+          </nav>
+          <div class="work-pane" id="pane-chart">
+            <div class="pane-head">
+              <h3>四诊与辨证对照</h3>
+              <div class="compare-actions">
+                <label><input id="changed-only" type="checkbox" />只看不同与缺项</label
+                ><button id="edit-record" type="button" aria-expanded="false" aria-controls="chart-editor">
+                  填写本次记录
+                </button>
+              </div>
+            </div>
+            <section id="chart-editor" class="chart-editor" hidden>
+              <h4>本次就诊记录</h4>
+              <div class="edit-grid" id="chart-fields"></div>
+              <button type="button" id="finish-edit">收起编辑，查看对照</button>
+            </section>
+            <table class="comparison">
+              <caption class="sr">
+                所选两次就诊的逐项对照
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">项目</th>
+                  <th id="compare-heading" scope="col"></th>
+                  <th id="current-heading" scope="col"></th>
+                </tr>
+              </thead>
+              <tbody id="clinical-compare"></tbody>
+            </table>
+            <details id="external-chart" hidden>
+              <summary>未绑定单次就诊的外院资料</summary>
+              <p id="external-text"></p>
+            </details>
+          </div>
+          <div class="work-pane" id="pane-rx" hidden>
+            <div class="pane-head">
+              <h3>本次方药草稿</h3>
+              <button id="copy-old" type="button">将对照方带入空草稿</button>
+            </div>
+            <p class="pane-note" id="drug-context"></p>
+            <div id="rx-rows"></div>
+            <button class="add-herb" type="button" id="add-herb">＋ 添加药味</button>
+            <div class="edit-grid" id="rx-fields"></div>
+            <h4>药味变更</h4>
+            <div id="drug-changes"></div>
+          </div>
+          <div class="work-pane" id="pane-handover" hidden>
+            <h3>待核对事项</h3>
+            <p class="pane-note">
+              自动标出缺项和同名。药物别名、配伍禁忌、剂量适宜性及相互作用由医师和药师复核。
+            </p>
+            <ul id="review-items"></ul>
+            <div id="review-field"></div>
+            <div class="pane-head">
+              <h3>交接摘要</h3>
+              <button type="button" id="export-summary">保存摘要</button>
+            </div>
+            <pre id="handover-text"></pre>
+          </div>
+        </section>
+      </div>
+      <p role="status" id="clinic-status" aria-live="polite"></p>
+      <details class="clinic-sources">
+        <summary>记录格式与复核依据</summary>
+        <p>
+          支持本台记录与单人 FHIR R4 Bundle
+          的部分就诊、检查、问题、过敏和用药摘要。患者姓名和证件号字段不导入。请先在原系统脱敏，自由文本也需检查。草稿用于带教讨论，正式病历、签名和处方审核在医疗机构系统完成。
+        </p>
+        <div>
+          <a
+            href="https://www.nhc.gov.cn/wjw/gfxwj/201002/79d42b9c8b3f47ee91000d31de116784.shtml"
+            target="_blank"
+            rel="noreferrer"
+            >《病历书写基本规范》 ↗</a
+          >
+          <a
+            href="https://www.nhc.gov.cn/wjw/c100221/202201/6a4ee53e4a3a407fbd9f520e1e2662c5.shtml"
+            target="_blank"
+            rel="noreferrer"
+            >《处方管理办法》 ↗</a
+          >
+          <a
+            href="https://www.nhc.gov.cn/zwgk/jdjd/201807/7005ddf952ba4bd08fe4b9e8ea300d59.shtml"
+            target="_blank"
+            rel="noreferrer"
+            >医疗机构处方审核规范解读 ↗</a
+          >
+          <a
+            href="https://wsjk.ln.gov.cn/wsjk/zfxxgk/zc/gjjwj/2026042809553322479/index.shtml"
+            target="_blank"
+            rel="noreferrer"
+            >《医院中药饮片管理规范（2026版）》 ↗</a
+          >
+          <a href="https://hl7.org/fhir/R4/bundle.html" target="_blank" rel="noreferrer"
+            >HL7 FHIR R4 Bundle ↗</a
+          >
+        </div>
+      </details>
+    </main>
+    <script type="module" src="src/clinic.js"></script>
+  </body>
+</html>

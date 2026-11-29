@@ -1,275 +1,117 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="icon" href="data:," />
-  <meta name="description" content="络象经纬算法与实训中心：骨度分寸腧穴自动定位算法、中医知识图谱、本地可溯源问答联动 3D 与交互式点穴考核闭环。" />
-  <title>算法实训 · 骨度定位与点穴考核 | 络象经纬</title>
-  <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
-  <link rel="stylesheet" href="styles.css?v=20261107defense" />
-  <link rel="stylesheet" href="lab.css?v=20261127lab" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="带教医师在三维模型上示教，学生换视角独立复点，随后对照原文和同一模型讲评。">
+  <title>临床带教台 · 络象经纬</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="platform-theme.css">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="model-tools.css">
+  <link rel="stylesheet" href="instrument.css">
 </head>
-<body class="lab-body">
-  <div class="app lab-app">
-    <header class="lx-topbar">
-      <a class="lx-brand" href="showcase.html">
-        <span class="lx-mark" aria-hidden="true">络</span>
-        <span><strong>络象经纬</strong><small>LUOXIANG · ALGO &amp; EXAM LAB</small></span>
-      </a>
-      <nav class="lx-nav" aria-label="平台导航">
-        <a href="showcase.html">演示总览</a>
-        <a href="index.html">三维教学</a>
-        <a href="structure.html">人体结构</a>
-        <a href="yangqi.html">阳气运行</a>
-        <a href="lab.html" aria-current="page">算法实训</a>
-        <a href="dataset.html">数据推演</a>
-        <a href="herbs.html">药材资料</a>
-        <a href="teacher.html">教师端</a>
-        <a href="judge.html">评委速览</a>
-      </nav>
-      <div class="lx-top-right">
-        <span class="lx-pill" id="perf-pill"><i></i>加载中…</span>
+<body>
+<header class="lx-topbar">
+  <a class="lx-brand" href="showcase.html"><span class="lx-mark" aria-hidden="true">络</span><span><strong>络象经纬</strong><small>三维经络教学与评测</small></span></a>
+  <nav class="lx-nav" aria-label="平台导航"><a href="showcase.html">演示总览</a><a href="yangqi.html">阳气课堂</a><a href="lab.html" aria-current="page">临床带教</a><a href="structure.html">人体结构</a><a href="teacher.html">教师端</a><a href="judge.html">评委速览</a></nav>
+</header>
+<main class="lab-main">
+  <header class="lab-heading">
+    <div><h1>临床带教台</h1><p>选素材上台示教，换视角复点；复诊课可对照历次四诊与方药。</p></div>
+    <div class="lab-entry"><a class="clinic-entry" href="clinic.html">复诊与方药 <span aria-hidden="true">↗</span></a><a class="quiet-link" href="teacher.html#pilot">教师试用记录</a></div>
+  </header>
+  <details id="source-library" class="source-library">
+    <summary><span class="library-heading">备课素材库</span><span class="library-summary">检索经穴、经脉与课堂练习</span><span class="library-arrow" aria-hidden="true"></span></summary>
+    <div class="library-tools">
+      <label for="library-query">查找素材</label>
+      <input id="library-query" type="search" placeholder="穴名、拼音、编码、体表部位或教学主题" autocomplete="off">
+      <div class="library-filters" role="group" aria-label="素材分类"></div>
+      <button type="button" class="filter-play" id="play-matches">连播筛选结果</button>
+    </div>
+    <div class="library-body">
+      <div class="library-list"><p id="library-count" role="status"></p><div id="library-results"></div>
+        <div class="library-pages"><button type="button" id="library-prev">上一页</button><span id="library-page"></span><button type="button" id="library-next">下一页</button></div>
       </div>
-    </header>
-
-    <main class="lab-layout">
-      <aside class="lab-panel" aria-label="核心算法、知识图谱与考核控制面板">
-        <div class="lab-panel-head">
-          <span class="lab-eyebrow">ALGORITHMS · KG · TRACEABLE QA · EXAM</span>
-          <h2>算法与交互实训中心</h2>
-          <div class="lab-tabs" role="tablist" aria-label="实训功能切换">
-            <button type="button" role="tab" aria-selected="true" data-lab-tab="locator">骨度定位</button>
-            <button type="button" role="tab" aria-selected="false" data-lab-tab="exam">点穴考核</button>
-            <button type="button" role="tab" aria-selected="false" data-lab-tab="kg">知识图谱</button>
-            <button type="button" role="tab" aria-selected="false" data-lab-tab="qa">溯源问答</button>
-          </div>
-        </div>
-
-        <div class="lab-scroll">
-          <!-- TAB 1: 骨度分寸自动定位算法 -->
-          <section class="lab-tab-panel" data-lab-panel="locator">
-            <div class="lab-card">
-              <div class="lab-card-head">
-                <b>骨度分寸 · 十四经 42 穴自动定位</b>
-                <span class="lab-tag">GB/T 12346</span>
-              </div>
-              <p class="lab-desc">基于 11 个体表骨性标志点折算局部「同身寸」，按身高与体型参数实时求解十四经（每经 3 个核心要穴，共 42 穴）体表三维坐标，并支持导入针灸专家金标准 CSV 评测真实毫米误差。</p>
-
-              <div class="param-grid">
-                <label class="param-row">
-                  <span>设定身高</span>
-                  <input id="param-height" type="range" min="155" max="190" step="1" value="172" />
-                  <b id="param-height-val">172 cm</b>
-                </label>
-                <label class="param-row">
-                  <span>体型宽窄比</span>
-                  <input id="param-build" type="range" min="0.90" max="1.12" step="0.02" value="1.00" />
-                  <b id="param-build-val">1.00×</b>
-                </label>
-              </div>
-
-              <div class="cun-metrics" id="cun-metrics" aria-label="分段骨度分寸换算值">
-                <div><span>躯干纵寸</span><b id="cun-tv">—</b></div>
-                <div><span>躯干横寸</span><b id="cun-th">—</b></div>
-                <div><span>前臂寸</span><b id="cun-fa">—</b></div>
-                <div><span>小腿寸</span><b id="cun-ll">—</b></div>
-              </div>
-
-              <div class="locator-eval-bar">
-                <div>
-                  <span>体表网格贴合成功</span>
-                  <b id="locator-ref-diff">— / 42 穴</b>
-                </div>
-                <div>
-                  <span>专家标注金标准误差 (MAE)</span>
-                  <b id="locator-expert-mae" class="is-pending">待导入专家标注 CSV</b>
-                </div>
-              </div>
-
-              <div class="lab-btn-row">
-                <button id="btn-toggle-landmarks" type="button" class="lab-btn is-on">显示骨性标志点 (11)</button>
-                <button id="btn-export-acupoints" type="button" class="lab-btn">导出 42 穴 CSV</button>
-                <label class="lab-btn" for="expert-csv-input" style="text-align:center;cursor:pointer">导入专家标注核验</label>
-                <input id="expert-csv-input" type="file" accept=".csv" hidden />
-              </div>
-            </div>
-
-            <div class="lab-card">
-              <div class="lab-card-head">
-                <b>十四经国标要穴坐标表（点击聚焦 3D）</b>
-                <span class="lab-tag" id="acu-count-tag">42 穴</span>
-              </div>
-              <div id="acupoint-list" class="acupoint-list"></div>
-            </div>
-          </section>
-
-          <!-- TAB 2: 3D 交互式点穴考核 -->
-          <section class="lab-tab-panel" data-lab-panel="exam" hidden>
-            <div class="lab-card exam-hero-card">
-              <div class="lab-card-head">
-                <b>3D 交互式点穴考核闭环</b>
-                <span class="lab-tag">距离评分</span>
-              </div>
-              <p class="lab-desc">直接在右侧 3D 人体体表点击取穴，系统按三维欧氏偏差（mm）即时评分并标出偏差向量；可作为「3D 实训组 vs 图文对照组」的统一客观后测指标，导出 CSV 导入教师端汇总。</p>
-              <div class="lab-btn-row">
-                <button id="btn-exam-start" type="button" class="lab-btn primary">开始 5 题速测</button>
-                <button id="btn-exam-start-10" type="button" class="lab-btn">10 题标准对照测</button>
-                <button id="btn-exam-hint" type="button" class="lab-btn" disabled>显示骨度提示</button>
-              </div>
-            </div>
-
-            <div class="lab-card" id="exam-prompt-card">
-              <div class="exam-status" id="exam-status">点击上方「开始 5 题随机考核」进入点穴实训模式。</div>
-              <div class="exam-target" id="exam-target" hidden>
-                <div class="exam-q-no" id="exam-q-no">第 1 / 5 题</div>
-                <h3 id="exam-q-title">请点击定位：足三里（ST36）</h3>
-                <p id="exam-q-meta">归经：足阳明胃经 · 区域：小腿</p>
-                <p id="exam-q-hint" class="exam-hint" hidden></p>
-                <div class="exam-feedback" id="exam-feedback" hidden></div>
-                <div class="lab-btn-row" style="margin-top:8px">
-                  <button id="btn-exam-next" type="button" class="lab-btn primary" hidden>下一题 →</button>
-                  <button id="btn-exam-skip" type="button" class="lab-btn">跳过此题</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="lab-card" id="exam-summary-card">
-              <div class="lab-card-head">
-                <b>本次考核实时统计</b>
-                <button id="btn-export-exam" type="button" class="lab-btn-mini" disabled>导出考核 CSV</button>
-              </div>
-              <div class="exam-stats-grid">
-                <div><span>已完成</span><b id="exam-done">0 / 5</b></div>
-                <div><span>平均偏差</span><b id="exam-mean-mm">—</b></div>
-                <div><span>平均得分</span><b id="exam-mean-score">—</b></div>
-              </div>
-              <ol id="exam-history" class="exam-history"></ol>
-              <p class="lab-footnote">导出 CSV 后可在 <a href="teacher.html#exam-analytics">教师端 · 班级点穴薄弱穴位分析 ↗</a> 汇总多份答卷。</p>
-            </div>
-          </section>
-
-          <!-- TAB 3: 中医三维知识图谱 -->
-          <section class="lab-tab-panel" data-lab-panel="kg" hidden>
-            <div class="lab-card">
-              <div class="lab-card-head">
-                <b>中医五层知识图谱（点击节点联动 3D）</b>
-                <span class="lab-tag" id="kg-stats-tag">25 节点 · 25 边</span>
-              </div>
-              <div class="kg-legend" aria-label="图谱实体图例">
-                <span><i style="background:#b0822d"></i>经典</span>
-                <span><i style="background:#1b6b58"></i>脏腑</span>
-                <span><i style="background:#1c6e9c"></i>经脉</span>
-                <span><i style="background:#c45b2c"></i>腧穴</span>
-                <span><i style="background:#6c4899"></i>药方</span>
-              </div>
-              <svg id="kg-svg" class="kg-svg" viewBox="0 0 390 360" role="img" aria-label="中医五层结构化知识图谱"></svg>
-            </div>
-
-            <div class="lab-card" id="kg-detail-card">
-              <div class="lab-card-head">
-                <b id="kg-detail-title">点击上方任意图谱节点查看关联</b>
-                <span class="lab-tag" id="kg-detail-type">图谱溯源</span>
-              </div>
-              <p id="kg-detail-summary" class="lab-desc">每个节点均与 3D 脏腑、经脉、国标穴位或药材原文库绑定，实现跨页面数据贯通。</p>
-              <div id="kg-neighbors" class="kg-neighbors"></div>
-              <div id="kg-detail-link" class="kg-detail-link" hidden></div>
-            </div>
-          </section>
-
-          <!-- TAB 4: 本地离线可溯源问答联动 3D -->
-          <section class="lab-tab-panel" data-lab-panel="qa" hidden>
-            <div class="lab-card">
-              <div class="lab-card-head">
-                <b>本地离线可溯源问答 · 联动 3D</b>
-                <span class="lab-tag">零上传 · 教学边界</span>
-              </div>
-              <p class="lab-desc">知识图谱 + 本地关键词检索，答案均附《内经》或 GB/T 12346 明确出处，并自动触发 3D 高亮与聚焦；临床诊疗/开方提问自动拦截。</p>
-
-              <form id="qa-form" class="qa-form">
-                <input id="qa-input" type="text" placeholder="例如：卫气夜里怎么走？足三里怎么定位？" autocomplete="off" />
-                <button type="submit" class="lab-btn primary">检索并联动</button>
-              </form>
-
-              <div class="qa-presets" id="qa-presets" aria-label="高频答辩示范问题"></div>
-            </div>
-
-            <div id="qa-result" class="lab-card qa-result" hidden>
-              <div class="lab-card-head">
-                <b id="qa-res-title">检索结果</b>
-                <span class="lab-tag" id="qa-res-badge">已溯源</span>
-              </div>
-              <p id="qa-res-answer" class="qa-answer"></p>
-              <blockquote id="qa-res-quote" class="qa-quote"></blockquote>
-              <div id="qa-res-source" class="qa-source"></div>
-              <div id="qa-res-action" class="qa-action"></div>
-              <div id="qa-res-link" class="kg-detail-link" hidden></div>
-            </div>
-          </section>
-        </div>
-
-        <div class="lab-boundary">
-          学术与合规边界：本页算法、图谱与问答均为中医教学与科研原型，不提供临床诊断或处方；专家标注误差与教学实验成绩待真实采集。
-        </div>
-      </aside>
-
-      <section class="lab-stage" aria-label="三维算法与实训视窗">
-        <div class="lab-stage-head">
-          <div>
-            <span class="lab-stage-kicker">3D INTERACTIVE LAB</span>
-            <h2 id="stage-title">骨度分寸体表定位 · 三维实景验证</h2>
-          </div>
-          <div class="stage-badges">
-            <span class="stage-chip" id="stage-mode-chip">定位视图</span>
-            <span class="stage-chip perf" id="fps-chip">FPS —</span>
-          </div>
-        </div>
-
-        <div id="canvas-wrap" class="canvas-wrap">
-          <div id="loading" class="loading">
-            <div class="loading-ring"></div>
-            <p id="loading-text">正在载入人体模型…</p>
-          </div>
-          <div id="labels" class="labels"></div>
-
-          <aside class="lab-hud" id="lab-hud">
-            <div class="lab-hud-kicker" id="hud-kicker">BONE-CUN SOLVER</div>
-            <div class="lab-hud-title" id="hud-title">18 个国标示范穴位已贴合体表</div>
-            <div class="lab-hud-sub" id="hud-sub">拖动左侧身高/体型滑块，观察骨度分寸实时重算。</div>
-          </aside>
-
-          <div class="viewport-legend">
-            <span><i class="swatch acu"></i>国标算法点</span>
-            <span><i class="swatch lm"></i>骨性标志点</span>
-            <span><i class="swatch click"></i>考核点击点</span>
-            <span class="hint">单指/左键旋转 · 双指/滚轮缩放 · 考核模式下轻点体表取穴</span>
-          </div>
-        </div>
-
-        <div class="lab-stage-tools">
-          <div class="tool-group">
-            <span class="tool-label">模型</span>
-            <button id="btn-sex-male" class="tool is-on" type="button">男</button>
-            <button id="btn-sex-female" class="tool" type="button">女</button>
-          </div>
-          <div class="tool-group">
-            <span class="tool-label">视效</span>
-            <button id="btn-mode-real" class="tool is-on" type="button">真实</button>
-            <button id="btn-mode-holo" class="tool" type="button">全息</button>
-          </div>
-          <div class="tool-group">
-            <button id="btn-view-front" class="tool" type="button">正面</button>
-            <button id="btn-view-back" class="tool" type="button">背面</button>
-            <button id="btn-view-reset" class="tool" type="button">复位</button>
-            <button id="btn-rotate" class="tool" type="button">环绕</button>
-          </div>
-        </div>
+      <article id="library-detail" aria-live="polite"></article>
+    </div>
+  </details>
+  <div class="workbench">
+    <section class="model-stage" aria-labelledby="model-title">
+      <header class="stage-head"><div><span class="eyebrow" id="stage-caption">三维示教</span><h2 id="model-title">足少阴入肾</h2></div>
+        <div class="sex-switch" aria-label="选择模特"><button type="button" data-sex="male" aria-pressed="true" disabled>男模</button><button type="button" data-sex="female" aria-pressed="false" disabled>女模</button></div>
+      </header>
+      <div id="lab-canvas" class="lab-canvas" data-ready="pending">
+        <span class="stage-state" id="stage-state">正在核对模型文件</span>
+        <aside id="body-locator" class="body-locator" aria-label="示教点在全身正面投影中的位置" hidden>
+          <div class="locator-image"><img id="locator-img" alt=""><i id="locator-dot"></i></div><span>正面</span>
+        </aside>
+        <svg class="model-leaders" id="model-leaders" aria-hidden="true">
+          <g data-leader="source"><path/><circle r="3"/></g>
+          <g data-leader="region"><path/><circle r="3"/></g>
+          <g data-leader="answer"><path/><circle r="3"/></g>
+          <g data-leader="peer"><path/><circle r="3"/></g>
+        </svg>
+        <span class="model-tag" data-tag="source" hidden>体表示教点</span><span class="model-tag" data-tag="region" hidden>腰部 · 肾参照</span><span class="model-tag" data-tag="peer" hidden></span><span class="model-tag" data-tag="answer" hidden>学生落点</span>
+        <div id="loading" class="stage-loading" role="status"><p id="load-text">正在读取本机模型清单…</p></div>
+        <div class="stage-key" id="stage-key" aria-label="模型标记图例"><span><i></i>示教点</span><span id="student-key" hidden><i></i>作答点</span></div>
+      </div>
+      <div id="lesson-strip" class="lesson-strip"><strong id="feature-title">体表参照</strong><span id="feature-text"></span><button type="button" id="bone-reference" aria-pressed="false" hidden>查看骨性参照</button></div>
+      <section id="demo-deck" class="demo-deck" aria-label="素材连续演示" hidden>
+        <div class="deck-progress"><b id="deck-counter"></b><span id="deck-source"></span></div>
+        <p id="deck-observe"></p>
+        <div class="deck-controls"><button id="deck-prev" type="button">上一画面</button><button id="deck-toggle" type="button">暂停连播</button><button id="deck-next" type="button">下一画面</button><button id="deck-end" type="button">结束连播</button></div>
       </section>
-    </main>
+      <div class="camera-bar"><span class="drag-tools" role="group" aria-label="拖动方式"><button type="button" data-drag-mode="rotate" aria-pressed="true" title="鼠标左键或单指拖动旋转" disabled>旋转</button><button type="button" data-drag-mode="pan" aria-pressed="false" title="鼠标左键或单指拖动平移" disabled>平移</button></span><button data-camera="front" disabled>正面</button><button data-camera="back" disabled>背面</button><button data-camera="left" disabled>侧面</button><button id="lab-recenter" type="button" disabled>复位</button><button id="look-at" disabled>局部放大</button><span class="gesture" data-drag-hint>拖动旋转 · 滚轮或双指缩放</span></div>
+      <a class="mobile-answer" id="mobile-answer" href="#practice-body" hidden>回到答题区 ↓</a>
+      <div class="present-tools"><details class="flow-settings" id="lab-flow"><summary>循行动画与图例</summary><div id="flow-display" class="flow-display"></div></details><button id="present-large" type="button" aria-pressed="false">扩展示教画面</button></div>
+      <p id="asset-note" class="asset-note">核对本机实际加载的文件。</p>
+    </section>
+    <section class="task-panel" aria-labelledby="task-title">
+      <ol class="progress-steps" aria-label="课堂进度"><li aria-current="step">教师示教</li><li>独立作答</li><li>共同讲评</li></ol>
+      <div class="task-head"><span id="lesson-type" class="eyebrow">卫气昼夜 · 专题带教</span><h2 id="task-title" tabindex="-1">从足少阴读到肾</h2></div>
+      <div id="teach-body">
+        <blockquote id="course-quote">其始入于阴，常从足少阴注于肾。</blockquote>
+        <div class="course-citations"><a id="course-source" class="quiet-link" target="_blank" rel="noopener" href="https://chinesebook.org/books/huang-di-nei-jing/chapter/158">《灵枢·卫气行》原文 ↗</a><a id="course-extra" class="quiet-link" target="_blank" rel="noopener" hidden></a></div>
+        <p id="course-instruction">请学生先沿下肢内侧观察，再指出光线转向腰腹的位置。金色圆点是稍后要从新视角找回的体表参照。</p>
+        <p id="ref-origin" class="origin" aria-live="polite"></p>
+        <button id="begin-practice" class="primary" disabled>交给学生 · 换视角作答 <span>→</span></button>
+        <details id="prep-tools"><summary>备课与自选参照</summary>
+          <label for="practice-point">选一个教学任务</label><select id="practice-point"></select>
+          <button id="mark-reference" class="secondary" aria-pressed="false" disabled>在体表另选示教点</button>
+          <div class="file-actions"><button id="export-plan" disabled>保存这份教案</button><label class="file-label" for="import-plan">载入教案<input id="import-plan" type="file" accept=".json,application/json"></label></div>
+          <p class="fine">教案记录题目、体表网格位置和模型指纹，可在相同版本的模型上重开。</p>
+        </details>
+      </div>
+      <div id="practice-body" hidden>
+        <p>在新视角找回刚才的示教点。可以平移、旋转、缩放或重新点选，确认后才提交。</p>
+        <fieldset id="spatial-field"><legend>观察两个字母，哪个引线端点落在肾的网格上？</legend>
+          <label><input type="radio" name="spatial" value="A">参照 A</label>
+          <label><input type="radio" name="spatial" value="B">参照 B</label>
+        </fieldset>
+        <fieldset id="direction-field"><legend>原文所述的入阴起笔是哪一段？</legend>
+          <label><input type="radio" name="direction" value="heart-lung">心注于肺</label>
+          <label><input type="radio" name="direction" value="foot-kidney">足少阴注于肾</label>
+          <label><input type="radio" name="direction" value="spleen-kidney">脾复注于肾</label>
+        </fieldset>
+        <p id="pick-status" class="origin" aria-live="polite">等待点选体表</p>
+        <button id="submit-practice" class="primary" disabled>提交并讲评 <span>→</span></button>
+        <button id="cancel-practice" class="text-button">返回示教</button>
+      </div>
+      <div id="review-body" hidden>
+        <dl class="review-metric"><dt>两点距离占模型体高</dt><dd id="review-distance">—</dd></dl>
+        <p id="review-explanation"></p><p id="spatial-feedback" class="origin" hidden></p>
+        <button type="button" id="review-organs" class="secondary" aria-pressed="false" hidden>回看本题的两个脏器</button>
+        <p id="direction-feedback" class="origin"></p>
+        <button id="export-review" class="primary">下载本次课堂记录 <span>↓</span></button>
+        <button id="restart" class="text-button">回到示教，开始下一轮</button>
+      </div>
+      <p id="lab-message" class="message" role="status"></p>
+    </section>
   </div>
-
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-  <script type="module" src="src/lab.js?v=20261127lab2"></script>
-  <script type="module" src="src/defense-guide.js?v=20261126award"></script>
-</body>
-</html>
+  <footer>实线表示体表走向，虚线表示理论接续。体表参照供课堂复习，定位和人体尺寸待专业复核。人体资产含 BodyParts3D · DBCLS · CC BY-SA 2.1 Japan。</footer>
+</main>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="src/lab.js"></script>
+<script type="module" src="src/defense-guide.js?v=20261127clinical"></script>
+</body></html>

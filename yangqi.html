@@ -4,300 +4,124 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
-  <meta name="description" content="中医阳气运行教学页：肝左升、肺右降、脾胃居中为枢，十二时辰子午流注与《灵枢·卫气行》昼阳夜阴周流。" />
-  <title>阳气运行 | 络象经纬</title>
-  <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
+  <meta name="description" content="对照经典来源、关系图和男女三维教学模型，学习卫气昼夜、脾胃升降与十二经配时。" />
+  <title>阳气三维课堂 | 络象经纬</title>
   <link rel="stylesheet" href="styles.css?v=20261107defense" />
-  <link rel="stylesheet" href="yangqi.css?v=20261127atlas2" />
+  <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
+  <link rel="stylesheet" href="yangqi.css?v=20261127classroom" />
+  <link rel="stylesheet" href="model-tools.css?v=20261127inspect" />
+  <link rel="stylesheet" href="instrument.css">
 </head>
-<body class="yq-body">
-  <div class="app yq-app">
-    <header class="lx-topbar">
-      <a class="lx-brand" href="showcase.html">
-        <span class="lx-mark" aria-hidden="true">络</span>
-        <span><strong>络象经纬</strong><small>LUOXIANG · YANG QI</small></span>
-      </a>
-      <nav class="lx-nav" aria-label="平台导航">
-        <a href="showcase.html">演示总览</a>
-        <a href="index.html">三维教学</a>
-        <a href="structure.html">人体结构</a>
-        <a href="yangqi.html" aria-current="page">阳气运行</a>
-        <a href="lab.html">算法实训</a>
-        <a href="dataset.html">数据推演</a>
-        <a href="herbs.html">药材资料</a>
-        <a href="teacher.html">教师端</a>
-        <a href="judge.html">评委速览</a>
-      </nav>
-      <div class="lx-top-right">
-        <span class="lx-pill"><i></i>本地教学 · 零上传</span>
+<body class="classroom">
+  <header class="lx-topbar">
+    <a class="lx-brand" href="showcase.html">
+      <span class="lx-mark" aria-hidden="true">络</span>
+      <span><strong>络象经纬</strong><small>三维经络教学与评测</small></span>
+    </a>
+    <nav class="lx-nav" aria-label="平台导航">
+      <a href="showcase.html">演示总览</a>
+      <a href="index.html">三维教学</a>
+      <a href="structure.html">人体结构</a>
+      <a href="yangqi.html" aria-current="page">阳气课堂</a>
+      <a href="lab.html">临床带教</a>
+      <a href="dataset.html">数据推演</a>
+      <a href="research.html">研究模式</a>
+      <a href="teacher.html">教师端</a>
+      <a href="judge.html">评委速览</a>
+    </nav>
+  </header>
+
+  <main class="classroom-main">
+    <header class="classroom-intro">
+      <div>
+        <h1>阳气三维课堂</h1>
+        <p>读原文，辨方向，在人体模型上讲清卫气出入与脾胃升降。</p>
       </div>
+      <a class="lesson-entry" href="lab.html">进入换位复点带教 →</a>
+      <div class="lesson-switch" id="lesson-switch" role="group" aria-label="选择理论"></div>
     </header>
 
-    <main class="yq-layout">
-      <aside class="yq-panel" aria-label="阳气理论与交互控制">
-        <div class="yq-panel-head">
-          <div class="yq-head-top">
-            <div>
-              <span class="yq-eyebrow">TCM THEORY · YANG QI</span>
-              <h2>阳气运行与升降枢机</h2>
-            </div>
-            <button id="btn-yq-cycle" class="yq-cycle-btn" type="button" aria-pressed="false" title="依次查看十二时辰与两条轨道">▶ 演进时辰</button>
-          </div>
-          <div class="phase-toggle" role="group" aria-label="昼夜卫阳快捷切换">
-            <button id="btn-yq-day" class="yq-phase-btn is-on" type="button">跳到卯初 · 昼始</button>
-            <button id="btn-yq-night" class="yq-phase-btn" type="button">跳到酉初 · 夜始</button>
-          </div>
+    <div class="classroom-grid">
+      <section class="lesson-panel" aria-labelledby="theory-title">
+        <header class="theory-head">
+          <span class="lesson-context" id="lesson-context"></span>
+          <h2 id="theory-title"></h2>
+          <a id="source-link" target="_blank" rel="noopener noreferrer">查看出处 ↗</a>
+        </header>
+        <blockquote id="source-excerpt"></blockquote>
+        <p id="source-note" class="lesson-note"></p>
+        <a id="source-extra" class="lesson-extra" target="_blank" rel="noopener noreferrer" hidden></a>
 
-          <!-- 十二时辰子午流注时间轴 -->
-          <div class="shichen-bar" aria-label="时辰共用游标">
-            <div class="shichen-head">
-              <strong id="slot-hours">辰时 · 07:00–09:00</strong>
-            </div>
-            <div class="time-track"><span>营气流注 · 纳支当令</span><b id="shichen-current-label">足阳明胃经当令</b></div>
-            <div class="time-track wei-track"><span>卫气昼夜</span><b id="shichen-degree-tag">昼行阳分</b>
-              <progress id="wei-progress" max="25" value="0" aria-label="至该时辰末的累计示意度数"></progress>
-            </div>
-            <input id="shichen-slider" class="range shichen-slider" type="range" min="0" max="11" step="1" value="1" aria-label="拖动切换十二时辰" />
-            <div id="shichen-ticks" class="shichen-ticks" role="group" aria-label="十二时辰快捷点选"></div>
-            <details class="clock-key"><summary>两条轨道怎样读</summary>
-              <p>《灵枢·营气》述流注经序。时辰配经取自《针灸大成·十二经纳地支歌》。</p>
-              <p>《灵枢·卫气行》以一昼、一夜各二十五周计。此处将卯初至酉初设为昼，酉初至次日卯初设为夜，按等时线性折算时辰起止的累计度数。季节昼长可变，图中数字仅供读图。</p>
-            </details>
-          </div>
-
-          <div class="yq-tabs" role="tablist" aria-label="阳气教学专题">
-            <button type="button" role="tab" aria-selected="true" data-yq-tab="axis">升降枢机</button>
-            <button type="button" role="tab" aria-selected="false" data-yq-tab="meridians">经脉循行</button>
-            <button type="button" role="tab" aria-selected="false" data-yq-tab="daynight">卫气昼夜</button>
-            <button type="button" role="tab" aria-selected="false" data-yq-tab="layers">图层透视</button>
-          </div>
+        <div class="relation-head">
+          <h3 id="relation-heading">理论关系图</h3>
+          <span id="step-count"></span>
         </div>
-
-        <div class="panel-scroll">
-          <section class="yq-tab-panel" data-yq-panel="axis">
-            <div class="qi-map-card">
-              <div class="qi-map-head">
-                <b>左升右降 · 脾胃居中为枢（双向联动 3D）</b>
-                <span class="yq-tag">《素问·刺禁论》</span>
-              </div>
-              <!-- 肝肺左右取《刺禁论》，脾胃升降为后世释义。 -->
-              <svg class="qi-map" viewBox="0 0 360 356" role="group" aria-label="中医脏腑升降枢机图：心上肾下、肝左升、肺右降、脾胃居中">
-                <defs>
-                  <marker id="arrow-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d97732"/></marker>
-                  <marker id="arrow-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1b7ca8"/></marker>
-                  <marker id="arrow-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b0822d"/></marker>
-                  <marker id="arrow-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2f69b2"/></marker>
-                </defs>
-
-                <!-- 顶/底焦位标 -->
-                <text x="180" y="18" class="map-title">上焦 · 心</text>
-                <text x="180" y="348" class="map-title">下焦 · 肾</text>
-
-                <!-- 人身圆运动外环 + 中焦枢机圆框 -->
-                <circle cx="180" cy="182" r="126" class="body-outline" />
-                <ellipse cx="180" cy="182" rx="68" ry="38" class="pivot-ring" />
-
-
-                <!-- 左路升发弧：肾 → 肝 → 心（顺时针左升，暖橙） -->
-                <path d="M150 288 C102 276 70 246 62 208" class="axis-line up-line" marker-end="url(#arrow-up)" />
-                <path d="M62 154 C70 112 102 84 150 74" class="axis-line up-line" marker-end="url(#arrow-up)" />
-                <!-- 中焦左路：脾升清助肝心 -->
-                <path d="M142 154 C138 128 148 106 164 96" class="axis-line up-line pivot-arc" marker-end="url(#arrow-up)" />
-
-                <!-- 右路肃降弧：心 → 肺 → 肾（顺时针右降，青蓝） -->
-                <path d="M210 74 C258 84 290 112 298 154" class="axis-line down-line" marker-end="url(#arrow-down)" />
-                <path d="M298 208 C290 246 258 276 210 288" class="axis-line down-line" marker-end="url(#arrow-down)" />
-                <!-- 中焦右路：胃降浊助肺肾 -->
-                <path d="M218 210 C222 236 212 256 196 268" class="axis-line down-line pivot-arc" marker-end="url(#arrow-down)" />
-
-                <!-- 卫阳昼出/夜入外侧虚线弧 -->
-                <path d="M36 226 C18 198 18 164 36 136" class="axis-line day-line" marker-end="url(#arrow-out)" />
-                <path d="M324 226 C342 198 342 164 324 136" class="axis-line day-line" marker-end="url(#arrow-out)" />
-                <path d="M24 148 C22 182 32 210 52 232" class="axis-line night-line" marker-end="url(#arrow-in)" />
-                <path d="M336 148 C338 182 328 210 308 232" class="axis-line night-line" marker-end="url(#arrow-in)" />
-
-                <!-- 心（上） -->
-                <g class="organ-node" data-organ="Heart" transform="translate(180 68)">
-                  <circle r="24" />
-                  <text y="5">心</text>
-                  <text y="-30" class="node-sub">火 · 心居上</text>
-                </g>
-                <!-- 肾（下） -->
-                <g class="organ-node" data-organ="Kidneys" transform="translate(180 294)">
-                  <circle r="24" />
-                  <text y="5">肾</text>
-                  <text y="38" class="node-sub">水 · 肾居下</text>
-                </g>
-                <!-- 肝（左） -->
-                <g class="organ-node" data-organ="Liver" transform="translate(60 182)">
-                  <circle r="24" />
-                  <text y="5">肝</text>
-                  <text y="38" class="node-sub">木 · 左升</text>
-                </g>
-                <!-- 肺（右） -->
-                <g class="organ-node" data-organ="Lungs" transform="translate(300 182)">
-                  <circle r="24" />
-                  <text y="5">肺</text>
-                  <text y="38" class="node-sub">金 · 右降</text>
-                </g>
-                <!-- 脾（中左） -->
-                <g class="organ-node is-pivot" data-organ="Spleen" transform="translate(148 182)">
-                  <circle r="21" />
-                  <text y="5">脾</text>
-                  <text y="34" class="node-sub">升清</text>
-                </g>
-                <!-- 胃（中右） -->
-                <g class="organ-node is-pivot" data-organ="Stomach" transform="translate(212 182)">
-                  <circle r="21" />
-                  <text y="5">胃</text>
-                  <text y="34" class="node-sub">降浊</text>
-                </g>
-                <text x="180" y="239" class="pivot-label">中焦枢机 · 脾升胃降</text>
-              </svg>
-              <p class="qi-map-hint">图左、图右表示气机升降。三维人体按解剖方位显示。点击脏腑可对照两图。</p>
-            </div>
-
-            <section class="card yq-section" id="section-zangfu">
-              <div class="card-title"><span>脏腑协同要点与经典出处</span><span class="tag">点击展开原文</span></div>
-              <ul class="axis-list">
-                <li data-organ-note="Kidneys"><b>肾与命门</b><details class="classic-cite"><summary>经典原文 ·《素问·生气通天论》</summary><p>“阳气者，若天与日。”此句以天日喻阳气。</p></details><small>后世阐发 · 张介宾《景岳全书·传忠录·命门余义》　张介宾以元气之根、水火之宅解释命门。本图在下焦展示这一学说。</small></li>
-                <li data-organ-note="Spleen"><b>脾与转输</b><details class="classic-cite"><summary>经典原文 ·《素问·经脉别论》</summary><p>“脾气散精，上归于肺。”</p></details><small>图示释义　图中央向上的箭头表示脾的转输方向。</small></li>
-                <li data-organ-note="Stomach"><b>胃与受纳</b><details class="classic-cite"><summary>经典原文 ·《素问·刺禁论》</summary><p>“胃为之市。”</p></details><small>后世阐发 ·《临证指南医案·脾胃》华岫云按语　脾升与胃降相配，图中两条中轴箭头分别表示升、降。</small></li>
-                <li data-organ-note="Liver"><b>肝与左升</b><details class="classic-cite"><summary>经典原文 ·《素问·刺禁论》</summary><p>“肝生于左。”</p></details><small>图示释义　肝排在理论图左侧。三维标签另按肝网格投影。</small></li>
-                <li data-organ-note="Lungs"><b>肺与右降</b><details class="classic-cite"><summary>经典原文 ·《素问·刺禁论》</summary><p>“肺藏于右。”</p></details><small>图示释义　肺排在理论图右侧。三维标签指向胸腔内的肺。</small></li>
-                <li data-organ-note="Heart"><b>心与上焦</b><details class="classic-cite"><summary>经典原文 ·《素问·灵兰秘典论》</summary><p>“心者，君主之官也。”</p></details><small>图示释义　本图将心置于上部，与下部的肾构成读图参照。</small></li>
-              </ul>
-            </section>
-          </section>
-
-          <section class="yq-tab-panel" data-yq-panel="meridians" hidden>
-            <section class="card yq-section">
-              <div class="card-title"><span>经脉重点高亮切换</span><span class="tag">MERIDIANS</span></div>
-              <div class="channel-buttons" role="group" aria-label="经络重点">
-                <button class="tool is-on" data-channel="shichen" type="button">随时辰当令</button>
-                <button class="tool" data-channel="du" type="button">督脉</button>
-                <button class="tool" data-channel="yang" type="button">三阳经</button>
-                <button class="tool" data-channel="yin" type="button">三阴经</button>
-                <button class="tool" data-channel="zangfu" type="button">五脏六腑</button>
-                <button class="tool" data-channel="fu" type="button">卫气昼夜</button>
-              </div>
-              <p class="yq-note">循行简述据《灵枢·经脉》，仅列主要体表走向。流光表示阅读方向。</p>
-            </section>
-            <section class="card yq-section atlas-card">
-              <div class="card-title"><span>足阳明胃经 · 45 穴</span><span class="tag">ST1–ST45</span></div>
-              <label for="st-point">按穴名或编号查看</label><select id="st-point"></select>
-              <div class="atlas-options"><label for="st-side">人体侧别</label><select id="st-side"><option value="L">左侧</option><option value="R">右侧</option></select>
-              <button type="button" id="st-locate">在体表标定</button><button type="button" id="st-region">放大该部位</button></div>
-              <label class="atlas-all"><input type="checkbox" id="st-all"> 显示本侧全部可定位点</label>
-              <p id="st-detail"></p><p id="st-status" role="status"></p>
-              <details><summary>本机标定草稿</summary><button type="button" id="st-export" disabled>导出草稿 CSV</button>
-                <label>恢复此模型的草稿<input id="st-import" type="file" accept=".csv,text/csv"></label>
-                <p id="st-metric"></p>
-                <p>标出同侧 ST19 与 ST25、ST25 与 ST30，或 ST35 与 ST41 后，可查看区间内有骨度依据的比例候选点。</p>
-              </details>
-              <a href="https://www.ntcamsac.ac.cn/upload/std_info/202306192125376309.pdf" target="_blank" rel="noopener">查阅 GB/T 12346—2021 第 5.3 节 ↗</a>
-              <p class="yq-note">图上位置分为经线示意、比例推算与手动标记，均待教师复核。标记按模型与侧别保存。刷新前可导出本机草稿。</p>
-            </section>
-          </section>
-
-          <section class="yq-tab-panel" data-yq-panel="daynight" hidden>
-            <section class="card yq-section" id="section-day" data-phase="day">
-              <div class="card-title"><span>卫气昼夜周流（《灵枢·卫气行》）</span><span class="tag">25 + 25 度</span></div>
-              <p class="yq-day"><b>昼行阳分</b>　平旦自目而出，经足太阳、手太阳、足少阳、手少阳、足阳明、手阳明等阳分路线周行，合计二十五周。</p>
-              <p class="yq-night"><b>夜行阴分</b>　由足少阴入肾，每周依次为肾 → 心 → 肺 → 肝 → 脾 → 肾，一夜合计二十五周。</p>
-              <details class="classic-cite"><summary>经典原文 ·《灵枢·卫气行》</summary>
-                <p>“昼日行于阳二十五周，夜行于阴二十五周。”度数轨道展示整段进程，五脏次序在夜内循环。</p>
-              </details>
-            </section>
-          </section>
-
-          <section class="yq-tab-panel" data-yq-panel="layers" hidden>
-            <section class="card layers-card">
-              <div class="card-title"><span>解剖与经络透视层（头躯一致）</span><span class="tag">显示控制</span></div>
-              <div class="skin-row">
-                <label for="skin-opacity">皮肤不透明度</label>
-                <input id="skin-opacity" class="range small" type="range" min="0" max="0.65" step="0.01" value="0.38" />
-                <b id="skin-opacity-value">38%</b>
-              </div>
-              <div id="layer-toggles" class="layer-toggles"></div>
-              <p class="privacy-note"><b>层次说明</b> 真实模式下头颅与躯干保持统一半透明皮肤层次（默认隐藏裸露大脑，仅在开启骨骼层、全息模式或聚焦督脉时显现）。</p>
-            </section>
-          </section>
+        <div id="relation-map" class="relation-map" role="group" aria-labelledby="relation-heading"></div>
+        <div class="step-detail" id="step-detail">
+          <h3 id="step-title"></h3>
+          <p id="step-text"></p>
         </div>
+        <section class="lesson-check" aria-labelledby="check-heading">
+          <h3 id="check-heading">随堂自测</h3>
+          <p id="quiz-prompt"></p>
+          <div id="quiz-choices" class="quiz-choices" role="group" aria-label="选择答案"></div>
+          <p id="quiz-result" class="quiz-result" role="status" hidden></p>
+        </section>
+        <details class="teacher-note">
+          <summary>教师与实习带教提示</summary>
+          <p id="teacher-prompt"></p>
+        </details>
+      </section>
 
-        <div class="yq-boundary">
-          本页为中医理论三维教学示意，不构成诊断或处方；经络与示范穴位为教学投影，不替代临床针灸定位。
-        </div>
-      </aside>
-
-      <section class="yq-stage" aria-label="阳气运行三维视图">
-        <div class="yq-stage-head">
+      <section class="classroom-view" aria-labelledby="viewport-heading">
+        <header class="view-top">
           <div>
-            <span class="yq-stage-kicker">YANG QI · 3D VISUALIZER</span>
-            <h2>经脉当令与卫气昼夜</h2>
+            <h2 id="viewport-heading">三维人体参照</h2>
+            <p id="view-caption" aria-live="polite"></p>
           </div>
-          <div class="view-state" id="view-state">辰时 · 足阳明胃经</div>
-        </div>
-
-        <div id="canvas-wrap" class="canvas-wrap">
-          <div id="loading" class="loading">
-            <div class="loading-ring"></div>
-            <p id="loading-text">正在载入人体模型…</p>
+          <small data-view-release class="view-release"></small>
+          <div class="view-group" role="group" aria-label="人体模型">
+            <button id="btn-sex-male" type="button" aria-pressed="true" disabled>男</button>
+            <button id="btn-sex-female" type="button" aria-pressed="false" disabled>女</button>
+          </div>
+        </header>
+        <div class="canvas-wrap" id="canvas-wrap">
+          <div class="view-overlay">
+            <span id="view-state"></span>
+            <span data-drag-hint>拖动旋转 · 滚轮或双指缩放</span>
           </div>
           <div id="labels" class="labels"></div>
-
-          <div id="surface-tags" aria-label="体表与双肾标注"></div>
-
-          <div class="yq-hud" id="yq-hud">
-            <span class="yq-hud-phase" id="yq-phase-label">卫气 · 昼行阳分</span>
-            <span id="yq-focus-label">辰时 · 足阳明胃经</span>
-          </div>
-
-          <div class="viewport-legend">
-            <span><i class="swatch yang"></i>阳经</span>
-            <span><i class="swatch yin"></i>阴经</span>
-            <span><i class="swatch qi"></i>循行示意</span>
-            <span class="hint">拖拽旋转 · 滚轮缩放 · 点击脏腑双向联动</span>
+          <div id="loading" class="loading" role="status">
+            <p id="loading-text">正在载入本地三维模型</p>
           </div>
         </div>
-
-          <!-- 右上悬浮：十二时辰流注与卫气周流信息卡（利用舞台留白） -->
-          <aside class="shichen-hud" id="shichen-hud" aria-label="当前时辰流注信息">
-            <div class="shichen-hud-top">
-              <span class="shichen-hud-badge" id="hud-shichen-name">辰时</span>
-              <span class="shichen-hud-hours" id="hud-shichen-hours">07:00–09:00</span>
-            </div>
-            <div class="shichen-hud-meridian" id="hud-shichen-meridian">足阳明胃经当令</div>
-            <div class="shichen-hud-route" id="hud-shichen-route">面部经颈、胸腹及下肢前外侧至足次趾。</div>
-            <div class="shichen-hud-acu" id="hud-shichen-acu">经穴举例 · 天枢 ST25 · 足三里 ST36</div>
-            <div class="hud-nav"><button type="button" id="slot-prev">上一时辰</button><button type="button" id="slot-next">下一时辰</button></div>
-            <button type="button" id="atlas-open">查看胃经穴位</button>
-          </aside>
-
-        <div class="yq-stage-tools">
-          <div class="tool-group">
-            <span class="tool-label">模型</span>
-            <button id="btn-sex-male" class="tool is-on" type="button">男</button>
-            <button id="btn-sex-female" class="tool" type="button">女</button>
+        <div class="view-bottom">
+          <div class="step-controls" role="group" aria-label="教学步骤">
+            <button id="step-prev" type="button">上一步</button>
+            <button id="step-next" type="button">下一步</button>
+            <button id="step-play" type="button" aria-pressed="false">连续演示</button>
+            <button id="lesson-meridians" type="button" aria-pressed="false">经脉参照</button>
           </div>
-          <div class="tool-group">
-            <span class="tool-label">视效</span>
-            <button id="btn-mode-real" class="tool is-on" type="button">解剖实色</button>
-            <button id="btn-mode-holo" class="tool" type="button">全息线光</button>
+          <div class="view-group" role="group" aria-label="视角">
+            <span class="drag-tools" role="group" aria-label="拖动方式"><button type="button" data-drag-mode="rotate" aria-pressed="true" title="鼠标左键或单指拖动旋转" disabled>旋转</button><button type="button" data-drag-mode="pan" aria-pressed="false" title="鼠标左键或单指拖动平移" disabled>平移</button></span>
+            <button type="button" data-camera="front">正面</button>
+            <button type="button" data-camera="back">背面</button>
+            <button type="button" id="view-reset">复位</button>
           </div>
-          <div class="tool-group">
-            <button id="inspect-stomach" class="tool" type="button">正面看胃</button>
-            <button id="inspect-kidneys" class="tool" type="button">背看双肾</button>
-            <button id="btn-view-reset" class="tool" type="button">复位</button>
-            <button id="btn-rotate" class="tool" type="button">环绕</button>
-          </div>
+          <label for="skin-opacity">皮肤透视 <input id="skin-opacity" type="range" min="0" max="0.28" step="0.01" value="0.10" /></label>
         </div>
+        <details class="flow-settings" open><summary>循行动画与图例</summary><div id="flow-display" class="flow-display"></div></details>
+        <p class="view-note">实线沿体表，虚线提示经文中的脏腑接续。可以保持线宽、只变速度，再用同一条路线比较。</p>
       </section>
-    </main>
-  </div>
+    </div>
+    <footer class="classroom-footer">人体资产含 BodyParts3D（DBCLS，CC BY-SA 2.1 Japan）及比例重建教学模型。出处和教学解释待课程教师审阅。</footer>
+  </main>
 
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-  <script type="module" src="src/yangqi.js?v=20261127atlas2"></script>
-  <script type="module" src="src/defense-guide.js?v=20261126award"></script>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+  <script type="module" src="src/yangqi.js?v=20261127inspect"></script>
+  <script type="module" src="src/defense-guide.js?v=20261127inspect"></script>
+<script type="module" src="src/model-release.js"></script>
 </body>
 </html>
