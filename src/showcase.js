@@ -37,6 +37,29 @@ function updateScroll() {
 window.addEventListener("scroll", updateScroll, { passive: true });
 updateScroll();
 
+/* 2.4 实时子午流注 · 按本机时钟计算当前时辰与当令经脉 */
+const SHICHEN_DUTY = [
+  ["子时", "足少阳胆经当令"],
+  ["丑时", "足厥阴肝经当令"],
+  ["寅时", "手太阴肺经当令"],
+  ["卯时", "手阳明大肠经当令"],
+  ["辰时", "足阳明胃经当令"],
+  ["巳时", "足太阴脾经当令"],
+  ["午时", "手少阴心经当令"],
+  ["未时", "手太阳小肠经当令"],
+  ["申时", "足太阳膀胱经当令"],
+  ["酉时", "足少阴肾经当令"],
+  ["戌时", "手厥阴心包经当令"],
+  ["亥时", "手少阳三焦经当令"],
+];
+const shichenEl = document.getElementById("cs-shichen-text");
+if (shichenEl) {
+  const hour = new Date().getHours();
+  const idx = Math.floor(((hour + 1) % 24) / 2);
+  const [name, duty] = SHICHEN_DUTY[idx] || SHICHEN_DUTY[0];
+  shichenEl.textContent = `${name} · ${duty}`;
+}
+
 /* 2.5 中医经典精神箴言动态轮播 */
 const TCM_MOTTOS = [
   { text: "阴平阳秘 · 精神乃治", src: "《素问·生气通天论》" },
@@ -135,6 +158,16 @@ function initCosmosGraph() {
     alpha: 0.22 + Math.random() * 0.62,
     phase: Math.random() * Math.PI * 2,
     tint: Math.random() > 0.78 ? "#99f6e4" : Math.random() > 0.68 ? "#fde68a" : "#e2eeff",
+  }));
+
+  // 缓慢上升的金玉气机微尘（清阳上升动感）
+  const qiMotes = Array.from({ length: 34 }, (_, i) => ({
+    x: Math.random(),
+    y: Math.random(),
+    vy: 0.00018 + Math.random() * 0.00032,
+    r: 1.0 + Math.random() * 1.8,
+    gold: i % 2 === 0,
+    phase: Math.random() * Math.PI * 2,
   }));
 
   // 知识星图运行态节点
@@ -363,6 +396,22 @@ function initCosmosGraph() {
       ctx.beginPath();
       ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // 1.5 上升金玉气机微尘
+    if (!reduceMotion) {
+      for (const m of qiMotes) {
+        m.y -= m.vy;
+        if (m.y < -0.04) { m.y = 1.04; m.x = Math.random(); }
+        const mx = m.x * w + Math.sin(t * 0.8 + m.phase) * 14 - smoothMouse.nx * 14;
+        const my = m.y * h - smoothMouse.ny * 10;
+        const fade = Math.sin(Math.max(0, Math.min(1, m.y)) * Math.PI);
+        ctx.globalAlpha = fade * 0.46;
+        ctx.fillStyle = m.gold ? "#e2c07d" : "#6bd6bc";
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
 

@@ -4,26 +4,26 @@
  * ========================================================================== */
 
 :root {
-  --as-bg: #070c12;
-  --as-bg-elev: rgba(13, 21, 32, 0.84);
-  --as-bg-card: rgba(19, 30, 45, 0.72);
-  --as-bg-hover: rgba(34, 52, 74, 0.62);
-  --as-topbar: rgba(9, 15, 23, 0.88);
-  --as-island: rgba(11, 19, 29, 0.84);
-  --as-line: rgba(148, 179, 206, 0.14);
-  --as-line-strong: rgba(148, 179, 206, 0.26);
-  --as-ink: #eef4f9;
-  --as-ink-2: #cbd7e4;
-  --as-muted: #8ea3b8;
-  --as-dim: #647b92;
-  --as-accent: #2dd4bf;
-  --as-accent-strong: #14b8a6;
-  --as-accent-soft: rgba(45, 212, 191, 0.14);
-  --as-accent-border: rgba(45, 212, 191, 0.42);
-  --as-laser: #38bdf8;
-  --as-warn: #f59e0b;
-  --as-danger: #f87171;
-  --as-shadow: 0 18px 48px rgba(0, 4, 10, 0.48);
+  --as-bg: #060f11;
+  --as-bg-elev: rgba(10, 24, 26, 0.88);
+  --as-bg-card: rgba(15, 34, 36, 0.78);
+  --as-bg-hover: rgba(24, 52, 54, 0.70);
+  --as-topbar: rgba(6, 15, 17, 0.92);
+  --as-island: rgba(9, 22, 24, 0.88);
+  --as-line: rgba(226, 192, 125, 0.16);
+  --as-line-strong: rgba(226, 192, 125, 0.30);
+  --as-ink: #f6f2e8;
+  --as-ink-2: #ded8c8;
+  --as-muted: #9eb3ad;
+  --as-dim: #718781;
+  --as-accent: #6bd6bc;
+  --as-accent-strong: #1b7865;
+  --as-accent-soft: rgba(107, 214, 188, 0.14);
+  --as-accent-border: rgba(226, 192, 125, 0.44);
+  --as-laser: #e2c07d;
+  --as-warn: #e2c07d;
+  --as-danger: #f08070;
+  --as-shadow: 0 18px 48px rgba(0, 5, 7, 0.50);
   --as-font-sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   --as-font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
   --as-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -108,14 +108,16 @@ a { color: inherit; text-decoration: none; }
 .atlas-seal {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 4px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #0f766e, #14b8a6);
-  color: #ffffff;
+  background: linear-gradient(155deg, #c64331, #9e2d1e);
+  border: 1px solid rgba(255, 226, 184, 0.5);
+  color: #fff6e8;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
   font-weight: 700;
-  font-size: 14px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) inset, 0 6px 16px rgba(20, 184, 166, 0.28);
+  font-size: 15px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 4px 16px rgba(184, 59, 42, 0.36);
 }
 .atlas-brand-text {
   display: flex;
@@ -653,8 +655,8 @@ a { color: inherit; text-decoration: none; }
 }
 .atlas-center.is-dark {
   background:
-    radial-gradient(ellipse 62% 54% at 50% 44%, #182b3a 0%, #0d1824 54%, #070d14 100%);
-  border-color: rgba(148, 179, 206, 0.18);
+    radial-gradient(ellipse 64% 56% at 50% 44%, #153433 0%, #0b1f20 54%, #061012 100%);
+  border-color: rgba(226, 192, 125, 0.24);
 }
 
 /* 顶部悬浮 HUD 抬头 */
