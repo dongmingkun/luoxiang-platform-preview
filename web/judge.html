@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="络象经纬评委速览：核心算法与教学闭环、验证方法与对照实验设计、当前边界与后续计划。" />
+  <meta name="description" content="络象经纬评委速览：临床带教、穴位分布、复诊方药复核、验证方法与学术合规边界。" />
   <title>评委速览 | 络象经纬</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
   <link rel="stylesheet" href="judge.css?v=20261126award" />
+  <link rel="stylesheet" href="instrument.css" />
 </head>
 <body class="judge-body">
   <header class="lx-topbar judge-topbar">
@@ -19,8 +20,9 @@
       <a href="showcase.html">演示总览</a>
       <a href="index.html">三维教学</a>
       <a href="structure.html">人体结构</a>
-      <a href="yangqi.html">阳气运行</a>
-      <a href="lab.html">算法实训</a>
+      <a href="yangqi.html">阳气课堂</a>
+      <a href="lab.html">临床带教</a>
+      <a href="clinic.html">复诊与方药</a>
       <a href="dataset.html">数据推演</a>
       <a href="herbs.html">药材资料</a>
       <a href="teacher.html">教师端</a>
@@ -35,29 +37,29 @@
   <main class="judge-main">
     <section class="judge-hero">
       <div>
-        <div class="judge-kicker">B3 科技发明制作 · 面向中医院校的三维经穴教学与评测平台</div>
-        <h2>骨度自动定位 + 3D 点穴考核，<br />把经络腧穴教学做成可量化闭环</h2>
+        <div class="judge-kicker">B3 科技发明制作 · 面向中医院校的三维经穴带教与评测平台</div>
+        <h2>临床示教 + 换位复点 + 复诊方药，<br />把经络辨证教学做成可核验闭环</h2>
         <p class="judge-lede">
-          针对中医院校学生在经络三维空间走向与骨度分寸取穴上的学习痛点，构建纯静态 WebGL 三维教学与实训平台：
-          以「十四经 42 穴骨度自动定位算法 + 3D 点穴毫米级评分 + 结构化教学图谱 + 本地溯源问答」为主线，零安装、断网离线可用。
+          针对中医院校学生在经络三维空间走向、体表经穴定位与复诊四诊辨析上的学习痛点，构建纯静态 WebGL 三维带教与评测平台：
+          以「390 条备课素材库 + 三维局部示教与换位复点 + 复诊四诊/方药复核 + 阳气三维课堂」为主线，零安装、浏览器即用、公网与断网离线双部署。
         </p>
         <div class="judge-badges">
-          <span>骨度分寸 42 穴算法</span><span>3D 点穴毫米评分</span><span>82 节点教学图谱</span>
-          <span>本地离线溯源问答</span><span>纯 WebGL 零安装</span><span>教学边界清晰</span>
+          <span>390 条备课素材库</span><span>换位复点距离评测</span><span>复诊与 FHIR 脱敏对照</span>
+          <span>十四经 26 条体表曲线</span><span>纯 WebGL 零安装</span><span>教学边界清晰</span>
         </div>
         <div class="judge-actions">
-          <a class="btn primary" href="lab.html">体验核心算法与点穴考核 →</a>
+          <a class="btn primary" href="lab.html">体验临床带教与换位复点 →</a>
+          <a class="btn ghost" href="clinic.html">打开复诊与方药复核</a>
           <a class="btn ghost" href="#defense-workbench">按任务核验功能</a>
-          <a class="btn ghost" href="#validation">查看验证与实验设计</a>
           <a class="btn ghost" href="#boundaries">当前边界与待补实证</a>
         </div>
       </div>
       <aside class="judge-summary">
         <div class="summary-kicker">30 秒项目摘要</div>
-        <div class="summary-item"><b>核心主线</b><span>基于 11 个体表骨性标志点自动求解十四经 42 个 GB/T 12346 要穴坐标，并直接接入 3D 交互点穴考核与教师端薄弱穴位分析。</span></div>
-        <div class="summary-item"><b>已建成规模</b><span>9 个静态页面、14 个解剖脏器、十四经（双侧 26 条曲线）、42 穴骨度定位、82 节点知识图谱、本地离线问答与考核汇总工具。</span></div>
-        <div class="summary-item"><b>验证方法</b><span>算法输出 CSV 对接针灸教师标注计算 MAE（mm）；对照实验以同一套 3D 点穴考核毫米偏差作为客观学习指标。</span></div>
-        <div class="summary-item"><b>学术边界</b><span>定位为中医教学与实训工具；不诊断、不开方、无剂量；专家标注误差与预实验成绩正在采集。</span></div>
+        <div class="summary-item"><b>核心主线</b><span>带教医师在男女 3D 人体上局部示教并保存带指纹教案，学生换视角独立复点，系统计算三维相对偏差并支持教师端批量汇总讲评。</span></div>
+        <div class="summary-item"><b>已建成规模</b><span>9 大交互教学工具、390 条备课素材（含 362 条 GB/T 12346 经穴出处）、14 个解剖脏器、十四经（双侧 26 条曲线）、复诊四诊与方药复核工作台。</span></div>
+        <div class="summary-item"><b>验证方法</b><span>模型文件 SHA-256 指纹校验；教师端支持导入多份学生复点 JSON 汇总偏差，并支持记录同一课程图文 vs 平台备课用时差额。</span></div>
+        <div class="summary-item"><b>学术边界</b><span>定位为中医课堂教学与实训工具；不诊断、不开具处方、不含临床剂量；专家逐穴审阅与教学对照实测正在推进。</span></div>
       </aside>
     </section>
 
@@ -65,26 +67,34 @@
     <section class="judge-section" id="built" aria-labelledby="built-title">
       <div class="judge-section-head">
         <div><span class="judge-kicker">01 · WHAT WE BUILT</span><h3 id="built-title">已建成系统能力与工程指标</h3></div>
-        <span class="status-chip">纯静态 WebGL · 离线/公网双部署</span>
+        <span class="status-chip">纯静态 WebGL · 公网/离线双部署</span>
       </div>
       <div class="evidence-grid">
-        <div class="evidence-item"><span class="evidence-tag verified">核心算法</span><b>42 穴 / 十四经</b><span>11 个骨性标志点 + 身高/体型参数化求解</span><small>支持导出 CSV 与导入专家标注实时计算 MAE (mm)</small></div>
-        <div class="evidence-item"><span class="evidence-tag verified">考核闭环</span><b>毫米级点穴评分</b><span>3D 体表射线拾取 + 偏差向量可视化</span><small>导出考核 CSV 直连教师端生成班级薄弱穴位排行</small></div>
-        <div class="evidence-item"><span class="evidence-tag verified">结构化图谱</span><b>82 节点 / 132 边</b><span>经典条文 ↔ 脏腑 ↔ 十四经 ↔ 腧穴 ↔ 经典方</span><small>点击图谱节点实时联动 3D 对应脏腑、经脉与穴位</small></div>
-        <div class="evidence-item"><span class="evidence-tag verified">本地溯源问答</span><b>零上传 · 附原文</b><span>关键词 + 图谱检索 + 合规红线自动拦截</span><small>提问自动触发 3D 聚焦或《灵枢·卫气行》夜间五脏轮播</small></div>
-        <div class="evidence-item"><span class="evidence-tag verified">三维解剖基底</span><b>14 脏器 / 26 曲线</b><span>男女双模型、实时横/矢状面断层剖切</span><small>BodyParts3D 4.0 衍生解剖网格，十四经双侧共 26 条曲线</small></div>
-        <div class="evidence-item"><span class="evidence-tag verified">浏览器性能</span><b>零安装 · 跨端可旋</b><span>首屏加载 &lt;2 s（热缓存 &lt;0.5 s），桌面/手机可用</span><small>实测加载耗时与 FPS 可在算法实训页实时查看</small></div>
+        <div class="evidence-item"><span class="evidence-tag verified">临床带教</span><b>390 条备课素材</b><span>含 362 条国标经穴出处 + 解剖/卫气课堂练习</span><small>支持按分类/穴名检索、连续演示与教案 JSON 导出重开</small></div>
+        <div class="evidence-item"><span class="evidence-tag verified">换位复点</span><b>同模型空间评测</b><span>隐藏示教点后换视角独立点选体表并计算相对距离</span><small>导出复点记录 JSON，教师端自动按模型指纹与任务汇总讲评</small></div>
+        <div class="evidence-item"><span class="evidence-tag verified">复诊与方药</span><b>四诊对照 · FHIR</b><span>多就诊时间线、逐项差异高亮、药味增删与过敏重名提醒</span><small>支持脱敏 FHIR R4 Bundle 导入（自动过滤姓名与证件号）</small></div>
+        <div class="evidence-item"><span class="evidence-tag verified">阳气三维课堂</span><b>经典原文 + 自测</b><span>卫气昼夜、脾胃升降与十二经配时分步三维演示</span><small>实线表体表走向、虚线表理论接续，配随堂自测与带教提示</small></div>
+        <div class="evidence-item"><span class="evidence-tag verified">三维解剖基底</span><b>14 脏器 / 26 曲线</b><span>男女双模型、穴位分布视图、实时横/矢状面断层剖切</span><small>BodyParts3D 4.0 衍生解剖网格，十四经双侧共 26 条曲线</small></div>
+        <div class="evidence-item"><span class="evidence-tag verified">指纹与部署</span><b>SHA-256 · 零安装</b><span>内置轻量化 WebGL 资产，桌面/手机浏览器直接打开</span><small>本地静态运行、零后端依赖、零个人敏感信息上传</small></div>
+      </div>
+
+      <div id="local-reports" class="boundary-callout" hidden style="margin-top:14px">
+        <b>本机自动化验收记录：</b>
+        <a data-report="checks" target="_blank" rel="noopener">功能核验 checks.json ↗</a> ·
+        <a data-report="regression" target="_blank" rel="noopener">回归测试 regression.json ↗</a> ·
+        <a data-report="graphics" target="_blank" rel="noopener">图形核验 graphics.json ↗</a>
       </div>
 
       <div class="module-grid" style="margin-top:14px">
-        <a class="module-card" href="lab.html"><span class="module-no">01 · 主线</span><h4>算法与交互实训中心</h4><p>骨度分寸 42 穴定位、82 节点知识图谱、本地溯源问答联动 3D 与交互式点穴考核。</p><span class="module-link">打开算法实训 →</span></a>
-        <a class="module-card" href="index.html?demo=1"><span class="module-no">02</span><h4>三维辨证教学工作台</h4><p>标准教学案例、男女模型、真实/全息视效、双侧脏腑标注与前后对比推演。</p><span class="module-link">打开标准案例 →</span></a>
-        <a class="module-card" href="structure.html"><span class="module-no">03</span><h4>人体结构图谱</h4><p>系统分层、实时横断面/矢状面断层剖切、网格尺寸参考与脏器隔离聚焦。</p><span class="module-link">打开结构图谱 →</span></a>
-        <a class="module-card" href="yangqi.html"><span class="module-no">04</span><h4>阳气运行专题</h4><p>《素问》左肝右肺、脾胃居中枢机图，昼夜 6+6 时辰流注与经典原文展开。</p><span class="module-link">打开阳气运行 →</span></a>
-        <a class="module-card" href="teacher.html#exam-analytics"><span class="module-no">05</span><h4>教师端与考核诊断</h4><p>标准教学案例、经典方剂对照、多份学生点穴考核 CSV 汇总与薄弱穴位排行。</p><span class="module-link">打开教师端 →</span></a>
-        <a class="module-card" href="dataset.html?demo=1"><span class="module-no">06</span><h4>时序数据推演（辅）</h4><p>教学参数 CSV/JSON 本地导入、采样/插值溯源、字段→3D映射链与容错自检。</p><span class="module-link">打开数据推演 →</span></a>
-        <a class="module-card" href="herbs.html"><span class="module-no">07</span><h4>药材资料检索（辅）</h4><p>离线原文检索、原行号与 SHA-256 核对、教学经典方反查（来源/许可持续核实中）。</p><span class="module-link">打开药材资料 →</span></a>
-        <a class="module-card" href="research.html"><span class="module-no">08</span><h4>教学对照研究模式</h4><p>知情同意、匿名分组、前后测与规范本地 CSV 导出。</p><span class="module-link">打开研究模式 →</span></a>
+        <a class="module-card" href="lab.html"><span class="module-no">01 · 主线</span><h4>临床带教台</h4><p>390 条备课素材检索与连播、体表示教与骨性参照、换视角复点评测及教案导出。</p><span class="module-link">打开临床带教台 →</span></a>
+        <a class="module-card" href="clinic.html"><span class="module-no">02 · 主线</span><h4>复诊与方药复核</h4><p>历次四诊并排对照、方药草稿逐味差异比对、缺项/过敏重名提醒与交接摘要导出。</p><span class="module-link">打开复诊工作台 →</span></a>
+        <a class="module-card" href="index.html?demo=1"><span class="module-no">03</span><h4>三维教学工作台</h4><p>男女双模型脏腑与经脉、穴位分布逐点辨认、标准教学案例与 0–28 天前后对比。</p><span class="module-link">打开三维工作台 →</span></a>
+        <a class="module-card" href="yangqi.html"><span class="module-no">04</span><h4>阳气三维课堂</h4><p>卫气昼夜、脾胃升降与十二经配时经典原文对照、关系图联动与随堂自测。</p><span class="module-link">打开阳气课堂 →</span></a>
+        <a class="module-card" href="structure.html"><span class="module-no">05</span><h4>人体结构图谱</h4><p>系统分层、实时横断面/矢状面断层剖切、网格尺寸参考与脏器隔离聚焦。</p><span class="module-link">打开结构图谱 →</span></a>
+        <a class="module-card" href="teacher.html#pilot"><span class="module-no">06</span><h4>教师端与课堂讲评</h4><p>批量导入复点记录分组讲评、图文 vs 平台备课用时对比、标准案例与经典方表。</p><span class="module-link">打开教师端 →</span></a>
+        <a class="module-card" href="dataset.html?demo=1"><span class="module-no">07</span><h4>时序数据推演（辅）</h4><p>教学参数 CSV/JSON 本地导入、采样/插值溯源、字段→3D映射链与容错自检。</p><span class="module-link">打开数据推演 →</span></a>
+        <a class="module-card" href="herbs.html"><span class="module-no">08</span><h4>药材资料检索（辅）</h4><p>离线原文检索、原行号与 SHA-256 核对、同名差异保留与教学经典方反查。</p><span class="module-link">打开药材资料 →</span></a>
+        <a class="module-card" href="research.html"><span class="module-no">09</span><h4>教学对照研究模式</h4><p>知情同意、匿名分组、前后测与 101 列规范本地 CSV 导出。</p><span class="module-link">打开研究模式 →</span></a>
       </div>
     </section>
 
@@ -92,22 +102,22 @@
     <section class="judge-section" id="validation" aria-labelledby="validation-title">
       <div class="judge-section-head">
         <div><span class="judge-kicker">02 · VALIDATION &amp; COMPARISON</span><h3 id="validation-title">验证方法、对照实验设计与技术形态对比</h3></div>
-        <span class="status-chip">算法 → 考核 → 对照实验一体化证据链</span>
+        <span class="status-chip">示教 → 复点 → 讲评 → 对照实验证据链</span>
       </div>
 
       <div class="research-box" style="margin-bottom:14px">
-        <div class="research-row"><b>算法精度验证</b><span>从「算法实训」导出 42 穴定位坐标 CSV，由针灸专业教师在同比例模型上独立标注金标准坐标后导入核验，客观计算三维平均绝对误差（MAE mm）与均方根误差（RMSE mm）。</span></div>
-        <div class="research-row"><b>客观教学评测</b><span>针对“空间关系与骨度取穴理解”核心问题，采用「3D 点穴实训组 vs 同内容图文对照组」同材料对照设计，两组学习完一致的十四经与要穴内容后，统一参加同一套 3D 点穴考核，比较毫米级定位偏差与取穴正确率。</span></div>
-        <div class="research-row"><b>问答准确评估</b><span>邀请中医专业教师针对十四经循行、骨度定位与经典条文出题，对本地离线可溯源问答系统的命中率、原文出处准确率与合规拦截率进行盲评打分。</span></div>
+        <div class="research-row"><b>模型与资产核验</b><span>通过 `model_manifest.json` 与 SHA-256 指纹核对男女解剖模型及经络曲线版本，教案 JSON 绑定模型指纹，确保师生在相同空间基准上复点讲评。</span></div>
+        <div class="research-row"><b>客观教学评测</b><span>针对“经穴空间方位与经脉循行理解”问题，采用「三维换位复点带教组 vs 同内容图文对照组」同材料对照设计，以同一模型复点相对距离、方位判断与备课实测用时作为客观指标。</span></div>
+        <div class="research-row"><b>带教复诊演练</b><span>在复诊与方药工作台使用脱敏/假设病例演练历次四诊对照与方药变更核查，核对缺项与过敏重名提醒，所有临床决策与审核明确归属执业医师与药师。</span></div>
       </div>
 
       <table class="comparison-table">
         <caption>本平台与常见教学呈现形态的定位差异（不含未经核实的竞品参数）</caption>
         <thead><tr><th scope="col">形态</th><th scope="col">典型特点</th><th scope="col">本平台的衔接与优势</th></tr></thead>
         <tbody>
-          <tr><th scope="row">2D 图文 / 教材</th><td>文字与平面示意图便于静读，但难以表达立体遮挡与体表曲率。</td><td>将骨度分寸与经典条文映射至可旋转三维体表，并提供即时点穴偏差反馈。</td></tr>
-          <tr><th scope="row">教学视频</th><td>按固定镜头讲解动态过程，学习者难以自主操控与检验掌握程度。</td><td>支持自由旋转、实时断层剖切、交互点穴打分与按需溯源提问。</td></tr>
-          <tr><th scope="row">VR / 桌面重客户端</th><td>沉浸感强，但依赖头显或重型安装包、机房部署与维护成本高。</td><td>纯 WebGL 零安装、浏览器即用，支持手机扫码旋转与断网离线包双部署，大幅降低课堂普及门槛。</td></tr>
+          <tr><th scope="row">2D 图文 / 教材</th><td>文字与平面示意图便于静读，但难以表达立体遮挡与体表曲率。</td><td>将 390 条素材与经典原文映射至可旋转三维体表，支持隐藏示教点后的换位复点检验。</td></tr>
+          <tr><th scope="row">教学视频</th><td>按固定镜头讲解动态过程，学习者难以自主操控与检验掌握程度。</td><td>支持自由旋转/平移、实时断层剖切、交互点选复点与多视角讲评。</td></tr>
+          <tr><th scope="row">VR / 桌面重客户端</th><td>沉浸感强，但依赖头显或重型安装包、机房部署与维护成本高。</td><td>纯 WebGL 零安装、浏览器即用，兼顾手机端旋转与断网离线包双部署，大幅降低课堂普及门槛。</td></tr>
         </tbody>
       </table>
     </section>
@@ -129,8 +139,8 @@
       <article class="task-panel" id="task-structure" data-task-panel>
         <h4>01 · 解剖空间分层与实时断层剖切</h4>
         <p>观察肺、肾等深层脏腑与体表轮廓的空间关系，验证实时横断面/矢状面剖切与网格尺寸参考。</p>
-        <ol><li>打开人体结构页，搜索并选中“肾”或“肺”，核对解剖空间位置与网格几何参考。</li><li>切换“横断面 / 矢状面”断层滑块与骨骼参照层，观察深层脏腑层次。</li><li>可继续前往「算法实训」体验十四经 42 穴骨度自动定位与 3D 点穴考核。</li></ol>
-        <dl><dt>可核查</dt><dd>14 脏器分层隔离、实时断层剖切、骨度定位与点穴毫米偏差评分。</dd><dt>待推进</dt><dd>针灸教师对全量经穴的金标准标注误差（MAE mm）采集。</dd></dl>
+        <ol><li>打开人体结构页，搜索并选中“肾”或“肺”，核对解剖空间位置与网格几何参考。</li><li>切换“横断面 / 矢状面”断层滑块与骨骼参照层，观察深层脏腑层次。</li><li>可继续前往「临床带教台」体验 390 条备课素材连播与换视角复点评测。</li></ol>
+        <dl><dt>可核查</dt><dd>14 脏器分层隔离、实时断层剖切、局部示教与换位复点相对距离重算。</dd><dt>待推进</dt><dd>针灸专业教师对各体表定位的逐项复核与标注审定。</dd></dl>
         <a class="btn primary task-open" href="structure.html">打开结构页 →</a>
       </article>
       <article class="task-panel" id="task-time" data-task-panel>
@@ -144,14 +154,14 @@
         <h4>03 · 药材原文溯源与经典方关联</h4>
         <p>检索“黄芪”，核对原始行号、同名差异保留、SHA-256 完整性校验及教学经典方反查。</p>
         <ol><li>打开药材检索页，观察“原记录 #”与同名条数，查看自动关联的教学经典方。</li><li>展开“数据质量校验与接入说明”，核对双格式一致性与哈希校验机制。</li><li>所有药材与经典方条目均不含临床用法与剂量，仅作理论归经核对。</li></ol>
-        <dl><dt>可核查</dt><dd>纯离线检索、原行号溯源、教学经典方反查与零上传。</dd><dt>待推进</dt><dd>原始外部词表版权与医学内容逐条审定，后续将凝练为经审定的教学核心药材子集。</dd></dl>
+        <dl><dt>可核查</dt><dd>纯离线检索、原行号溯源、教学经典方反查与零上传。</dd><dt>待推进</dt><dd>原始外部词表版权与医学内容逐条审定，后续凝练为经审定的教学核心药材子集。</dd></dl>
         <a class="btn primary task-open" href="herbs.html?q=%E9%BB%84%E8%8A%AA">打开“黄芪”检索 →</a>
       </article>
       <article class="task-panel" id="task-research" data-task-panel>
-        <h4>04 · 教学对照研究与客观考核闭环</h4>
-        <p>查看匿名分组、知情同意与本地 CSV 导出契约，并结合 3D 点穴考核开展客观教学效果验证。</p>
-        <ol><li>打开研究模式页查看知情同意、匿名编号与实验组/对照组流程。</li><li>结合「算法实训 · 10 题标准对照测」采集两组统一的点穴毫米偏差数据。</li><li>在「教师端 · 班级点穴考核汇总」一键导入多份 CSV 分析薄弱穴位。</li></ol>
-        <dl><dt>可核查</dt><dd>匿名本地研究工具、点穴考核 CSV 导出与教师端多文件汇总工具。</dd><dt>待推进</dt><dd>正在推进首批 20 人预实验与后续正式班级对照实验数据采集。</dd></dl>
+        <h4>04 · 教学对照研究与课堂讲评闭环</h4>
+        <p>查看匿名分组、知情同意与本地 CSV 导出契约，并结合临床带教换位复点开展客观教学评估。</p>
+        <ol><li>打开研究模式页查看知情同意、匿名编号与实验组/对照组流程。</li><li>结合「临床带教台」导出学生复点 JSON，在「教师端」批量汇总同示教点作答分布。</li><li>可在教师端记录同一课程图文备课与平台备课的实际用时差额。</li></ol>
+        <dl><dt>可核查</dt><dd>匿名本地研究工具、换位复点 JSON 导出与教师端分组汇总/备课计时工具。</dd><dt>待推进</dt><dd>正在推进首批 20 人预实验、专业教师审阅与正式班级对照数据采集。</dd></dl>
         <a class="btn primary task-open" href="research.html">查看研究设计入口 →</a>
       </article>
     </section>
@@ -163,20 +173,20 @@
         <span class="status-chip">实事求是 · 严守医疗红线</span>
       </div>
       <ul class="boundary-list">
-        <li><strong>医疗合规红线：</strong>本平台定位为中医院校教学与实训软件，非医疗器械；不提供临床诊断、不开具处方与剂量、不预测临床疗效，本地问答已内置诊疗提问拦截。</li>
-        <li><strong>四类待补实证指标：</strong>① <strong>骨度定位误差</strong>（正对接针灸教师标注金标准以获取真实 MAE mm）；② <strong>问答准确率</strong>（正构建中医教师盲评题库）；③ <strong>教学对照实验提升</strong>（拟先开展 20 人预实验验证点穴偏差改善幅度）；④ <strong>院校试用记录</strong>（公网预览与断网离线包已就绪，正推进课堂试用）。</li>
-        <li><strong>数据与模型规范：</strong>解剖网格衍生自 BodyParts3D 4.0（CC BY-SA 2.1 Japan），女性模型按 ANSUR II 比例重建并已对骨盆外表面做去性化隐私处理；模型资产采用独立仓交付，全站零用户数据上传。</li>
+        <li><strong>医疗合规红线：</strong>本平台定位为中医院校教学、实训与带教讨论工具，非医疗器械；不提供临床诊断、不开具处方与剂量、不预测临床疗效；复诊草稿仅用于脱敏病例教学演练，正式病历与处方审核须在医疗机构系统内由执业医师与药师完成。</li>
+        <li><strong>待补实证指标：</strong>① <strong>体表定位专业复核</strong>（正对接针灸专业教师逐项标定审核）；② <strong>教学对照预实验</strong>（拟先开展 20 人预实验统计换位复点偏差改善）；③ <strong>备课效率实测</strong>（使用教师端计时工具收集带教教师真实备课用时）；④ <strong>院校试用反馈</strong>（公网与离线双部署已就绪，正推进课堂试用）。</li>
+        <li><strong>数据与模型规范：</strong>解剖网格衍生自 BodyParts3D 4.0（CC BY-SA 2.1 Japan），女性模型按 ANSUR II 比例重建并已对骨盆外表面做去性化隐私处理；复诊导入模块自动过滤患者姓名与证件号，全站本地处理、零用户数据上传。</li>
       </ul>
     </section>
 
     <footer class="judge-footer">
-      <span>络象经纬 · 三维中医经穴教学与实训平台</span>
+      <span>络象经纬 · 三维中医经穴带教与评测平台</span>
       <span>解剖：BodyParts3D 4.0 (CC BY-SA 2.1 Japan) · 代码 MIT · Three.js MIT</span>
       <span>纯静态本地可离线运行 · 零后端 · 零隐私上传</span>
     </footer>
   </main>
 
-  <script type="module" src="src/judge.js?v=20261112benchmark"></script>
-  <script type="module" src="src/defense-guide.js?v=20261126award"></script>
+  <script type="module" src="src/judge.js?v=20261129pr4"></script>
+  <script type="module" src="src/defense-guide.js?v=20261127inspect"></script>
 </body>
 </html>

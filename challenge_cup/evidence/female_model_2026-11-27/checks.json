@@ -1,0 +1,59 @@
+{
+  "preview": "http://127.0.0.1:8020",
+  "pages": {
+    "index": {
+      "femaleHeightM": 1.594656276418391,
+      "organCount": 14,
+      "routeCount": 26,
+      "routePointInstances": 78,
+      "selectedPoint": {
+        "id": "LU_L",
+        "point": "中府 LU1"
+      },
+      "malePositionM": [
+        0.2005660733239337,
+        1.2975276231276387,
+        0.01929179886520393
+      ],
+      "femalePositionM": [
+        0.18254436422712725,
+        1.2029085962225492,
+        0.01234804524653785
+      ]
+    },
+    "structure": {
+      "organ": "肺",
+      "skinVisible": false,
+      "skeletonVisible": true,
+      "restoredPoint": "中脘 CV12"
+    },
+    "dataset": {
+      "selection": {
+        "id": "REN",
+        "point": "关元 CV4"
+      },
+      "routeCount": 26
+    },
+    "yangqi": {
+      "samples": 81,
+      "inside": 81,
+      "footHeight": 0.015803,
+      "lowLegBend": -0.10380955039321857,
+      "kidneyAnchorVertexDistance": 0,
+      "endToKidney": 2.220513810852149e-16
+    },
+    "lab": {
+      "sex": "female",
+      "planFingerprint": "57f5abc16f9c0d6e0ea17e148042412688b687cfefb09c773e435b9b735f5276/36fab5a6b91d2520e4787bfef2601d98eea6d8bb66347d9247f4ac74f7999631"
+    }
+  },
+  "consoleErrors": [],
+  "failedResponses": [],
+  "browser": "158.0.4370.33",
+  "files": {
+    "anatomy_female.glb": "57f5abc16f9c0d6e0ea17e148042412688b687cfefb09c773e435b9b735f5276",
+    "anatomy_male.glb": "6fcde5d2c345495cc24ebe15954f7d98bf05cc40f3d7e7724c8c73172e938131",
+    "meridians.json": "8ac7b1c395f869d49c9d679c8021a24c3412b3e4b26f6c53cbef219d6afbb4e5",
+    "meridians_female.json": "36fab5a6b91d2520e4787bfef2601d98eea6d8bb66347d9247f4ac74f7999631"
+  }
+}

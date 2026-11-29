@@ -1,3 +1,4 @@
+import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js";
 import {
   SYMPTOMS, PATTERNS, FORMULAS, ORGAN_META, ZANG_KEYS, MERIDIAN_NAMES,
   NORMAL_STATE, lerpState, clamp, patternSymptoms,
@@ -7,7 +8,7 @@ import {
   buildAnalysisReply, buildTreatmentReply, urgentReply, detectFormula,
   detectOrgan, detectMeridian, isCompareIntent, isResetIntent, isTreatIntent,
 } from "./agent.js?v=20261108teacher";
-import { TCMScene3D } from "./scene3d.js?v=20261126qi";
+import { TCMScene3D } from "./scene3d.js?v=20261127inspect";
 
 const $ = id => document.getElementById(id);
 const ui = {
@@ -22,7 +23,7 @@ const ui = {
   skinOpacity: $("skin-opacity"), skinOpacityValue: $("skin-opacity-value"),
   layerToggles: $("layer-toggles"), viewState: $("view-state"),
   loading: $("loading"), loadingText: $("loading-text"),
-  labels: $("labels"), clockText: $("clock-text"),
+  labels: $("labels"),
   btnSexMale: $("btn-sex-male"), btnSexFemale: $("btn-sex-female"),
 };
 
@@ -43,15 +44,15 @@ let sexLoading = false;
 
 const layerDefs = [
   ["skin", "皮肤"], ["organs", "器官"], ["skeleton", "骨骼"],
-  ["meridians", "经络"], ["vessels", "血脉"], ["flow", "气血流"], ["clock", "流注环"], ["taiji", "太极/丹田"],
+  ["meridians", "经络"], ["vessels", "血脉"], ["flow", "气血流"],
 ];
 const REAL_LAYERS = {
   skin: true, organs: true, skeleton: false, meridians: true,
   vessels: false, flow: true, clock: false, taiji: false,
 };
-const HOLO_LAYERS = {
-  skin: true, organs: true, skeleton: true, meridians: true,
-  vessels: true, flow: true, clock: true, taiji: true,
+const POINT_LAYERS = {
+  skin: true, organs: false, skeleton: false, meridians: true,
+  vessels: false, flow: false, clock: false, taiji: false,
 };
 const layers = { ...REAL_LAYERS };
 
@@ -170,7 +171,8 @@ function setAnalysisCard() {
   }).join("");
   const meridianTags = pattern.meridians.map(m =>
     `<button type="button" class="org-tag meridian is-interactive" data-focus-meridian="${m}" title="点击在 3D 中聚焦${MERIDIAN_NAMES[m] || m}">${MERIDIAN_NAMES[m] || m}</button>`).join("");
-  const sym = analysis?.symptoms.map(s => s.label).join(" · ") || "—";
+  const matched = (analysis?.symptoms || []).filter(s => s.patterns?.[pattern.id] > 0);
+  const sym = matched.map(s => s.label).join(" · ") || "—";
   const herbsHtml = formula?.herbs?.length
     ? `<div class="formula-herbs">${formula.herbs.map(h => `<span>${escapeHtml(h)}</span>`).join("")}</div>`
     : "";
@@ -182,9 +184,8 @@ function setAnalysisCard() {
         <div class="pattern-name">${pattern.name}</div>
         <div class="pattern-sub">${pattern.subtitle}</div>
       </div>
-      <span class="pattern-score">${Math.round((analysis?.confidence || 0) * 100)}%</span>
+      <span class="pattern-score">${matched.length} 项命中</span>
     </div>
-    <div class="confidence"><span>规则匹配度（非诊断概率）</span><div class="bar"><i style="width:${Math.round((analysis?.confidence || 0) * 100)}%"></i></div></div>
     <div class="analysis-copy">${escapeHtml(pattern.description)}</div>
     <div class="analysis-matched"><span>已匹配</span> ${escapeHtml(sym)}</div>
     <div class="tag-list" aria-label="相关脏腑与经络（点击聚焦）">${organTags}${meridianTags}</div>
@@ -324,29 +325,35 @@ function updateMetrics(state) {
 }
 
 function applyLayerPreset(mode) {
-  Object.assign(layers, mode === "real" ? REAL_LAYERS : HOLO_LAYERS);
+  Object.assign(layers, mode === "real" ? REAL_LAYERS : POINT_LAYERS);
   document.querySelectorAll(".layer-pill").forEach((b) => {
     b.classList.toggle("is-on", Boolean(layers[b.dataset.layer]));
   });
   if (scene) scene.setLayers(layers);
 }
 
-function setVisualMode(mode) {
-  visualMode = mode === "holo" ? "holo" : "real";
+function setVisualMode(mode, applyPreset = true) {
+  visualMode = mode === "points" ? "points" : "real";
   if (scene) scene.setVisualMode(visualMode);
-  applyLayerPreset(visualMode);
-  const opacity = visualMode === "real" ? 0.18 : 0.10;
+  if (applyPreset) applyLayerPreset(visualMode);
+  const opacity = applyPreset ? (visualMode === "real" ? 0.18 : 0.35) : Number(ui.skinOpacity.value);
   ui.skinOpacity.value = String(opacity);
-  ui.skinOpacityValue.textContent = opacity < 0.04 ? "透视" : opacity < 0.12 ? "清透" : "标准";
+  ui.skinOpacity.disabled = visualMode === "points";
+  ui.skinOpacityValue.textContent = visualMode === "points" ? "体表" : opacity < 0.04 ? "透视" : opacity < 0.12 ? "清透" : "标准";
   if (scene) scene.setSkinOpacity(opacity);
-  $("btn-mode-real")?.classList.toggle("is-on", visualMode === "real");
-  $("btn-mode-holo")?.classList.toggle("is-on", visualMode === "holo");
+  for (const key of ["real", "points"]) {
+    const button = $("btn-mode-" + key);
+    button.classList.toggle("is-on", visualMode === key);
+    button.setAttribute("aria-pressed", String(visualMode === key));
+  }
   ui.viewState.textContent = pattern
-    ? `${pattern.name} · ${visualMode === "real" ? "真实" : "全息"}`
-    : `正常 · ${visualMode === "real" ? "真实" : "全息"}`;
+    ? `${pattern.name} · ${visualMode === "real" ? "人体观察" : "穴位分布"}`
+    : `正常 · ${visualMode === "real" ? "人体观察" : "穴位分布"}`;
 }
 
 function setSexButtons(value) {
+  setModelButton(ui.btnSexMale, "male", scene?.release);
+  setModelButton(ui.btnSexFemale, "female", scene?.release);
   ui.btnSexMale?.classList.toggle("is-on", value === "male");
   ui.btnSexFemale?.classList.toggle("is-on", value === "female");
   ui.btnSexMale?.setAttribute("aria-pressed", String(value === "male"));
@@ -366,20 +373,16 @@ async function changeSex(next) {
     sex = next;
     setSexButtons(sex);
     sexLoading = false;
-    if (ui.btnSexMale) ui.btnSexMale.disabled = false;
-    if (ui.btnSexFemale) ui.btnSexFemale.disabled = false;
-    setVisualMode(visualMode);
+    setVisualMode(visualMode, false);
     addMessage("agent", next === "female"
-      ? "已切换为女性教学模型：按 ANSUR II 比例重建，以肩宽、胸廓、腰胯与身高区分；骨盆外表面已做隐私处理。"
+      ? "已切换为女性教学模型：比例重建教学网格，模型版本可在总览核对。"
       : "已切换为男性教学模型：骨盆外表面已做隐私处理。");
   } catch (err) {
     console.error(err);
     sex = prev;
     setSexButtons(sex);
     sexLoading = false;
-    if (ui.btnSexMale) ui.btnSexMale.disabled = false;
-    if (ui.btnSexFemale) ui.btnSexFemale.disabled = false;
-    setVisualMode(visualMode);
+    setVisualMode(visualMode, false);
     addMessage("agent", "性别模型切换失败，请确认 assets/anatomy_male.glb 与 anatomy_female.glb 已随本地服务提供。");
   }
 }
@@ -537,6 +540,12 @@ async function boot() {
   }
 
   scene = new TCMScene3D($("canvas-wrap"), ui.labels, ui.loadingText);
+  scene.container.addEventListener("tcm:rotation", event => {
+    const button = $("btn-rotate");
+    button.classList.toggle("is-on", event.detail);
+    button.setAttribute("aria-pressed", String(event.detail));
+    button.textContent = event.detail ? "暂停环绕" : "自动环绕";
+  });
   try {
     await scene.init();
     scene.setLayers(layers);
@@ -544,7 +553,8 @@ async function boot() {
     scene.setState(pattern ? beforeState : NORMAL_STATE, pattern?.organs || [], pattern?.meridians || []);
     if (pattern) scene.setAffected(pattern.organs, pattern.meridians);
     setVisualMode("real");
-    setSexButtons("male");
+    sex = scene.sex;
+    setSexButtons(sex);
     ui.loading.classList.add("is-hidden");
     setTimeout(() => ui.loading.remove(), 500);
     window.__tcmScene = scene;
@@ -555,9 +565,15 @@ async function boot() {
       labels: scene.labels?.size,
     });
   } catch (e) {
-    ui.loadingText.textContent = "3D 模型加载失败；请通过本地 HTTP 服务打开（不要直接双击 HTML），并确认 assets/anatomy_male.glb 存在。";
-    console.error(e);
-    addMessage("agent", "3D 解剖模型没有加载成功。请用本地服务打开页面（如 python -m http.server 8000），并确认 web/assets/anatomy_male.glb 与 anatomy_female.glb 存在。");
+    if (e instanceof ModelUnavailableError) {
+      setSexButtons(null);
+      showModelUnavailable(e.message + "当前可选取教学案例、查看辨证与方剂资料。");
+    } else {
+      console.error(e);
+      ui.loadingText.textContent = "模型暂不可用，请在演示总览核对本机模型文件。";
+      addMessage("agent", "请通过一键启动打开演示总览，在本机演示自检中查看四份文件的状态。");
+    }
+    scene = null;
   }
 
   ui.form.addEventListener("submit", e => {
@@ -611,14 +627,13 @@ async function boot() {
     ui.skinOpacityValue.textContent = v < 0.04 ? "透视" : v < 0.12 ? "清透" : v < 0.22 ? "标准" : "可见";
   });
   $("btn-mode-real").addEventListener("click", () => setVisualMode("real"));
-  $("btn-mode-holo").addEventListener("click", () => setVisualMode("holo"));
+  $("btn-mode-points").addEventListener("click", () => setVisualMode("points"));
   ui.btnSexMale?.addEventListener("click", () => changeSex("male"));
   ui.btnSexFemale?.addEventListener("click", () => changeSex("female"));
   $("btn-view-reset").addEventListener("click", () => scene?.resetView());
-  $("btn-rotate").addEventListener("click", e => {
+  $("btn-rotate").addEventListener("click", () => {
     if (!scene) return;
-    scene.controls.autoRotate = !scene.controls.autoRotate;
-    e.currentTarget.classList.toggle("is-on", scene.controls.autoRotate);
+    scene.setAutoRotate(!scene.controls.autoRotate);
   });
   $("btn-compare").addEventListener("click", () => {
     if (!pattern) { addMessage("agent", "先完成证候分析，再做服药前后对比。"); return; }
@@ -632,9 +647,10 @@ async function boot() {
     playTreatment,
     applyLayerPreset: preset => {
       if (preset === "meridian") {
-        Object.assign(layers, { skin: true, organs: true, skeleton: false, meridians: true, vessels: false, flow: true, clock: true, taiji: false });
-      } else if (preset === "holo") {
-        setVisualMode("holo");
+        setVisualMode("real");
+        Object.assign(layers, { skin: true, organs: true, skeleton: false, meridians: true, vessels: false, flow: true, clock: false, taiji: false });
+      } else if (preset === "points") {
+        setVisualMode("points");
         return;
       } else {
         setVisualMode("real");

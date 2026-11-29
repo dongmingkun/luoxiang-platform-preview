@@ -10,15 +10,22 @@ Run:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.server
+import io
+import json
 import mimetypes
-import os
 import socketserver
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = REPO / "web"
 DEFAULT_MODELS = REPO.parent / "tcm-human-model" / "web" / "assets"
+EVIDENCE_DIR = REPO / "challenge_cup" / "evidence" / "clinical_teaching_2026-11-27"
+EVIDENCE_URLS = {
+    "/data/verification/" + name: EVIDENCE_DIR / name
+    for name in ("checks.json", "regression.json", "graphics.json")
+}
 MODEL_FILES = {
     "anatomy_male.glb",
     "anatomy_female.glb",
@@ -40,6 +47,32 @@ MIME = {
 }
 
 
+def model_path(root, models, name):
+    selected = models / name
+    return selected if selected.is_file() else root / "assets" / name
+
+
+def model_status(root, models):
+    manifest = json.loads((REPO / "model_manifest.json").read_text(encoding="utf-8"))
+    entries = {}
+    for name in sorted(MODEL_FILES):
+        expected = manifest["files"]["web/assets/" + name]
+        path = model_path(root, models, name)
+        entry = {"expected": expected["sha256"], "actual": None, "status": "missing"}
+        try:
+            content = path.read_bytes()
+        except FileNotFoundError:
+            pass
+        except OSError:
+            entry["status"] = "unreadable"
+        else:
+            entry["actual"] = hashlib.sha256(content).hexdigest()
+            matches = len(content) == expected["size"] and entry["actual"] == entry["expected"]
+            entry["status"] = "verified" if matches else "mismatch"
+        entries[name] = entry
+    return {"mode": "local", "files": entries}
+
+
 class PreviewHandler(http.server.SimpleHTTPRequestHandler):
     server_version = "LuoxiangPreview/1.0"
 
@@ -50,27 +83,44 @@ class PreviewHandler(http.server.SimpleHTTPRequestHandler):
 
     def translate_path(self, path: str) -> str:
         clean = path.split("?", 1)[0].split("#", 1)[0]
+        if clean in EVIDENCE_URLS:
+            return str(EVIDENCE_URLS[clean])
         if clean.startswith("/assets/"):
             name = clean[len("/assets/"):]
             if name in MODEL_FILES:
-                local = self.root / "assets" / name
-                if local.is_file():
-                    return str(local)
-                candidate = self.models / name
-                if candidate.is_file():
-                    return str(candidate)
+                return str(model_path(self.root, self.models, name))
         return super().translate_path(path)
+
+    def send_head(self):
+        if self.path.partition("?")[0] == "/data/model-status.json":
+            body = json.dumps(model_status(self.root, self.models)).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", MIME[".json"])
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return io.BytesIO(body)
+        return super().send_head()
 
     def guess_type(self, path):
         suffix = Path(path).suffix.lower()
         return MIME.get(suffix) or mimetypes.guess_type(path)[0] or "application/octet-stream"
+
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            # A page change can cancel a model transfer before the last chunk.
+            self.close_connection = True
 
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.send_header("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
-        if self.path.endswith((".html", ".js", ".css", ".json")) or self.path == "/":
+        clean = self.path.partition("?")[0]
+        if clean == "/data/model-status.json" or clean.removeprefix("/assets/") in MODEL_FILES:
+            self.send_header("Cache-Control", "no-store")
+        elif clean.endswith((".html", ".js", ".css", ".json")) or clean == "/":
             self.send_header("Cache-Control", "no-cache")
         elif self.path.startswith("/assets/"):
             self.send_header("Cache-Control", "public, max-age=3600")
@@ -87,6 +137,7 @@ class PreviewHandler(http.server.SimpleHTTPRequestHandler):
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    request_queue_size = 64
 
     def __init__(self, addr, handler, root: Path, models: Path):
         self.root = root

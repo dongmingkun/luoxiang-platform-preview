@@ -1,0 +1,32 @@
+{
+  "base": "http://127.0.0.1:8020",
+  "checks": [
+    "Three dated visits, prior comparison, explicitly carried prescription with duplicate/allergy/current medicine checks, handoff text, native file round trip, invalid file retains current chart, confirmed local-only browser storage",
+    "Single-patient FHIR R4 excerpt with scoped encounter, patient-wide notes, retained verification statuses, multi-patient and mismatched-reference protections, original patient identifiers excluded",
+    "Clinic chart, Rx and handoff panes at 390, 718 and 1280 CSS pixels",
+    "LU9 centered and enlarged with whole-body locator; named LU5 / SI8 slide deck, back / next / replay state, male-female continuity, expand and Escape, no hint in student practice, full 361-result queue, classic lesson stages and empty search",
+    "Actual lesson shader and cursor at matched dt, reduced-motion stationary direction, only two active surface curves in selected clock step",
+    "Actual 3D workbench speed and width multipliers, retained on female model, stationary meridian phase for reduced motion"
+  ],
+  "errors": [],
+  "http": [],
+  "external": [],
+  "writes": [],
+  "browser": "158.0.4370.45",
+  "wristNormalized": [
+    0.5000000000000001,
+    0.4999999999999998
+  ],
+  "motion": {
+    "fastSlow": 4.000000000000013,
+    "wideThin": 2.8461538461538463,
+    "parts": 6,
+    "skin": "points",
+    "selected": "LU"
+  },
+  "mainMotion": {
+    "fastSlow": 4,
+    "wide": 1.85
+  },
+  "passed": true
+}

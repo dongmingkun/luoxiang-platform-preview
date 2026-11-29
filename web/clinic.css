@@ -1,0 +1,624 @@
+:root {
+  color-scheme: light;
+  --ink: #183a32;
+  --muted: #526b61;
+  --edge: #cad7cd;
+  --paper: #fffdf7;
+  --pine: #133d35;
+  --serif: "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f0f3ec;
+  color: var(--ink);
+  font-family: "Microsoft YaHei", system-ui, sans-serif;
+}
+.clinic-main {
+  width: min(1260px, 95%);
+  margin: 0 auto;
+  padding: 25px 0 50px;
+}
+.clinic-head,
+.visit-head,
+.pane-head,
+.file-tools,
+.rail-cap,
+.rail-foot,
+.chart-nav,
+.clinic-sources div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.clinic-head {
+  margin-bottom: 19px;
+}
+.back,
+.clinic-sources a {
+  color: #206553;
+  text-underline-offset: 4px;
+}
+.back {
+  font-size: 13px;
+}
+.clinic-head h1,
+.visit-head h2,
+.work-pane h3,
+.work-pane h4 {
+  font-family: var(--serif);
+  margin: 0;
+}
+.clinic-head h1 {
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.35;
+  margin: 4px 0;
+}
+.clinic-head p,
+.chart-rail p,
+.pane-note {
+  line-height: 1.65;
+  margin: 0;
+  color: var(--muted);
+}
+button,
+.open-file,
+select {
+  min-height: 38px;
+  border: 1px solid #94afa2;
+  border-radius: 7px;
+  background: #fffef8;
+  color: #1d5345;
+  padding: 7px 11px;
+  font: inherit;
+}
+button,
+.open-file {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:hover,
+.open-file:hover {
+  background: #e4f0e7;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.open-file {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+.open-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.open-file:focus-within {
+  outline: 2px solid #258675;
+  outline-offset: 3px;
+}
+.file-tools {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  font-size: 14px;
+}
+#export-case,
+#finish-edit {
+  background: var(--pine);
+  color: #fff8e8;
+}
+.clinic-layout {
+  display: grid;
+  grid-template-columns: minmax(205px, 25%) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.chart-rail,
+.chart-work,
+.clinic-sources {
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--paper);
+  min-width: 0;
+  box-shadow: 0 8px 24px #213b2b09;
+}
+.chart-rail {
+  padding: 17px;
+  position: sticky;
+  top: 8px;
+}
+.rail-cap {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+}
+.rail-cap span {
+  font: 13px system-ui;
+  color: var(--muted);
+}
+.alias {
+  margin: 15px 0;
+}
+.chart-rail label,
+.edit-grid label,
+#review-field label,
+.drug-row label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+}
+input,
+textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #abbeb1;
+  border-radius: 6px;
+  background: #fffefa;
+  color: #18392f;
+  padding: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.edit-grid select {
+  width: 100%;
+  font-size: 14px;
+}
+textarea {
+  resize: vertical;
+}
+#visit-list {
+  display: grid;
+  gap: 6px;
+  max-height: 42vh;
+  overflow: auto;
+}
+#visit-list button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-left: 3px solid #d3dcca;
+  background: #f1f4ed;
+}
+#visit-list button[aria-current="true"] {
+  border-color: #99b7a7;
+  border-left: 3px solid #a4773a;
+  background: #e0ece2;
+}
+#visit-list strong {
+  font: 650 15px system-ui;
+}
+#visit-list small {
+  font-weight: 400;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.rail-add {
+  width: 100%;
+  margin: 10px 0;
+}
+.rail-foot {
+  border-top: 1px solid var(--edge);
+  padding-top: 9px;
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 6px;
+}
+.rail-foot button {
+  font-size: 12px;
+  min-height: 33px;
+}
+.chart-rail p {
+  font-size: 12px;
+  margin-top: 9px;
+}
+.chart-work {
+  overflow: hidden;
+}
+.visit-head {
+  background: linear-gradient(110deg, #103d34, #215347);
+  border-bottom: 2px solid #bc9c62;
+  color: #f8f1dc;
+  padding: 19px 22px;
+}
+.visit-head span {
+  font-size: 13px;
+  color: #c6dfce;
+}
+.visit-head h2 {
+  font-size: clamp(23px, 3vw, 34px);
+  letter-spacing: 0.025em;
+  margin-top: 3px;
+}
+.compare-pick {
+  display: grid;
+  gap: 4px;
+}
+.compare-pick label {
+  font-size: 12px;
+  color: #d3e7d9;
+}
+.compare-pick select {
+  max-width: 205px;
+  min-height: 33px;
+  font-size: 13px;
+  padding: 4px 7px;
+}
+.chart-nav {
+  background: #edf2e9;
+  gap: 0;
+  justify-content: start;
+  border-bottom: 1px solid var(--edge);
+}
+.chart-nav button {
+  border: 0;
+  border-radius: 0;
+  padding: 11px 18px;
+  background: transparent;
+  color: #526b61;
+}
+.chart-nav button[aria-pressed="true"] {
+  color: #154c3e;
+  box-shadow: inset 0 -3px #a4773a;
+  font-weight: 750;
+  background: #f8f9f1;
+}
+.work-pane {
+  padding: 19px 22px;
+}
+.work-pane h3 {
+  font-size: 23px;
+}
+.work-pane h4 {
+  font-size: 18px;
+  margin: 16px 0 9px;
+}
+.pane-head {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.pane-head button,
+.add-herb {
+  font-size: 13px;
+}
+.pane-note {
+  font-size: 14px;
+  margin: 8px 0 13px;
+}
+.comparison {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.comparison th,
+.comparison td {
+  border-bottom: 1px solid #d9e0d7;
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: top;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.comparison thead th {
+  background: #edf1e7;
+  color: #36574b;
+  font-size: 13px;
+}
+.comparison th:first-child {
+  width: 23%;
+}
+.comparison td:last-child {
+  background: #f3f6ee;
+}
+.comparison .missing {
+  color: #637267;
+  font-size: 13px;
+}
+.chart-editor {
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  margin: 5px 0 15px;
+  background: #eef3eb;
+}
+.chart-editor h4 {
+  margin-top: 0;
+}
+.edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.work-pane details {
+  margin-top: 14px;
+}
+.work-pane details p,
+#handover-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+#handover-text {
+  line-height: 1.75;
+  font-family: inherit;
+  font-size: 14px;
+  padding: 12px 14px;
+  background: #eef3e9;
+  border-left: 3px solid #719887;
+}
+.drug-row {
+  border: 1px solid var(--edge);
+  background: #f6f7ef;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr 0.55fr 1.3fr auto;
+  gap: 7px;
+  align-items: end;
+}
+.drug-tools {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding-bottom: 2px;
+}
+.drug-tools a {
+  color: #265f4c;
+  font-size: 13px;
+}
+.drug-tools button {
+  min-height: 33px;
+  font-size: 12px;
+  padding: 4px 7px;
+}
+.add-herb {
+  margin: 0 0 15px;
+}
+.change-line {
+  display: grid;
+  grid-template-columns: 62px minmax(75px, 0.7fr) 2fr;
+  gap: 8px;
+  align-items: start;
+  line-height: 1.6;
+  border-top: 1px solid var(--edge);
+  padding: 8px 0;
+}
+.change-line small {
+  padding: 1px 6px;
+  background: #e7ede0;
+  border-radius: 3px;
+  color: #3d5848;
+  text-align: center;
+}
+.change-line.changed small {
+  background: #f4e4c4;
+  color: #75521d;
+}
+.change-line span {
+  font-size: 13px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.change-line strong {
+  overflow-wrap: anywhere;
+}
+#review-items {
+  padding-left: 22px;
+  color: #674b25;
+  line-height: 1.8;
+}
+#review-field {
+  margin: 12px 0 22px;
+}
+#clinic-status {
+  background: #e3eee4;
+  border-left: 3px solid #36745b;
+  padding: 9px 12px;
+  line-height: 1.6;
+  position: sticky;
+  bottom: 8px;
+  z-index: 2;
+  box-shadow: 0 4px 14px #22443218;
+}
+#clinic-status:empty {
+  display: none;
+}
+.clinic-sources {
+  padding: 12px 16px;
+  margin-top: 17px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.clinic-sources div {
+  flex-wrap: wrap;
+  justify-content: start;
+}
+.clinic-sources p {
+  line-height: 1.7;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(100%);
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 900px) {
+  .drug-row {
+    grid-template-columns: 1.2fr 0.8fr 0.6fr;
+  }
+  .drug-row label:nth-child(4) {
+    grid-column: span 2;
+  }
+  .drug-tools {
+    justify-content: end;
+  }
+  .chart-rail {
+    padding: 12px;
+  }
+  .work-pane {
+    padding: 15px;
+  }
+  .chart-nav button {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 730px) {
+  .clinic-main {
+    padding-top: 12px;
+    width: 95%;
+  }
+  .clinic-head {
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .clinic-layout {
+    grid-template-columns: 1fr;
+  }
+  .chart-rail {
+    position: static;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 10px;
+  }
+  .rail-cap,
+  .chart-rail .alias,
+  #visit-list,
+  .chart-rail p {
+    grid-column: 1/-1;
+  }
+  .chart-rail .alias {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    gap: 9px;
+  }
+  .alias input {
+    max-width: 72%;
+  }
+  #visit-list {
+    display: flex;
+    overflow-x: auto;
+  }
+  #visit-list button {
+    min-width: 130px;
+    max-width: 210px;
+    flex-shrink: 0;
+  }
+  .rail-add {
+    margin: 0;
+  }
+  .rail-foot {
+    border: 0;
+    padding: 0;
+  }
+  .chart-rail p {
+    margin: 0;
+  }
+  .visit-head {
+    padding: 13px;
+  }
+  .chart-nav button {
+    flex: 1;
+    font-size: 14px;
+  }
+  .comparison th,
+  .comparison td {
+    padding: 7px 4px;
+    font-size: 13px;
+  }
+  .clinic-head h1 {
+    margin: 0;
+  }
+  .file-tools button,
+  .open-file {
+    min-height: 34px;
+  }
+  .edit-grid {
+    gap: 8px;
+  }
+  .change-line {
+    grid-template-columns: 51px minmax(54px, 0.6fr) 1.8fr;
+  }
+}
+@media (max-width: 430px) {
+  .work-pane {
+    padding: 12px 10px;
+  }
+  .edit-grid {
+    grid-template-columns: 1fr;
+  }
+  .compare-pick select {
+    max-width: 142px;
+  }
+  .drug-tools {
+    flex-wrap: wrap;
+  }
+  .clinic-head p {
+    font-size: 14px;
+  }
+  .comparison th:first-child {
+    width: 22%;
+  }
+  .visit-head {
+    gap: 6px;
+  }
+}
+.compare-actions,
+.compare-actions label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.compare-actions label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.compare-actions input {
+  width: auto;
+  accent-color: #216855;
+}
+.comparison th small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: #78582b;
+}
+#review-field {
+  display: grid;
+  gap: 10px;
+}
+@media (max-width: 730px) {
+  body > .lx-topbar {
+    position: static;
+  }
+  .change-line {
+    grid-template-columns: 58px minmax(54px, 0.6fr) 1.8fr;
+  }
+  .change-line small {
+    white-space: nowrap;
+  }
+}

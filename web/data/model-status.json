@@ -1,0 +1,21 @@
+{
+  "mode": "static",
+  "files": {
+    "anatomy_male.glb": {
+      "status": "bundled",
+      "expected": "6fcde5d2c345495cc24ebe15954f7d98bf05cc40f3d7e7724c8c73172e938131"
+    },
+    "meridians.json": {
+      "status": "bundled",
+      "expected": "4919e3e77f4c6bd824eea2789c61cce9f3b82d11a140e65d8c3d059d7b4954eb"
+    },
+    "anatomy_female.glb": {
+      "status": "bundled",
+      "expected": "a662f27122db497d8ba1d3c7e3d2b632aef85c6934f8218252c657a912d84dae"
+    },
+    "meridians_female.json": {
+      "status": "bundled",
+      "expected": "503c26adca881172cc95d1d88883cb024dca16620366b2a1b704f8d3382739d6"
+    }
+  }
+}

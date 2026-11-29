@@ -1,6 +1,7 @@
 // Presentation & interactive workbench adapter for Luoxiang Jingwei 3D Studio.
 // Teaching knowledge rules, 3D scene physics, and zero-backend guarantees stay untouched.
 import { MERIDIAN_NAMES } from "./knowledge.js?v=20261107defense";
+import { mountStudioNotes } from "./studio-notes.js";
 
 const $ = id => document.getElementById(id);
 
@@ -94,6 +95,9 @@ function initStudio() {
     setNav(false);
     $('studio-menu')?.focus();
   });
+  $('studio-nav')?.addEventListener('click', event => {
+    if (event.target.closest('a')) setNav(false);
+  });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       if (document.body.classList.contains('nav-open')) {
@@ -179,7 +183,10 @@ function initStudio() {
 
   // Camera Orientation Controls with clear active states
   const camButtons = [...document.querySelectorAll('[data-camera-view]')];
+  let activeCameraView;
   function setActiveCam(which) {
+    if (which === activeCameraView) return;
+    activeCameraView = which;
     for (const b of camButtons) {
       const on = b.dataset.cameraView === which;
       b.classList.toggle('is-on', on);
@@ -190,7 +197,6 @@ function initStudio() {
     const scene = window.__tcmScene;
     if (!scene) return;
     $('btn-rotate')?.classList.remove('is-on');
-    setActiveCam(which);
     closeOrganPopover(false);
     if (typeof scene.setCameraPreset === 'function') {
       scene.setCameraPreset(which, animate);
@@ -200,6 +206,7 @@ function initStudio() {
       scene.camera.position.set(0, 1.01, which === 'back' ? -3.3 : 3.3);
       scene.controls.update();
     }
+    setActiveCam(which);
   }
   for (const button of camButtons) {
     button.addEventListener('click', () => cameraView(button.dataset.cameraView, true));
@@ -248,6 +255,7 @@ function initStudio() {
     const { key, meta } = e.detail || {};
     openOrganPopover(key, meta);
   });
+  $('canvas-wrap')?.addEventListener('tcm:meridian-select', () => closeOrganPopover());
   $('organ-popover-close')?.addEventListener('click', () => closeOrganPopover(false));
   $('organ-popover-reset')?.addEventListener('click', () => closeOrganPopover(true));
   $('organ-popover-meridian')?.addEventListener('click', () => {
@@ -411,6 +419,16 @@ function initStudio() {
   function sceneReady() {
     if (sceneBound || !window.__tcmScene) return;
     sceneBound = true;
+    const scene = window.__tcmScene;
+    mountStudioNotes($('canvas-wrap'), scene);
+    scene.controls.addEventListener('change', () => {
+      if (scene._cameraTween) return;
+      const yaw = scene.controls.getAzimuthalAngle();
+      const quarter = Math.round(yaw / (Math.PI / 2));
+      const level = Math.abs(scene.controls.getPolarAngle() - Math.PI / 2) < Math.PI / 7;
+      const nearAxis = Math.abs(yaw - quarter * Math.PI / 2) < Math.PI / 9;
+      setActiveCam(level && nearAxis ? ['front','right','back','left'][(quarter+4)%4] : null);
+    });
     cameraView('front', false);
     const ready = $('stage-ready');
     if (ready) {

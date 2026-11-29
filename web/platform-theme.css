@@ -257,6 +257,7 @@
     gap: 8px;
   }
   .lx-nav {
+    min-width: 0;
     width: 100%;
     order: 3;
     overflow-x: auto;

@@ -4,8 +4,9 @@
 
 ## 当前包含
 
-- `web/showcase.html`：演示总览入口，汇总 3D 教学、算法实训、结构图谱、阳气运行、数据推演、药材资料、教师端、研究模式与评委速览；
-- `web/lab.html`：算法与交互实训中心（十四经 42 穴骨度自动定位、82 节点五层知识图谱、本地可溯源问答联动 3D、交互式点穴考核）；
+- `web/showcase.html` 汇总三维教学、临床带教、结构图谱、阳气课堂、数据推演与评委速览。
+- `web/lab.html` 可检索 390 条备课素材，按素材或筛选结果连播。接入已核验的本机模型后可进行三维局部示教和换位复点。[验收截图与操作记录](challenge_cup/evidence/clinical_demo_2026-11-28/README.md)
+- `web/clinic.html` 可用假设病例练习历次四诊对读、方药差异核对与交接。
 - `web/index.html`：3D 教学主站，支持 `?demo=1` 标准案例演示；
 - `web/assets/`：已附带 Web 端轻量化三维资产（`anatomy_male.glb`、`anatomy_female.glb`、`meridians.json`、`meridians_female.json`，总计约 12.5 MB，基于 BodyParts3D 4.0 CC BY-SA 2.1 Japan 衍生），支持 GitHub Pages 公网直接加载完整 3D；
 - `web/structure.html`、`yangqi.html`、`dataset.html`、`herbs.html`、`teacher.html`、`research.html`、`judge.html`；
@@ -20,7 +21,8 @@
 ## 在线预览（GitHub Pages）
 
 - 演示总览：<https://dongmingkun.github.io/luoxiang-platform-preview/showcase.html>
-- 算法实训（骨度定位 / 知识图谱 / 点穴考核）：<https://dongmingkun.github.io/luoxiang-platform-preview/lab.html>
+- [临床带教台](https://dongmingkun.github.io/luoxiang-platform-preview/lab.html)
+- [复诊与方药](https://dongmingkun.github.io/luoxiang-platform-preview/clinic.html)
 - 三维教学主站：<https://dongmingkun.github.io/luoxiang-platform-preview/index.html?demo=1>
 - 阳气运行：<https://dongmingkun.github.io/luoxiang-platform-preview/yangqi.html>
 - 评委速览：<https://dongmingkun.github.io/luoxiang-platform-preview/judge.html>
@@ -44,16 +46,14 @@ python deploy/preview_server.py --port 8020 --root web
 
 ### 查看完整 3D
 
-从模型仓取以下四个文件，放到本预览包的 `web/assets/`（该目录在本包里只有 README）：
+本仓库 `web/assets/` 已内置与 `model_manifest.json` 指纹一致的四份轻量化三维资产（约 12.5 MB），无论是 GitHub Pages 公网预览还是本机离线启动均可直接加载完整 3D 与换位复点：
 
 - `anatomy_male.glb`
 - `anatomy_female.glb`
 - `meridians.json`
 - `meridians_female.json`
 
-模型仓：<https://github.com/dongmingkun/tcm-human-model>（private，需团队授权）
-
-如果模型放在同级目录，也可以：
+如需在本地覆盖使用独立模型仓（<https://github.com/dongmingkun/tcm-human-model>）的新版本，可在启动时传入 `--models-dir`：
 
 ```powershell
 python deploy/preview_server.py --port 8020 --root web `

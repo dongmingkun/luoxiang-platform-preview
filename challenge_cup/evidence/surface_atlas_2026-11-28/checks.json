@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8020",
+  "consoleErrors": [],
+  "failedResponses": [],
+  "checks": {
+    "atlas": {
+      "markers": 78,
+      "frontVisible": 42,
+      "hiddenBack": "BL23",
+      "ordinaryTap": "LU_L / LU1",
+      "touchChoices": [
+        "尺泽 LU5 · 手太阴肺经（左）",
+        "曲泽 PC3 · 手厥阴心包经（左）",
+        "少海 HT3 · 手少阴心经（左）",
+        "曲池 LI11 · 手阳明大肠经（左）"
+      ],
+      "indexLocation": "BL_R / BL23"
+    },
+    "library": {
+      "counts": {
+        "全部": 390,
+        "经穴": 361,
+        "经脉": 14,
+        "解剖": 6,
+        "对照练习": 6,
+        "经典": 3
+      },
+      "pinyin": "zu san li",
+      "code": "ST-36",
+      "sourcePage": true,
+      "applied": "ST36",
+      "narrowWidth": 390
+    },
+    "dataset": true
+  },
+  "browser": "158.0.4370.45",
+  "passed": true
+}

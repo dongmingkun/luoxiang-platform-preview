@@ -1,7 +1,7 @@
 {
   "source_repo": "https://github.com/dongmingkun/tcm-human-model",
   "source_visibility": "private",
-  "note": "模型不进入平台仓库；由队长从 GitHub 取用后手动放入 web/assets/。两仓不自动关联。",
+  "note": "Web 端轻量化三维人体与十四经曲线资产指纹（与 web/assets/ 内置文件一致，支持 GitHub Pages 与本机离线直接核验）。",
   "files": {
     "web/assets/anatomy_male.glb": {
       "target": "web/assets/anatomy_male.glb",

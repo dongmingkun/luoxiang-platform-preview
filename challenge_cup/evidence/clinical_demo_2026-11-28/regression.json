@@ -1,0 +1,259 @@
+{
+  "preview": "http://127.0.0.1:8020",
+  "browser": "158.0.4370.45",
+  "dateLocal": "2026-11-28",
+  "yangqi": {
+    "pages": {
+      "/": {
+        "390": 200,
+        "1280": 200
+      },
+      "/showcase.html": {
+        "390": 200,
+        "1280": 200
+      },
+      "/structure.html": {
+        "390": 200,
+        "1280": 200
+      },
+      "/yangqi.html": {
+        "390": 200,
+        "1280": 200
+      },
+      "/dataset.html": {
+        "390": 200,
+        "1280": 200
+      },
+      "/herbs.html": {
+        "390": 200,
+        "1280": 200
+      },
+      "/research.html": {
+        "390": 200,
+        "1280": 200
+      },
+      "/teacher.html": {
+        "390": 200,
+        "1280": 200
+      },
+      "/judge.html": {
+        "390": 200,
+        "1280": 200
+      },
+      "/lab.html": {
+        "390": 200,
+        "1280": 200
+      },
+      "/clinic.html": {
+        "390": 200,
+        "1280": 200
+      }
+    },
+    "classroom": [
+      {
+        "width": 1280,
+        "male": {
+          "sex": "male",
+          "phase": "night",
+          "organs": [
+            "Kidneys",
+            "Heart"
+          ],
+          "meridians": [],
+          "routeMeshes": 3
+        },
+        "female": {
+          "sex": "female",
+          "phase": "night",
+          "organs": [
+            "Kidneys",
+            "Heart"
+          ],
+          "meridians": [],
+          "routeMeshes": 3
+        },
+        "verified": [
+          "wrong and correct feedback",
+          "map and 3D sync",
+          "stomach descent",
+          "five corrected period mappings",
+          "continuous playback",
+          "no horizontal overflow"
+        ]
+      },
+      {
+        "width": 390,
+        "male": {
+          "sex": "male",
+          "phase": "night",
+          "organs": [
+            "Kidneys",
+            "Heart"
+          ],
+          "meridians": [],
+          "routeMeshes": 3
+        },
+        "female": {
+          "sex": "female",
+          "phase": "night",
+          "organs": [
+            "Kidneys",
+            "Heart"
+          ],
+          "meridians": [],
+          "routeMeshes": 3
+        },
+        "verified": [
+          "wrong and correct feedback",
+          "map and 3D sync",
+          "stomach descent",
+          "five corrected period mappings",
+          "continuous playback",
+          "no horizontal overflow"
+        ]
+      }
+    ],
+    "degraded": "Unreadable GLB: source, relations and quiz available",
+    "errors": [],
+    "http": [],
+    "external": [],
+    "writes": []
+  },
+  "clinicalTeaching": {
+    "checks": [
+      "1280px: 3D surface pick, hidden reference, randomized organ identification and review, source sequence, recomputed relative distance, lesson round trip, mismatched and invalid files, duplicate import, paired time observations",
+      "390px: 3D surface pick, hidden reference, randomized organ identification and review, source sequence, recomputed relative distance, lesson round trip, mismatched and invalid files, duplicate import, paired time observations",
+      "unavailable uses reading-only fallback without a spatial record",
+      "changed-bytes uses reading-only fallback without a spatial record"
+    ],
+    "viewports": {
+      "390": {
+        "height": 844,
+        "availableAfterNavigationMs": 751,
+        "softwareRafMs": {
+          "samples": 30,
+          "median": 50,
+          "p95": 66.8
+        },
+        "examInput": "foot-kidney"
+      },
+      "1280": {
+        "height": 800,
+        "availableAfterNavigationMs": 1449,
+        "softwareRafMs": {
+          "samples": 30,
+          "median": 66.7,
+          "p95": 83.4
+        },
+        "examInput": "heart-lung"
+      }
+    },
+    "errors": [],
+    "http": [],
+    "writes": []
+  },
+  "surfaceAtlas": {
+    "atlas": {
+      "markers": 78,
+      "frontVisible": 42,
+      "hiddenBack": "BL23",
+      "ordinaryTap": "LU_L / LU1",
+      "touchChoices": [
+        "尺泽 LU5 · 手太阴肺经（左）",
+        "曲泽 PC3 · 手厥阴心包经（左）",
+        "少海 HT3 · 手少阴心经（左）",
+        "曲池 LI11 · 手阳明大肠经（左）"
+      ],
+      "indexLocation": "BL_R / BL23"
+    },
+    "library": {
+      "counts": {
+        "全部": 390,
+        "经穴": 361,
+        "经脉": 14,
+        "解剖": 6,
+        "对照练习": 6,
+        "经典": 3
+      },
+      "pinyin": "zu san li",
+      "code": "ST-36",
+      "sourcePage": true,
+      "applied": "ST36",
+      "narrowWidth": 390
+    },
+    "dataset": true,
+    "errors": [],
+    "http": []
+  },
+  "femaleModel": {
+    "pages": [
+      "index",
+      "structure",
+      "dataset",
+      "yangqi",
+      "lab"
+    ],
+    "files": [
+      "anatomy_female.glb",
+      "anatomy_male.glb",
+      "meridians.json",
+      "meridians_female.json"
+    ],
+    "errors": [],
+    "http": []
+  },
+  "studio": {
+    "checks": [
+      "new studio shell is used",
+      "live WebGL canvas is mounted in the stage",
+      "model resting view is stable",
+      "demo still hides free symptoms",
+      "four standard cases remain available",
+      "bilateral organ callouts have zero overlap",
+      "clicking organ callout opens quick-inspect popover",
+      "organ popover reset closes cleanly",
+      "camera back view shows active state",
+      "camera front view shows active state",
+      "case behavior preserved kidneyYang",
+      "case behavior preserved liverStag",
+      "case behavior preserved yinDef",
+      "case behavior preserved spleenDef",
+      "compare button opens before/after HUD with active state",
+      "compare HUD closes cleanly",
+      "simulation tab has original controls",
+      "original slider updates stage proxy",
+      "stage slider dispatches original teaching state",
+      "stage play proxies actual player",
+      "stage pause proxies actual player",
+      "layers tab reveals anatomy and flow toggles",
+      "original layer button works",
+      "point distribution view",
+      "female model toggle preserved",
+      "tab keyboard navigation is functional",
+      "no horizontal overflow 1920",
+      "usable real 3D viewport 1920",
+      "no horizontal overflow 1440",
+      "usable real 3D viewport 1440",
+      "no horizontal overflow 1280",
+      "usable real 3D viewport 1280",
+      "no horizontal overflow 768",
+      "usable real 3D viewport 768",
+      "mobile sidebar stays closed on resize 768",
+      "no horizontal overflow 390",
+      "usable real 3D viewport 390",
+      "mobile sidebar stays closed on resize 390",
+      "mobile navigation opens",
+      "mobile navigation closes with keyboard",
+      "reset disables both teaching timelines",
+      "ordinary mode retains original symptom controls",
+      "no UI state is persisted or uploaded",
+      "showcase remains reachable",
+      "no console or page errors",
+      "no failed or external requests"
+    ],
+    "errors": [],
+    "http": [],
+    "external": [],
+    "writes": []
+  }
+}
