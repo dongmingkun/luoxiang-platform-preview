@@ -343,26 +343,61 @@ function initCosmosGraph() {
     }
     ctx.globalAlpha = 1;
 
-    // 2. 绘制极细天球经纬轨道环（居中环绕，极度克制优雅）
+    // 2. 绘制东方古天文「浑天仪 · 十二地支星轨」（古铜鎏金细线 + 缓慢自转时辰刻度）
     const cx = w * 0.5 - smoothMouse.nx * 10;
     const cy = h * 0.49 - smoothMouse.ny * 8;
-    const baseR = Math.min(w, h) * 0.37;
+    const baseR = Math.min(w, h) * 0.36;
+    const outerR = baseR * 1.24;
+    const shichen = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
 
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.strokeStyle = "rgba(186, 214, 242, 0.075)";
+
+    // 内环细古铜线
+    ctx.strokeStyle = "rgba(226, 192, 125, 0.14)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(0, 0, baseR, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = "rgba(94, 234, 212, 0.09)";
-    ctx.setLineDash([4, 10]);
-    ctx.rotate(reduceMotion ? 0 : t * 0.045);
+    // 淡青玉八卦八方位微刻度线
+    ctx.strokeStyle = "rgba(107, 214, 188, 0.12)";
+    for (let k = 0; k < 12; k++) {
+      const ang = (k / 12) * Math.PI * 2 + (reduceMotion ? 0 : t * 0.02);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * (baseR - 6), Math.sin(ang) * (baseR - 6));
+      ctx.lineTo(Math.cos(ang) * (baseR + 6), Math.sin(ang) * (baseR + 6));
+      ctx.stroke();
+    }
+
+    // 外环旋转星轨与十二地支篆韵时辰字
+    ctx.save();
+    const rot = reduceMotion ? 0 : t * 0.028;
+    ctx.rotate(rot);
+    ctx.strokeStyle = "rgba(226, 192, 125, 0.16)";
+    ctx.setLineDash([5, 11]);
     ctx.beginPath();
-    ctx.arc(0, 0, baseR * 1.24, 0, Math.PI * 2);
+    ctx.arc(0, 0, outerR, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
+
+    if (w >= 760) {
+      ctx.font = '600 11.5px "Songti SC", "STSong", "SimSun", serif';
+      ctx.fillStyle = "rgba(226, 192, 125, 0.32)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let k = 0; k < 12; k++) {
+        const ang = (k / 12) * Math.PI * 2 - Math.PI / 2;
+        const tx = Math.cos(ang) * (outerR + 15);
+        const ty = Math.sin(ang) * (outerR + 15);
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.rotate(-rot);
+        ctx.fillText(shichen[k], 0, 0);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
     ctx.restore();
 
     // 3. 更新中医知识星点弹性物理位置
