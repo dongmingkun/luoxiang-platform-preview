@@ -4,19 +4,26 @@
 
 ## 当前包含
 
-- `web/showcase.html`：新的演示总览/大屏入口，汇总 3D 教学、结构图谱、药材资料、教师端、研究模式；
-- `web/index.html`：3D 教学主站，支持 `?demo=1` 答辩模式与 `?demo=1&case=kidneyYang` 指定标准案例；
-- `web/teacher.html`：教师端，标准案例、方剂教学表、本机演示记录与 JSON/CSV 导出；
-- `web/herbs.html`：中草药资料只读检索（目录约 6.6MB；不含原始 100MB 数据）；
-- `web/structure.html`、`yangqi.html`、`dataset.html`、`research.html`、`judge.html`；
-- `deploy/`：本机静态预览服务与启动脚本；
-- `challenge_cup/award/`、`work-orders/`：答辩与工单材料。
+- `web/showcase.html`：演示总览入口，汇总 3D 教学、算法实训、结构图谱、阳气运行、数据推演、药材资料、教师端、研究模式与评委速览；
+- `web/lab.html`：算法与交互实训中心（十四经 42 穴骨度自动定位、82 节点五层知识图谱、本地可溯源问答联动 3D、交互式点穴考核）；
+- `web/index.html`：3D 教学主站，支持 `?demo=1` 标准案例演示；
+- `web/assets/`：已附带 Web 端轻量化三维资产（`anatomy_male.glb`、`anatomy_female.glb`、`meridians.json`、`meridians_female.json`，总计约 12.5 MB，基于 BodyParts3D 4.0 CC BY-SA 2.1 Japan 衍生），支持 GitHub Pages 公网直接加载完整 3D；
+- `web/structure.html`、`yangqi.html`、`dataset.html`、`herbs.html`、`teacher.html`、`research.html`、`judge.html`；
+- `deploy/`：本机静态预览服务与离线启动脚本。
 
 ## 不包含
 
-- **不包含人体模型**：`.glb/.fbx/.blend/.3dm` 均未放入；平台仓与模型仓仍分离。
-- **不包含中草药原始 50,854 条 JSON/CSV**：只附带页面使用的 `web/data/herbs/catalog.json`，避免把 100MB 原始数据再分发。
+- **不包含原始工程源文件**：`.fbx/.blend/.3dm` 等重型建模工程文件仍留在独立建模仓。
+- **不包含中草药原始 50,854 条大体积 JSON/CSV**：只附带页面使用的 `web/data/herbs/catalog.json`，避免分发 100MB 原始数据。
 - 不包含真实病例、研究原始数据或受试者信息。
+
+## 在线预览（GitHub Pages）
+
+- 演示总览：<https://dongmingkun.github.io/luoxiang-platform-preview/showcase.html>
+- 算法实训（骨度定位 / 知识图谱 / 点穴考核）：<https://dongmingkun.github.io/luoxiang-platform-preview/lab.html>
+- 三维教学主站：<https://dongmingkun.github.io/luoxiang-platform-preview/index.html?demo=1>
+- 阳气运行：<https://dongmingkun.github.io/luoxiang-platform-preview/yangqi.html>
+- 评委速览：<https://dongmingkun.github.io/luoxiang-platform-preview/judge.html>
 
 ## 本地打开
 

@@ -1,15 +1,10 @@
-# Human models never enter the platform repo
-*.glb
+# Raw DCC authoring models stay out of preview repo; web-ready GLB + meridian JSON are included for online 3D preview
 *.fbx
 *.blend
 *.3dm
-meridians*.json
 meridians*.json.meta
-web/assets/*.glb
 web/assets/*.fbx
 web/assets/*.blend
-web/assets/meridians.json
-web/assets/meridians_female.json
 unity/TCMYinYang/Assets/Resources/Models/
 /unity/**/Models/
 blender/
