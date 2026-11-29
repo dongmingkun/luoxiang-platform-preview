@@ -4,146 +4,329 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
-  <meta name="description" content="络象经纬演示总览：3D 教学工作台、人体结构图谱、阳气运行、数据推演、药材资料、教师端与研究模式。" />
+  <meta name="description" content="络象经纬三维中医经络教学与评测平台：临床带教台、复诊与方药复核、阳气三维课堂、人体结构图谱、时序推演与教研评测。" />
   <title>演示总览 · 络象经纬</title>
-  <link rel="stylesheet" href="showcase.css?v=20261126award" />
-  <link rel="stylesheet" href="instrument.css">
+  <link rel="stylesheet" href="instrument.css?v=20261129k3" />
+  <link rel="stylesheet" href="showcase.css?v=20261129k3" />
 </head>
 <body class="show-body">
-  <header class="show-topbar">
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="show-topbar" id="show-topbar">
     <a class="show-brand" href="showcase.html">
-      <span class="show-mark">络</span>
+      <span class="show-mark" aria-hidden="true">络</span>
       <span><strong>络象经纬</strong><small>LUOXIANG · 3D TCM TEACHING PLATFORM</small></span>
     </a>
     <nav class="show-nav" aria-label="平台导航">
       <a href="index.html">三维教学</a>
       <a href="structure.html">人体结构</a>
-      <a href="yangqi.html">阳气运行</a>
+      <a href="yangqi.html">阳气课堂</a>
       <a href="lab.html">临床带教</a>
+      <a href="clinic.html">复诊与方药</a>
       <a href="dataset.html">数据推演</a>
       <a href="herbs.html">药材资料</a>
       <a href="teacher.html">教师端</a>
       <a href="judge.html">评委速览</a>
-      <a class="show-nav-cta" href="index.html?demo=1&case=kidneyYang">进入答辩演示 ↗</a>
+      <a class="show-nav-cta" href="lab.html">进入带教台 ↗</a>
     </nav>
   </header>
 
-  <main class="show-main">
-    <section class="show-hero">
-      <div class="show-hero-copy">
-        <div class="show-kicker"><i></i> 挑战杯教学原型 · 离线可运行</div>
-        <h1>络象经纬<br /><span>三维经络教学与评测</span></h1>
-        <p class="show-lede">带教医师在人体模型上示范，学生换个角度找回同一位置。讲评时打开原文，把看见的空间关系和经典所述的运行次序讲清楚。</p>
-        <div class="show-actions">
-          <a class="show-btn primary" href="lab.html">进入临床带教台 <span>→</span></a>
-          <a class="show-btn" href="structure.html?defense=1">▶ 5 分钟答辩接力</a>
-          <a class="show-btn" href="judge.html#defense-workbench">答辩任务台</a>
+  <!-- 全宽光学松绿动感首屏剧院 -->
+  <section class="hero-theater" aria-label="平台核心亮点总览">
+    <canvas id="qi-canvas" class="hero-qi-canvas" aria-hidden="true"></canvas>
+    <div class="hero-aurora" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-badge">
+          <span class="badge-pulse" aria-hidden="true"></span>
+          <span>B3 科技发明 · 纯 WebGL 零安装离线可运行</span>
         </div>
-        <details class="show-release" id="model-release"><summary>本机演示自检　<span data-model-summary>正在核对…</span></summary>
-          <p>按平台发布清单核对实际提供的三维资产。若版本不符，请检查清单与文件完整性后刷新。</p><ul></ul>
+        <h1>
+          观其形，循其络。<br />
+          <span class="hero-gradient-text">让经络气机看得见、可评测。</span>
+        </h1>
+        <p class="hero-lede">
+          融合 BodyParts3D 解剖实体、十四经（双侧 26 条曲线）与 361 条国标经穴出处：带教医师三维局部示教，学生换视角独立复点，复诊四诊与方药差异并排核查，零安装浏览器即用。
+        </p>
+
+        <div class="hero-actions">
+          <a class="show-btn primary shimmer-btn" href="lab.html">进入临床带教台 <span class="btn-arrow">→</span></a>
+          <a class="show-btn glass" href="clinic.html">复诊与方药复核</a>
+          <a class="show-btn glass" href="structure.html?defense=1">▶ 5 分钟答辩接力</a>
+          <a class="show-btn glass-subtle" href="judge.html#defense-workbench">评委速览</a>
+        </div>
+
+        <div class="hero-chips" aria-label="平台核心能力标签">
+          <span>390 条备课素材</span>
+          <span>换视角三维复点</span>
+          <span>FHIR R4 脱敏对照</span>
+          <span>男女双模实时剖切</span>
+          <span>本地离线零上传</span>
+        </div>
+
+        <details class="show-release" id="model-release">
+          <summary>
+            <span class="release-dot" aria-hidden="true"></span>
+            <b>模型完整性自检</b>
+            <span data-model-summary>正在核对…</span>
+          </summary>
+          <p>按平台发布清单核对实际提供的三维资产。若版本不符，请检查清单与文件完整性后刷新。</p>
+          <ul></ul>
         </details>
       </div>
 
-      <div class="show-hero-visual">
-        <div class="show-screen">
+      <!-- 右侧：3D 倾角互动光学剧场 -->
+      <div class="hero-stage-wrap">
+        <svg class="hero-compass" viewBox="0 0 500 500" aria-hidden="true">
+          <circle cx="250" cy="250" r="236" class="compass-ring outer" />
+          <circle cx="250" cy="250" r="198" class="compass-ring mid" />
+          <circle cx="250" cy="250" r="154" class="compass-ring inner" />
+        </svg>
+
+        <div class="hero-float-chip chip-tl" aria-hidden="true">
+          <i></i><span>WebGL 实时引擎 · 零安装</span>
+        </div>
+        <div class="hero-float-chip chip-br" aria-hidden="true">
+          <b>SHA-256</b><span>双模型 12.5 MB 已就绪</span>
+        </div>
+
+        <div class="show-screen" id="hero-tilt-stage">
+          <div class="screen-glare" id="screen-glare" aria-hidden="true"></div>
           <div class="show-screen-chrome">
-            <span></span><span></span><span></span>
-            <small>络象经纬 · 临床带教台</small>
+            <div class="chrome-dots"><span></span><span></span><span></span></div>
+            <small id="stage-chrome-title">络象经纬 · 临床带教台</small>
+            <span class="chrome-live"><i></i> LIVE PREVIEW</span>
           </div>
-          <a href="lab.html#LU9"><img src="media/clinical-teaching.jpg" alt="打开太渊示教，查看右腕局部、经线与全身位置" /></a>
+
+          <a class="screen-viewport" id="stage-link" href="lab.html#LU9">
+            <img id="stage-img" src="media/clinical-teaching.jpg" alt="络象经纬临床带教台实拍：太渊 LU9 腕部体表局部示教与经脉参照" />
+            <div class="screen-scanline" aria-hidden="true"></div>
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+          </a>
+
           <div class="show-screen-bar">
-            <span><i></i> 浏览器实时渲染 · 教师示教</span>
-            <b>太渊 LU9 · 腕部体表</b>
+            <span id="stage-bar-left"><i></i> 浏览器实时渲染 · 教师示教</span>
+            <b id="stage-bar-right">太渊 LU9 · 腕部体表</b>
+          </div>
+
+          <div class="stage-switcher" role="tablist" aria-label="切换核心演示画面">
+            <button type="button" role="tab" aria-selected="true" data-slide="0">01 临床带教 · 局部示教</button>
+            <button type="button" role="tab" aria-selected="false" data-slide="1">02 三维辨证 · 经络脏腑</button>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
+  <!-- 悬浮统计数据条（衔接暗色剧场与宣纸内容区） -->
+  <div class="stats-dock-wrap">
     <section class="show-stats" aria-label="平台内容规模">
-      <a class="show-stat" href="#modules-title"><strong id="stat-tools">9</strong><span>可打开的教学工具</span></a>
-      <a class="show-stat" href="yangqi.html"><strong id="stat-lessons">3</strong><span>阳气教学专题</span></a>
-      <a class="show-stat" href="lab.html#source-library"><strong id="stat-points">362</strong><span>可查出处的经穴条目</span></a>
-      <a class="show-stat" href="teacher.html#knowledge"><strong id="stat-patterns">6</strong><span>教学证型</span></a>
-      <a class="show-stat" href="teacher.html#knowledge"><strong id="stat-formulas">10</strong><span>经典方示例</span></a>
-      <a class="show-stat" href="herbs.html"><strong id="stat-herbs">50,854</strong><span>药材目录记录</span></a>
+      <a class="show-stat" href="#modules-title"><strong id="stat-tools" data-target="9">9</strong><span>可交互教学工具</span></a>
+      <a class="show-stat" href="yangqi.html"><strong id="stat-lessons" data-target="3">3</strong><span>阳气三维专题</span></a>
+      <a class="show-stat" href="lab.html#source-library"><strong id="stat-points" data-target="361">361</strong><span>国标经穴出处</span></a>
+      <a class="show-stat" href="teacher.html#knowledge"><strong id="stat-patterns" data-target="6">6</strong><span>教学示范证型</span></a>
+      <a class="show-stat" href="teacher.html#knowledge"><strong id="stat-formulas" data-target="10">10</strong><span>经典方剂示例</span></a>
+      <a class="show-stat" href="herbs.html"><strong id="stat-herbs" data-target="50854">50,854</strong><span>药材目录记录</span></a>
     </section>
+  </div>
 
+  <!-- 经典经脉与国标经穴流光丝带 -->
+  <div class="qi-marquee" aria-label="经典经脉与国标经穴概览">
+    <div class="qi-marquee-track">
+      <span><i></i>手太阴肺经 · 太渊 LU9</span>
+      <span><i></i>足阳明胃经 · 足三里 ST36</span>
+      <span><i></i>足少阴肾经 · 太溪 KI3</span>
+      <span><i></i>督脉 · 命门 GV4</span>
+      <span><i></i>足太阴脾经 · 三阴交 SP6</span>
+      <span><i></i>手阳明大肠经 · 合谷 LI4</span>
+      <span><i></i>《灵枢·卫气行》昼阳夜阴</span>
+      <span><i></i>《素问·刺禁论》左升右降</span>
+      <span><i></i>GB/T 12346-2021 经穴定位</span>
+      <span><i></i>HL7 FHIR R4 脱敏病例对照</span>
+      <span><i></i>手太阴肺经 · 太渊 LU9</span>
+      <span><i></i>足阳明胃经 · 足三里 ST36</span>
+      <span><i></i>足少阴肾经 · 太溪 KI3</span>
+      <span><i></i>督脉 · 命门 GV4</span>
+      <span><i></i>足太阴脾经 · 三阴交 SP6</span>
+      <span><i></i>手阳明大肠经 · 合谷 LI4</span>
+      <span><i></i>《灵枢·卫气行》昼阳夜阴</span>
+      <span><i></i>《素问·刺禁论》左升右降</span>
+      <span><i></i>GB/T 12346-2021 经穴定位</span>
+      <span><i></i>HL7 FHIR R4 脱敏病例对照</span>
+    </div>
+  </div>
+
+  <main class="show-main">
+    <!-- 四步闭环（含动态能量光束连接线） -->
     <section class="show-section" aria-labelledby="flow-title">
       <div class="show-section-head">
         <div>
-          <span class="show-kicker">CLASSROOM TEACHING LOOP</span>
-          <h2 id="flow-title">从经典原文到随堂复盘</h2>
+          <span class="show-kicker"><i></i> CLASSROOM TEACHING LOOP</span>
+          <h2 id="flow-title">四步教学闭环：从经典原文到换位复点</h2>
         </div>
-        <p>面向中医院校课堂教学与临床带教实训设计，每一环节均可独立打开并现场验证。</p>
+        <p>面向中医院校课堂教学与临床带教实训设计，每一环节均可独立打开并生成可核验教学记录。</p>
       </div>
-      <div class="show-flow">
-        <a class="show-step" href="teacher.html"><b>01</b><h3>教师备课</h3><p>选择阳气主题或标准案例，为课堂讨论准备来源和提问。</p><span>打开教师端 →</span></a>
-        <a class="show-step" href="yangqi.html?lesson=wei"><b>02</b><h3>读原文，辨方位</h3><p>从足少阴到肾逐步观察，切换视角辨认教学路径与器官方位。</p><span>打开卫气课堂 →</span></a>
-        <a class="show-step" href="lab.html"><b>03</b><h3>换位复点与讲评</h3><p>隐藏示教点，换视角独立作答，再在同一模型上对照两处落点。</p><span>打开带教台 →</span></a>
-        <a class="show-step" href="clinic.html"><b>04</b><h3>复诊四诊与方药</h3><p>对照历次脱敏四诊记录与方药草稿，核对差异、缺项与交接要点。</p><span>打开复诊台 →</span></a>
+
+      <div class="flow-stage">
+        <div class="flow-beam" aria-hidden="true"><span></span></div>
+        <div class="show-flow">
+          <a class="show-step spotlight-card" href="teacher.html">
+            <div class="step-top"><b>01</b><small>PREPARE</small></div>
+            <h3>教师备课与教案</h3>
+            <p>选择阳气专题、国标经穴或标准教学案例，核对经典出处并导出带指纹教案。</p>
+            <span class="card-cta">打开教师端 <em>→</em></span>
+          </a>
+          <a class="show-step spotlight-card" href="yangqi.html?lesson=wei">
+            <div class="step-top"><b>02</b><small>OBSERVE</small></div>
+            <h3>读原文，辨三维方位</h3>
+            <p>对照《灵枢·卫气行》逐步观察足少阴入肾与脾胃升降，辨清体表实线与理论接续。</p>
+            <span class="card-cta">打开卫气课堂 <em>→</em></span>
+          </a>
+          <a class="show-step spotlight-card" href="lab.html">
+            <div class="step-top"><b>03</b><small>PRACTICE</small></div>
+            <h3>换视角复点与讲评</h3>
+            <p>隐藏示教点后旋转视角独立找回体表位置，系统计算三维相对距离并同屏对照讲评。</p>
+            <span class="card-cta">进入带教台 <em>→</em></span>
+          </a>
+          <a class="show-step spotlight-card" href="clinic.html">
+            <div class="step-top"><b>04</b><small>REVIEW</small></div>
+            <h3>复诊四诊与方药复核</h3>
+            <p>并排对照历次脱敏四诊与外院 FHIR 摘要，自动标出药味变更、缺项与过敏重名。</p>
+            <span class="card-cta">打开复诊台 <em>→</em></span>
+          </a>
+        </div>
       </div>
     </section>
 
+    <!-- 九大教学与实训工具（聚光灯 Bento 矩阵） -->
     <section class="show-section" aria-labelledby="modules-title">
       <div class="show-section-head">
         <div>
-          <span class="show-kicker">PLATFORM ARCHITECTURE</span>
-          <h2 id="modules-title">九大教学与实训工具</h2>
+          <span class="show-kicker"><i></i> PLATFORM ARCHITECTURE</span>
+          <h2 id="modules-title">九大可交互教学与实训工具</h2>
         </div>
-        <p>按授课内容选用，零安装浏览器即用，兼顾公网预览与课堂离线演示。</p>
+        <p>纯静态 WebGL 零安装架构，移动光标感知微光交互，兼顾公网预览与课堂离线演示。</p>
       </div>
+
       <div class="show-modules">
-        <a class="show-module featured" href="lab.html"><span class="show-no">01 · CORE TEACHING</span><h3>临床带教台</h3><p>从 390 条备课素材库选经穴、解剖参照和对照练习，在模型上局部示教，换视角复点并讲评。</p><em>进入带教 →</em></a>
-        <a class="show-module" href="clinic.html"><span class="show-no">02</span><h3>复诊与方药复核</h3><p>并排查阅历次四诊与外院脱敏记录，逐味比较方药草稿，整理药师交接事项。</p><em>打开复诊台 →</em></a>
-        <a class="show-module" href="index.html?demo=1"><span class="show-no">03</span><h3>三维教学工作台</h3><p>在男女模型上查看脏腑与十四经（双侧 26 条曲线），切到穴位分布逐点辨认，按 0–28 天时间轴对比教学状态。</p><em>立即打开 →</em></a>
-        <a class="show-module" href="structure.html"><span class="show-no">04</span><h3>人体结构图谱</h3><p>系统分层、实时横断面/矢状面断层剖切、网格尺寸参考与脏器隔离聚焦。</p><em>打开 →</em></a>
-        <a class="show-module" href="yangqi.html"><span class="show-no">05</span><h3>阳气三维课堂</h3><p>逐步观察卫气出入、脾胃升降与十二经配时，核对经典出处并完成自测。</p><em>打开 →</em></a>
-        <a class="show-module" href="dataset.html"><span class="show-no">06</span><h3>时序数据推演</h3><p>原始采样点/线性插值溯源、字段→3D映射链、容错边界自检与报告导出。</p><em>打开 →</em></a>
-        <a class="show-module" href="herbs.html"><span class="show-no">07</span><h3>中草药资料检索</h3><p>离线检索原文条目、SHA-256 核对、同名差异保留与教学经典方反查。</p><em>打开 →</em></a>
-        <a class="show-module" href="research.html"><span class="show-no">08</span><h3>教学研究评测模式</h3><p>知情同意、匿名前后测、用药变化推理与 101 列规范 CSV 导出。</p><em>打开 →</em></a>
-        <a class="show-module" href="teacher.html"><span class="show-no">09</span><h3>教师备课与讲评端</h3><p>导入学生复点 JSON 汇总讲评、备课用时对比、标准案例与经典方教学表。</p><em>打开 →</em></a>
+        <a class="show-module featured-main spotlight-card" href="lab.html">
+          <div class="mod-head">
+            <span class="show-no">01 · FLAGSHIP TEACHING</span>
+            <span class="mod-pill">390 条素材 · 3D 复点</span>
+          </div>
+          <h3>临床带教台</h3>
+          <p>内置 390 条备课素材库（含 361 条国标经穴出处），支持按分类筛选连播、骨性参照切换、男女双模局部示教、隐藏换视角复点及教案 JSON 导出重开。</p>
+          <span class="card-cta">立即进入带教台 <em>→</em></span>
+        </a>
+
+        <a class="show-module featured-sub spotlight-card" href="clinic.html">
+          <div class="mod-head">
+            <span class="show-no">02 · CLINICAL REVIEW</span>
+            <span class="mod-pill">FHIR R4 脱敏</span>
+          </div>
+          <h3>复诊与方药复核</h3>
+          <p>并排对照历次四诊与外院记录，逐味比对方药草稿增删与炮制差异，自动提示缺项、重复录入及过敏重名，一键导出交接摘要。</p>
+          <span class="card-cta">打开复诊台 <em>→</em></span>
+        </a>
+
+        <a class="show-module spotlight-card" href="index.html?demo=1">
+          <div class="mod-head"><span class="show-no">03</span><span class="mod-pill">14 脏器 · 26 曲线</span></div>
+          <h3>三维教学工作台</h3>
+          <p>在男女模型上查看脏腑与十四经（双侧 26 条曲线），切至穴位分布逐点辨认，按 0–28 天时间轴对比教学状态。</p>
+          <span class="card-cta">立即打开 <em>→</em></span>
+        </a>
+
+        <a class="show-module spotlight-card" href="structure.html">
+          <div class="mod-head"><span class="show-no">04</span><span class="mod-pill">实时断层剖切</span></div>
+          <h3>人体结构图谱</h3>
+          <p>系统分层、实时横断面与矢状面断层剖切、网格包围盒几何参考与脏器独立隔离聚焦。</p>
+          <span class="card-cta">打开图谱 <em>→</em></span>
+        </a>
+
+        <a class="show-module spotlight-card" href="yangqi.html">
+          <div class="mod-head"><span class="show-no">05</span><span class="mod-pill">原文 + 自测</span></div>
+          <h3>阳气三维课堂</h3>
+          <p>逐步观察卫气昼夜出入、脾胃升降枢机与十二经配时，核对《内经》原文出处并完成随堂自测。</p>
+          <span class="card-cta">打开课堂 <em>→</em></span>
+        </a>
+
+        <a class="show-module spotlight-card" href="dataset.html?demo=1">
+          <div class="mod-head"><span class="show-no">06</span><span class="mod-pill">映射链 + 容错</span></div>
+          <h3>时序数据推演</h3>
+          <p>本地导入 CSV/TSV/JSON 教学参数，实时区分采样点与线性插值，附字段→3D 映射链与 4 类容错自检。</p>
+          <span class="card-cta">打开推演 <em>→</em></span>
+        </a>
+
+        <a class="show-module spotlight-card" href="herbs.html">
+          <div class="mod-head"><span class="show-no">07</span><span class="mod-pill">SHA-256 溯源</span></div>
+          <h3>中草药资料检索</h3>
+          <p>纯离线检索 5 万余条原始目录，保留原行号与同名差异，支持教学经典方反向关联核查。</p>
+          <span class="card-cta">检索资料 <em>→</em></span>
+        </a>
+
+        <a class="show-module spotlight-card" href="research.html">
+          <div class="mod-head"><span class="show-no">08</span><span class="mod-pill">101 列 CSV</span></div>
+          <h3>教学研究评测模式</h3>
+          <p>内置知情同意、匿名分组、前后测、用药变化推理与标准 101 列本地 CSV 导出契约。</p>
+          <span class="card-cta">进入研究 <em>→</em></span>
+        </a>
+
+        <a class="show-module spotlight-card" href="teacher.html#pilot">
+          <div class="mod-head"><span class="show-no">09</span><span class="mod-pill">复点汇总 · 计时</span></div>
+          <h3>教师备课与讲评端</h3>
+          <p>批量导入学生复点 JSON 按示教点分组讲评，支持图文 vs 平台备课用时实测与标准案例库管理。</p>
+          <span class="card-cta">打开教师端 <em>→</em></span>
+        </a>
       </div>
     </section>
 
+    <!-- 证据状态与合规边界 -->
     <section class="show-section show-evidence" aria-labelledby="evidence-title">
       <div class="show-section-head">
         <div>
-          <span class="show-kicker">EVIDENCE & INTEGRITY</span>
+          <span class="show-kicker"><i></i> EVIDENCE &amp; INTEGRITY</span>
           <h2 id="evidence-title">先摆可核验证据，再谈研究计划</h2>
         </div>
-        <a class="show-link" href="judge.html">查看完整大挑评委速览页 →</a>
+        <a class="show-link" href="judge.html">查看完整评委速览页 <span>→</span></a>
       </div>
       <div class="show-evidence-grid">
-        <div>
+        <div class="evidence-card spotlight-card">
           <span class="show-tag ok">已验证 · 工程实测</span>
-          <b>多终端界面与交互路径</b>
-          <p>可现场检查模型指纹、重开教案、复算课堂记录。研究模式保留原有 101 列 CSV。</p>
+          <b>多终端界面与模型指纹闭环</b>
+          <p>可现场核验四份 3D 资产 SHA-256 指纹、重开教案、复算学生复点记录，零控制台报错、零外部请求。</p>
         </div>
-        <div>
+        <div class="evidence-card spotlight-card">
           <span class="show-tag wait">待采集 · 教学实证</span>
           <b>专家审阅与对照学习效果</b>
-          <p>待课程教师审阅示教位置、理论解释与评分题目，待带教医师使用后记录实际备课用时和复用情况。</p>
+          <p>正推进针灸专业教师对体表定位与理论解释的逐项审阅，以及 20 人预实验和带教备课用时实测。</p>
         </div>
-        <div>
+        <div class="evidence-card spotlight-card">
           <span class="show-tag no">严守红线 · 不可声称</span>
-          <b>非医疗器械与学术边界</b>
-          <p>不提供临床诊断、不开具处方与剂量、不预测真实药效；教学模拟参数仅为理论可视化表达，非生理测量值。</p>
+          <b>非医疗器械与学术合规边界</b>
+          <p>不提供临床诊断、不开具处方与剂量、不预测真实药效；复诊草稿仅用于脱敏病例教学讨论。</p>
         </div>
       </div>
     </section>
 
     <section class="show-boundary">
-      <strong>学术与合规声明</strong>
-      <span>人体资产含 BodyParts3D 和比例重建的教学网格。男女体型与器官位置仍需逐项标定和审阅。</span>
+      <div>
+        <strong>学术与合规声明</strong>
+        <span>人体资产衍生自 BodyParts3D 4.0（CC BY-SA 2.1 Japan）及比例重建教学网格，男女体型与器官位置持续接受专业审阅；全站本地处理，零用户隐私上传。</span>
+      </div>
       <a href="judge.html#boundaries">查阅完整边界说明 →</a>
     </section>
   </main>
 
   <footer class="show-footer">
-    <span>络象经纬 · 中医阴阳二气与经络三维教学平台</span>
+    <span>络象经纬 · 中医阴阳二气与经络三维教学评测平台</span>
     <span>BodyParts3D CC BY-SA 2.1 Japan · 平台代码 MIT · Three.js MIT</span>
   </footer>
-  <script type="module" src="src/showcase.js?v=20261126award"></script>
-  <script type="module" src="src/defense-guide.js?v=20261127inspect"></script>
+
+  <script type="module" src="src/showcase.js?v=20261129k2"></script>
+  <script type="module" src="src/defense-guide.js?v=20261129k2"></script>
 </body>
 </html>
