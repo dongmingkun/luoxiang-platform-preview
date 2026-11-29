@@ -147,19 +147,39 @@ button { font: inherit; cursor: pointer; }
 .cs-nav a:hover::after { transform: scaleX(1); }
 
 .cs-header-cta {
+  position: relative;
+  overflow: hidden;
   flex-shrink: 0;
   padding: 7px 16px;
   clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
-  background: linear-gradient(135deg, #c64532, #a12e1f);
+  background: linear-gradient(135deg, #cc4531, #a12e1f);
   color: #fff8ee;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(184, 59, 42, 0.24);
-  transition: transform 0.2s var(--cs-ease), filter 0.2s ease;
+  box-shadow: 0 4px 16px rgba(184, 59, 42, 0.28);
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform 0.24s var(--cs-ease), filter 0.2s ease, box-shadow 0.2s ease;
 }
-.cs-header-cta:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.cs-header-cta::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -70%;
+  width: 45%;
+  height: 180%;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 210, 0.45), transparent);
+  transform: skewX(-22deg);
+  animation: btnGoldSweep 4.8s ease-in-out 0.8s infinite;
+  pointer-events: none;
+}
+.cs-header-cta:hover {
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 2px), 0);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 22px rgba(184, 59, 42, 0.36);
+}
+.cs-header-cta:active { transform: scale(0.96); }
 
 /* ==========================================================================
  * 首屏：全视口明净宋瓷宣纸 × 交互式中医浑天星图 (100dvh)
@@ -198,16 +218,38 @@ button { font: inherit; cursor: pointer; }
     radial-gradient(480px 360px at 50% 48%, rgba(255, 253, 246, 0.72), transparent 68%);
 }
 
+/* 国潮窗棂回纹四角细饰 */
+.cs-lattice-frame {
+  position: absolute;
+  inset: 76px 18px 72px 18px;
+  z-index: 3;
+  pointer-events: none;
+}
+.cs-lattice-frame i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: rgba(168, 119, 44, 0.38);
+  border-style: solid;
+}
+.cs-lattice-frame .lf-tl { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+.cs-lattice-frame .lf-tr { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+.cs-lattice-frame .lf-bl { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+.cs-lattice-frame .lf-br { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+
 .cs-cloud-bottom {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   width: 100%;
-  height: 132px;
+  height: 142px;
   z-index: 3;
   pointer-events: none;
+  overflow: hidden;
 }
+.cloud-layer-back { animation: cloudDriftA 18s ease-in-out infinite alternate; }
+.cloud-layer-front { animation: cloudDriftB 13s ease-in-out infinite alternate; }
 
 .cs-vertical-note {
   position: absolute;
@@ -438,23 +480,28 @@ button { font: inherit; cursor: pointer; }
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 48px;
+  min-height: 50px;
   padding: 0 28px;
   clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  transition: transform 0.22s var(--cs-ease), filter 0.2s ease;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform 0.24s var(--cs-ease), filter 0.2s ease, box-shadow 0.25s ease;
 }
 .cs-btn-gold {
-  background: linear-gradient(135deg, #1b7865 0%, #135a4b 100%);
+  background:
+    radial-gradient(circle 90px at var(--bx, 50%) var(--by, 50%), rgba(107, 214, 188, 0.32), transparent 65%),
+    linear-gradient(135deg, #1d826d 0%, #125c4d 100%);
   color: #fffdf7;
-  box-shadow: 0 10px 26px rgba(22, 105, 89, 0.28);
+  animation: btnAuraJade 3.6s ease-in-out infinite;
 }
 .cs-btn-jade {
-  background: linear-gradient(135deg, #c9943e 0%, #a57225 100%);
+  background:
+    radial-gradient(circle 90px at var(--bx, 50%) var(--by, 50%), rgba(255, 232, 168, 0.36), transparent 65%),
+    linear-gradient(135deg, #d19b3d 0%, #a57223 100%);
   color: #fffdf7;
-  box-shadow: 0 10px 26px rgba(168, 119, 44, 0.26);
+  animation: btnAuraGold 3.6s ease-in-out 1.2s infinite;
 }
 .cs-btn-gold::after,
 .cs-btn-jade::after {
@@ -464,18 +511,26 @@ button { font: inherit; cursor: pointer; }
   left: -60%;
   width: 42%;
   height: 180%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
   transform: skewX(-24deg);
-  animation: btnGoldSweep 4.6s ease-in-out infinite;
+  animation: btnGoldSweep 4.2s ease-in-out infinite;
   pointer-events: none;
 }
 .cs-btn-jade::after { animation-delay: 1.4s; }
 .cs-btn-gold i,
-.cs-btn-jade i { font-style: normal; transition: transform 0.22s var(--cs-ease); }
+.cs-btn-jade i {
+  font-style: normal;
+  display: inline-block;
+  animation: arrowNudge 2.2s ease-in-out infinite;
+  transition: transform 0.22s var(--cs-ease);
+}
 .cs-btn-gold:hover,
-.cs-btn-jade:hover { transform: translateY(-2px); filter: brightness(1.08); }
-.cs-btn-gold:hover i,
-.cs-btn-jade:hover i { transform: translateX(4px); }
+.cs-btn-jade:hover {
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 3px), 0);
+  filter: brightness(1.08);
+}
+.cs-btn-gold:active,
+.cs-btn-jade:active { transform: scale(0.96); }
 
 .cs-quick-dock {
   display: inline-flex;
@@ -487,31 +542,43 @@ button { font: inherit; cursor: pointer; }
 
 .cs-quick-btn {
   position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 0 14px;
+  min-height: 38px;
+  padding: 0 15px;
   border-radius: 3px;
   border: 1px solid var(--cs-line-gold);
-  background: rgba(255, 253, 248, 0.88);
+  background: rgba(255, 253, 248, 0.90);
   backdrop-filter: blur(8px);
   color: var(--cs-ink);
   font-size: 13px;
   letter-spacing: 0.04em;
   box-shadow: 0 4px 12px rgba(20, 42, 37, 0.06);
-  transition: transform 0.2s var(--cs-ease), border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: transform 0.22s var(--cs-ease), border-color 0.2s ease, color 0.22s ease, box-shadow 0.22s ease;
 }
-.cs-quick-btn b { font-weight: 600; }
+.cs-quick-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #1b7865, #145a4c);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.28s var(--cs-ease);
+  z-index: 0;
+}
+.cs-quick-btn b { position: relative; z-index: 1; font-weight: 600; }
 .cs-quick-btn .corner-tl,
 .cs-quick-btn .corner-br {
   position: absolute;
+  z-index: 2;
   width: 6px;
   height: 6px;
   border-color: var(--cs-gold);
   border-style: solid;
-  opacity: 0.72;
-  transition: width 0.22s var(--cs-ease), height 0.22s var(--cs-ease), opacity 0.2s ease;
+  opacity: 0.78;
+  transition: width 0.22s var(--cs-ease), height 0.22s var(--cs-ease), border-color 0.2s ease;
   pointer-events: none;
 }
 .cs-quick-btn .corner-tl { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
@@ -519,15 +586,27 @@ button { font: inherit; cursor: pointer; }
 .cs-quick-btn:hover {
   transform: translateY(-2px);
   border-color: var(--cs-jade);
-  background: #ffffff;
-  color: var(--cs-jade);
+  color: #fffdf7;
+  box-shadow: 0 8px 20px rgba(22, 105, 89, 0.22);
 }
+.cs-quick-btn:hover::before { transform: scaleY(1); }
 .cs-quick-btn:hover .corner-tl,
 .cs-quick-btn:hover .corner-br {
-  width: 11px;
-  height: 11px;
-  border-color: var(--cs-jade);
-  opacity: 1;
+  width: 12px;
+  height: 12px;
+  border-color: #f3d28b;
+}
+.cs-quick-btn:active { transform: scale(0.96); }
+
+/* 水墨金玉点击涟漪 */
+.gf-ink-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(circle, rgba(255, 244, 214, 0.65) 0%, rgba(199, 148, 62, 0.26) 45%, transparent 72%);
+  transform: scale(0);
+  animation: gfInkRipple 0.64s var(--cs-ease) forwards;
 }
 
 /* ==========================================================================
@@ -704,18 +783,20 @@ button { font: inherit; cursor: pointer; }
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  transition: color 0.2s ease;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: color 0.2s ease, transform 0.22s var(--cs-ease);
 }
 .diamond-badge {
   width: 28px;
   height: 28px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #b88435, #8f6321);
-  border: 1px solid rgba(255, 242, 214, 0.75);
-  box-shadow: 0 4px 12px rgba(143, 99, 33, 0.28);
+  background: linear-gradient(135deg, #c7943e, #98681f);
+  border: 1px solid rgba(255, 242, 214, 0.8);
+  box-shadow: 0 4px 14px rgba(152, 104, 31, 0.30);
   transform: rotate(45deg);
-  transition: transform 0.25s var(--cs-ease), background 0.2s ease;
+  animation: diamondBob 2.6s ease-in-out infinite;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 .diamond-badge i {
   font-style: normal;
@@ -1042,6 +1123,34 @@ button { font: inherit; cursor: pointer; }
 @keyframes btnGoldSweep {
   0%, 62% { left: -60%; }
   100% { left: 135%; }
+}
+@keyframes btnAuraJade {
+  0%, 100% { box-shadow: 0 10px 26px rgba(22, 105, 89, 0.26); }
+  50% { box-shadow: 0 14px 34px rgba(22, 105, 89, 0.42), 0 0 0 3px rgba(22, 105, 89, 0.12); }
+}
+@keyframes btnAuraGold {
+  0%, 100% { box-shadow: 0 10px 26px rgba(168, 119, 44, 0.24); }
+  50% { box-shadow: 0 14px 34px rgba(199, 148, 62, 0.40), 0 0 0 3px rgba(199, 148, 62, 0.14); }
+}
+@keyframes arrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+@keyframes diamondBob {
+  0%, 100% { transform: rotate(45deg) translate(0, 0); }
+  50% { transform: rotate(45deg) translate(2px, 2px); }
+}
+@keyframes cloudDriftA {
+  from { transform: translateX(-24px); }
+  to { transform: translateX(24px); }
+}
+@keyframes cloudDriftB {
+  from { transform: translateX(22px); }
+  to { transform: translateX(-22px); }
+}
+@keyframes gfInkRipple {
+  from { transform: scale(0); opacity: 0.9; }
+  to { transform: scale(1.25); opacity: 0; }
 }
 @keyframes cardBeam {
   0% { left: -55%; opacity: 0.2; }

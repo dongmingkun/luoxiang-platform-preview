@@ -135,7 +135,7 @@
   outline-offset: 2px;
 }
 
-/* 主功能按钮：宋式石青翠玉 + 悬停流光微升 */
+/* 主功能按钮：国潮宋式石青翠玉 + 流光扫掠 + 呼吸光晕 + 鼠标磁吸跟随 */
 .lx-btn.primary,
 .btn.primary,
 .lab-main .primary,
@@ -146,18 +146,42 @@
 .clinic-main .open-file,
 .studio-body #stage-play,
 .studio-body .studio-inspector .btn.send,
+.hud-btn-primary,
 .classroom .lesson-switch button[aria-selected="true"],
 .classroom .lesson-switch button.active,
 .r-btn.primary,
 .r-btn-primary {
   position: relative;
+  overflow: hidden;
   border: 1px solid rgba(22, 105, 89, 0.85) !important;
   border-radius: 5px !important;
-  background: linear-gradient(135deg, #1d7e6a 0%, #145e4f 100%) !important;
+  background:
+    radial-gradient(circle 85px at var(--bx, 50%) var(--by, 50%), rgba(120, 232, 206, 0.30), transparent 65%),
+    linear-gradient(135deg, #1d7e6a 0%, #145e4f 100%) !important;
   color: #fffdf8 !important;
   font-weight: 700 !important;
-  box-shadow: 0 6px 16px rgba(22, 105, 89, 0.22);
-  transition: transform 0.2s var(--gf-ease), filter 0.2s ease, box-shadow 0.2s ease !important;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  animation: gfBtnBreathJade 3.8s ease-in-out infinite;
+  transition: transform 0.22s var(--gf-ease), filter 0.2s ease, box-shadow 0.22s ease !important;
+}
+.lx-btn.primary::after,
+.btn.primary::after,
+.lab-main .primary::after,
+.lab-main .clinic-entry::after,
+.clinic-main .open-file::after,
+.hud-btn-primary::after,
+.r-btn.primary::after,
+.r-btn-primary::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -65%;
+  width: 42%;
+  height: 180%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.44), transparent);
+  transform: skewX(-24deg);
+  animation: gfBtnSweep 4.6s ease-in-out infinite;
+  pointer-events: none;
 }
 .lx-btn.primary:hover:not(:disabled),
 .btn.primary:hover:not(:disabled),
@@ -168,22 +192,32 @@
 .clinic-main .open-file:hover,
 .studio-body #stage-play:hover:not(:disabled),
 .studio-body .studio-inspector .btn.send:hover:not(:disabled),
+.hud-btn-primary:hover:not(:disabled),
 .r-btn.primary:hover:not(:disabled),
 .r-btn-primary:hover:not(:disabled) {
-  transform: translateY(-1.5px);
-  filter: brightness(1.07);
-  box-shadow: 0 10px 24px rgba(22, 105, 89, 0.30);
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 2px), 0);
+  filter: brightness(1.08);
+}
+.lx-btn.primary:active:not(:disabled),
+.btn.primary:active:not(:disabled),
+.lab-main .primary:active:not(:disabled),
+.lab-main .clinic-entry:active,
+.clinic-main .open-file:active,
+.hud-btn-primary:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 /* 特殊古铜鎏金强调按钮（临床带教复诊入口 / 评委打印） */
 .lab-main .clinic-entry,
 #btn-print {
   border-color: rgba(168, 119, 44, 0.85) !important;
-  background: linear-gradient(135deg, #ca963f 0%, #a57225 100%) !important;
-  box-shadow: 0 6px 16px rgba(168, 119, 44, 0.24);
+  background:
+    radial-gradient(circle 85px at var(--bx, 50%) var(--by, 50%), rgba(255, 236, 180, 0.36), transparent 65%),
+    linear-gradient(135deg, #d19b3d 0%, #a57223 100%) !important;
+  animation: gfBtnBreathGold 3.8s ease-in-out 1s infinite;
 }
 
-/* 次级按钮：宣纸古铜细线 */
+/* 次级按钮：宣纸古铜细线 + 悬停青玉水墨微光 + 按压回弹 */
 .lx-btn:not(.primary),
 .btn:not(.primary),
 .lab-main .secondary,
@@ -195,12 +229,16 @@
 .clinic-main .back,
 .studio-body .studio-reset,
 .r-btn:not(.primary):not(.r-btn-primary) {
+  position: relative;
+  overflow: hidden;
   border: 1px solid rgba(168, 119, 44, 0.36) !important;
   border-radius: 5px !important;
-  background: #fffdf8 !important;
+  background:
+    radial-gradient(circle 72px at var(--bx, 50%) var(--by, 50%), rgba(22, 105, 89, 0.12), transparent 68%),
+    #fffdf8 !important;
   color: var(--gf-ink) !important;
   font-weight: 600;
-  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s var(--gf-ease) !important;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.2s var(--gf-ease), box-shadow 0.2s ease !important;
 }
 .lx-btn:not(.primary):hover:not(:disabled),
 .btn:not(.primary):hover:not(:disabled),
@@ -212,9 +250,26 @@
 .studio-body .studio-reset:hover,
 .r-btn:not(.primary):hover:not(:disabled) {
   border-color: var(--gf-jade) !important;
-  background: rgba(22, 105, 89, 0.08) !important;
   color: var(--gf-jade) !important;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(22, 105, 89, 0.14);
+}
+.lx-btn:not(.primary):active:not(:disabled),
+.btn:not(.primary):active:not(:disabled),
+.lab-main .secondary:active:not(:disabled),
+.clinic-main .back:active {
+  transform: scale(0.96);
+}
+
+/* 全站水墨金玉点击涟漪 */
+.gf-ink-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 4;
+  background: radial-gradient(circle, rgba(255, 245, 218, 0.65) 0%, rgba(199, 148, 62, 0.26) 46%, transparent 72%);
+  transform: scale(0);
+  animation: gfInkRipple 0.64s var(--gf-ease) forwards;
 }
 
 /* ==========================================================================
@@ -424,8 +479,28 @@ body:has(.clinic-main) {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes gfBtnSweep {
+  0%, 60% { left: -65%; }
+  100% { left: 135%; }
+}
+@keyframes gfBtnBreathJade {
+  0%, 100% { box-shadow: 0 6px 16px rgba(22, 105, 89, 0.22); }
+  50% { box-shadow: 0 10px 24px rgba(22, 105, 89, 0.36), 0 0 0 3px rgba(22, 105, 89, 0.10); }
+}
+@keyframes gfBtnBreathGold {
+  0%, 100% { box-shadow: 0 6px 16px rgba(168, 119, 44, 0.24); }
+  50% { box-shadow: 0 10px 24px rgba(199, 148, 62, 0.38), 0 0 0 3px rgba(199, 148, 62, 0.13); }
+}
+@keyframes gfInkRipple {
+  from { transform: scale(0); opacity: 0.88; }
+  to { transform: scale(1.25); opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .flow-specimen i::after { animation: none; left: 60%; transform: translateY(-50%); }
-  .lab-main, .clinic-main, .classroom-main, .herb-main, .teacher-main, .judge-main { animation: none !important; }
+  .lab-main, .clinic-main, .classroom-main, .herb-main, .teacher-main, .judge-main,
+  .lx-btn.primary, .btn.primary, .lab-main .primary, .lab-main .clinic-entry,
+  .lx-btn.primary::after, .btn.primary::after, .lab-main .primary::after, .lab-main .clinic-entry::after {
+    animation: none !important;
+  }
 }
