@@ -1,24 +1,29 @@
 /* ==========================================================================
- * 络象经纬 · 国风浑天星图 × 中医知识星群进入界面
- * 融合东方青瓷松烟夜色 + 十二地支古天文浑天仪 + 朱砂印章 + 宋式切角双线画框
+ * 络象经纬 · 明净国风宋瓷宣纸 × 浑天经络知识星图进入界面
+ * 亮雅东方配色：温润宣纸 (#f6f2e8) × 宋瓷天青 (#dfece7) × 松烟墨 (#142a25)
+ * × 石青翠玉 (#166959) × 古铜鎏金 (#b07e2f) × 朱砂篆印 (#b83b2a)
  * ========================================================================== */
 
 :root {
-  --cs-void: #060f11;
-  --cs-deep: #0b191b;
-  --cs-celadon: #122a2a;
-  --cs-surface: rgba(11, 25, 27, 0.78);
-  --cs-line: rgba(226, 192, 125, 0.16);
-  --cs-line-strong: rgba(226, 192, 125, 0.34);
-  --cs-white: #f7f4ec;
-  --cs-ink: #dfd9cb;
-  --cs-muted: #9eb2ad;
-  --cs-dim: #6e837e;
-  --cs-jade: #6bd6bc;
-  --cs-gold: #e2c07d;
-  --cs-gold-deep: #b88f47;
+  --cs-paper: #f6f2e8;
+  --cs-celadon-bg: #e7efe9;
+  --cs-card: rgba(255, 253, 248, 0.92);
+  --cs-card-solid: #fffdf8;
+  --cs-line: rgba(20, 42, 37, 0.12);
+  --cs-line-gold: rgba(168, 119, 44, 0.30);
+  --cs-line-strong: rgba(168, 119, 44, 0.48);
+  --cs-ink: #142a25;
+  --cs-ink-2: #2a4740;
+  --cs-muted: #526b64;
+  --cs-dim: #748b84;
+  --cs-jade: #166959;
+  --cs-jade-bright: #1e8470;
+  --cs-jade-soft: rgba(22, 105, 89, 0.11);
+  --cs-gold: #a8772c;
+  --cs-gold-bright: #c7943e;
+  --cs-gold-soft: rgba(176, 126, 47, 0.13);
   --cs-cinnabar: #b83b2a;
-  --cs-coral: #e87767;
+  --cs-cinnabar-soft: rgba(184, 59, 42, 0.12);
   --cs-font-sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   --cs-font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
   --cs-font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
@@ -33,8 +38,8 @@ button { font: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 
 .cs-body {
-  background: var(--cs-void);
-  color: var(--cs-white);
+  background: var(--cs-paper);
+  color: var(--cs-ink);
   font-family: var(--cs-font-sans);
   font-size: 15px;
   line-height: 1.65;
@@ -46,15 +51,15 @@ button { font: inherit; cursor: pointer; }
   position: fixed;
   top: 0;
   left: 0;
-  height: 2.5px;
+  height: 3px;
   width: 0%;
   z-index: 120;
-  background: linear-gradient(90deg, var(--cs-jade), var(--cs-gold), var(--cs-cinnabar));
+  background: linear-gradient(90deg, var(--cs-jade), var(--cs-gold-bright), var(--cs-cinnabar));
   pointer-events: none;
 }
 
 /* ==========================================================================
- * 国风玄青顶栏（紧凑字距保证 1024px–1440px 导航 100% 完整无截断）
+ * 明净宣纸国风顶栏（朱砂方形印章「络」+ 紧凑零裁切导航 + 朱砂切角按钮）
  * ========================================================================== */
 .cs-header {
   position: fixed;
@@ -68,15 +73,15 @@ button { font: inherit; cursor: pointer; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: linear-gradient(180deg, rgba(6, 15, 17, 0.88) 0%, rgba(6, 15, 17, 0.34) 100%);
-  border-bottom: 1px solid rgba(226, 192, 125, 0.14);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: background 0.28s ease, border-color 0.28s ease;
+  background: rgba(248, 245, 237, 0.86);
+  border-bottom: 1px solid var(--cs-line-gold);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 .cs-header.is-scrolled {
-  background: rgba(6, 15, 17, 0.96);
-  border-bottom-color: var(--cs-line-strong);
+  background: rgba(252, 249, 242, 0.96);
+  box-shadow: 0 8px 26px rgba(20, 42, 37, 0.08);
 }
 
 .cs-brand {
@@ -86,25 +91,25 @@ button { font: inherit; cursor: pointer; }
   flex-shrink: 0;
 }
 .cs-seal {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 4px;
   display: grid;
   place-items: center;
-  background: var(--cs-cinnabar);
-  border: 1px solid rgba(255, 224, 180, 0.45);
-  color: #fff7eb;
+  background: linear-gradient(155deg, #c64331, #9e2d1e);
+  border: 1px solid rgba(255, 232, 198, 0.65);
+  color: #fff8ee;
   font-family: var(--cs-font-serif);
   font-weight: 700;
-  font-size: 15px;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), 0 0 16px rgba(184, 59, 42, 0.34);
+  font-size: 16px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(184, 59, 42, 0.26);
 }
 .cs-brand strong {
   font-family: var(--cs-font-serif);
-  font-size: 16.5px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: var(--cs-white);
+  color: var(--cs-ink);
   white-space: nowrap;
 }
 
@@ -120,8 +125,8 @@ button { font: inherit; cursor: pointer; }
 .cs-nav a {
   position: relative;
   font-size: 13.5px;
-  font-weight: 500;
-  color: rgba(240, 236, 224, 0.84);
+  font-weight: 600;
+  color: var(--cs-ink-2);
   white-space: nowrap;
   padding: 5px 1px;
   flex-shrink: 0;
@@ -133,34 +138,31 @@ button { font: inherit; cursor: pointer; }
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1.5px;
-  background: var(--cs-gold);
+  height: 2px;
+  background: var(--cs-jade);
   transform: scaleX(0);
   transition: transform 0.24s var(--cs-ease);
 }
-.cs-nav a:hover { color: var(--cs-gold); }
+.cs-nav a:hover { color: var(--cs-jade); }
 .cs-nav a:hover::after { transform: scaleX(1); }
 
 .cs-header-cta {
   flex-shrink: 0;
   padding: 7px 16px;
   clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
-  background: linear-gradient(135deg, #c64532, #9e2d1e);
-  color: #fff6e8;
+  background: linear-gradient(135deg, #c64532, #a12e1f);
+  color: #fff8ee;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  box-shadow: 0 4px 16px rgba(184, 59, 42, 0.30);
+  box-shadow: 0 4px 14px rgba(184, 59, 42, 0.24);
   transition: transform 0.2s var(--cs-ease), filter 0.2s ease;
 }
-.cs-header-cta:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.1);
-}
+.cs-header-cta:hover { transform: translateY(-1px); filter: brightness(1.08); }
 
 /* ==========================================================================
- * 全屏国风浑天星夜 × 交互式中医知识星图入口 (100dvh)
+ * 首屏：全视口明净宋瓷宣纸 × 交互式中医浑天星图 (100dvh)
  * ========================================================================== */
 .cs-portal {
   position: relative;
@@ -172,8 +174,8 @@ button { font: inherit; cursor: pointer; }
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(ellipse 68% 60% at 50% 45%, #122d2c 0%, #091a1b 52%, #050d0e 100%);
-  border-bottom: 1px solid var(--cs-line-strong);
+    radial-gradient(ellipse 68% 62% at 50% 44%, #fdfbf5 0%, #f3efe4 52%, #e2ece6 100%);
+  border-bottom: 1px solid var(--cs-line-gold);
 }
 
 .cs-canvas {
@@ -191,12 +193,11 @@ button { font: inherit; cursor: pointer; }
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(560px 420px at 24% 30%, rgba(107, 214, 188, 0.09), transparent 72%),
-    radial-gradient(560px 420px at 78% 66%, rgba(226, 192, 125, 0.08), transparent 72%),
-    radial-gradient(480px 340px at 50% 50%, rgba(18, 60, 56, 0.26), transparent 68%);
+    radial-gradient(560px 440px at 20% 28%, rgba(22, 105, 89, 0.11), transparent 72%),
+    radial-gradient(560px 440px at 80% 68%, rgba(199, 148, 62, 0.12), transparent 72%),
+    radial-gradient(480px 360px at 50% 48%, rgba(255, 253, 246, 0.72), transparent 68%);
 }
 
-/* 底部极淡青黛山水云纹层次 */
 .cs-cloud-bottom {
   position: absolute;
   left: 0;
@@ -208,7 +209,6 @@ button { font: inherit; cursor: pointer; }
   pointer-events: none;
 }
 
-/* 左右边缘极淡竖排古籍题跋 */
 .cs-vertical-note {
   position: absolute;
   top: 50%;
@@ -216,16 +216,16 @@ button { font: inherit; cursor: pointer; }
   z-index: 4;
   writing-mode: vertical-rl;
   font-family: var(--cs-font-serif);
-  font-size: 12.5px;
+  font-size: 13px;
   letter-spacing: 0.42em;
-  color: rgba(226, 192, 125, 0.28);
+  color: rgba(20, 42, 37, 0.28);
   pointer-events: none;
   user-select: none;
 }
 .cs-vertical-note.is-left { left: 16px; }
 .cs-vertical-note.is-right { right: 16px; }
 
-/* 中央悬浮国风星门主视觉 */
+/* 中央纯净国风星门主视觉 */
 .cs-center-focal {
   position: relative;
   z-index: 5;
@@ -233,10 +233,9 @@ button { font: inherit; cursor: pointer; }
   max-width: 680px;
   padding: 28px 24px;
   pointer-events: none;
-  animation: focalRise 0.85s var(--cs-ease) both;
+  animation: focalRise 0.8s var(--cs-ease) both;
 }
 
-/* 背后极淡动态太极气机双弧光环 */
 .cs-taiji-aura {
   position: absolute;
   top: 50%;
@@ -246,11 +245,10 @@ button { font: inherit; cursor: pointer; }
   transform: translate(-50%, -50%);
   z-index: -1;
   pointer-events: none;
-  opacity: 0.56;
+  opacity: 0.55;
   animation: taijiOrbit 36s linear infinite;
 }
 
-/* 顶部阴阳双鱼微徽 + 实时子午流注当令时辰 + 动态箴言眉标 */
 .cs-spirit-crest {
   display: inline-flex;
   flex-direction: column;
@@ -268,7 +266,7 @@ button { font: inherit; cursor: pointer; }
 .cs-taiji-mini {
   width: 32px;
   height: 32px;
-  filter: drop-shadow(0 0 14px rgba(226, 192, 125, 0.36));
+  filter: drop-shadow(0 4px 10px rgba(168, 119, 44, 0.28));
   animation: taijiSpin 18s linear infinite;
 }
 
@@ -276,22 +274,23 @@ button { font: inherit; cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 12px;
+  padding: 4px 13px;
   border-radius: 999px;
-  background: rgba(16, 44, 42, 0.72);
-  border: 1px solid rgba(107, 214, 188, 0.34);
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(22, 105, 89, 0.30);
   font-family: var(--cs-font-serif);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  color: #a6f2de;
+  color: var(--cs-jade);
+  box-shadow: 0 4px 14px rgba(20, 42, 37, 0.06);
 }
 .cs-shichen-live i {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--cs-jade);
-  box-shadow: 0 0 8px var(--cs-jade);
+  background: var(--cs-jade-bright);
+  box-shadow: 0 0 8px rgba(30, 132, 112, 0.45);
 }
 
 .cs-motto-pill {
@@ -300,35 +299,31 @@ button { font: inherit; cursor: pointer; }
   gap: 10px;
   padding: 6px 16px;
   border-radius: 999px;
-  background: rgba(8, 22, 22, 0.72);
-  border: 1px solid rgba(226, 192, 125, 0.34);
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid var(--cs-line-gold);
   backdrop-filter: blur(10px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 6px 18px rgba(20, 42, 37, 0.06);
 }
 .cs-motto-text {
   font-family: var(--cs-font-serif);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #f4e6c8;
+  color: var(--cs-ink);
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
 .cs-motto-src {
   font-size: 11.5px;
-  color: rgba(226, 192, 125, 0.78);
+  font-weight: 600;
+  color: var(--cs-gold);
   padding-left: 8px;
-  border-left: 1px solid rgba(226, 192, 125, 0.28);
+  border-left: 1px solid var(--cs-line-gold);
   transition: opacity 0.35s ease;
 }
-.cs-motto-pill.is-fading .cs-motto-text {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-.cs-motto-pill.is-fading .cs-motto-src {
-  opacity: 0;
-}
+.cs-motto-pill.is-fading .cs-motto-text { opacity: 0; transform: translateY(-4px); }
+.cs-motto-pill.is-fading .cs-motto-src { opacity: 0; }
 
-/* 品牌主标 + 朱砂「精诚」篆印 */
+/* 品牌主标：浓墨流金「络 象 经 纬」+ 朱砂「精诚」篆印 */
 .cs-title-lockup {
   display: inline-flex;
   align-items: center;
@@ -345,17 +340,16 @@ button { font: inherit; cursor: pointer; }
   line-height: 1.06;
   letter-spacing: 0.24em;
   padding-left: 0.24em;
-  background: linear-gradient(105deg, #fcf8ee 0%, #fcf8ee 38%, #f1d396 50%, #fcf8ee 62%, #fcf8ee 100%);
+  background: linear-gradient(105deg, #132a25 0%, #132a25 36%, #1f7463 50%, #9c6c22 56%, #132a25 70%, #132a25 100%);
   background-size: 240% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 4px 22px rgba(4, 10, 11, 0.9));
-  animation: goldTitleSweep 7.5s linear infinite;
+  filter: drop-shadow(0 3px 12px rgba(20, 42, 37, 0.10));
+  animation: goldTitleSweep 8s linear infinite;
 }
 
 .cs-red-chop {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -364,35 +358,31 @@ button { font: inherit; cursor: pointer; }
   padding: 6px 0;
   border-radius: 3px;
   background: linear-gradient(160deg, #c4412f, #9e2d1e);
-  border: 1px solid rgba(255, 228, 188, 0.58);
-  box-shadow:
-    inset 0 0 0 1.5px rgba(80, 14, 8, 0.42),
-    0 6px 20px rgba(184, 59, 42, 0.42);
+  border: 1px solid rgba(255, 228, 188, 0.65);
+  box-shadow: inset 0 0 0 1.5px rgba(80, 14, 8, 0.25), 0 6px 16px rgba(184, 59, 42, 0.28);
   font-family: var(--cs-font-serif);
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: #fff6e6;
+  color: #fff8ee;
   transform: translateY(3px);
 }
 
-/* 气脉流光分隔线 + 四大中医精神核心词 */
 .cs-qi-rule {
   position: relative;
   width: min(360px, 78%);
-  height: 1px;
+  height: 1.5px;
   margin: 0 auto 12px;
-  background: linear-gradient(90deg, transparent, rgba(226, 192, 125, 0.48), rgba(107, 214, 188, 0.45), transparent);
-  overflow: visible;
+  background: linear-gradient(90deg, transparent, rgba(168, 119, 44, 0.55), rgba(22, 105, 89, 0.55), transparent);
 }
 .cs-qi-rule .qi-spark {
   position: absolute;
   top: -2px;
   left: 0;
-  width: 38px;
+  width: 40px;
   height: 5px;
   border-radius: 999px;
-  background: radial-gradient(circle, #fff8e2 0%, #e2c07d 50%, transparent 100%);
+  background: radial-gradient(circle, #166959 0%, #c7943e 55%, transparent 100%);
   animation: qiGlide 4.2s ease-in-out infinite;
 }
 
@@ -404,27 +394,26 @@ button { font: inherit; cursor: pointer; }
   gap: 10px;
   margin-bottom: 16px;
   font-family: var(--cs-font-serif);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   letter-spacing: 0.14em;
-  color: #e6d6b5;
+  color: var(--cs-jade);
 }
 .cs-tenets i {
   font-style: normal;
   font-size: 7px;
-  color: var(--cs-jade);
-  opacity: 0.85;
+  color: var(--cs-gold);
 }
 
 .cs-subtitle {
-  margin: 0 auto 26px;
+  margin: 0 auto 24px;
   max-width: 550px;
-  font-size: clamp(14px, 1.2vw, 15.5px);
+  font-size: clamp(14.5px, 1.2vw, 15.5px);
   line-height: 1.76;
-  color: rgba(232, 230, 220, 0.84);
-  text-shadow: 0 2px 16px rgba(4, 10, 11, 0.95);
+  color: var(--cs-ink-2);
 }
 
+/* 双层人体工学功能按钮 */
 .cs-action-stack {
   display: inline-flex;
   flex-direction: column;
@@ -441,7 +430,6 @@ button { font: inherit; cursor: pointer; }
   gap: 14px;
 }
 
-/* 宋式切角流光古铜金主按钮 */
 .cs-btn-gold,
 .cs-btn-jade {
   position: relative;
@@ -459,14 +447,14 @@ button { font: inherit; cursor: pointer; }
   transition: transform 0.22s var(--cs-ease), filter 0.2s ease;
 }
 .cs-btn-gold {
-  background: linear-gradient(135deg, #f0d79e 0%, #d2a85c 52%, #bc8f44 100%);
-  color: #171107;
-  box-shadow: 0 12px 32px rgba(226, 192, 125, 0.25);
+  background: linear-gradient(135deg, #1b7865 0%, #135a4b 100%);
+  color: #fffdf7;
+  box-shadow: 0 10px 26px rgba(22, 105, 89, 0.28);
 }
 .cs-btn-jade {
-  background: linear-gradient(135deg, #1b5c51 0%, #13443c 100%);
-  color: #f4f0e4;
-  box-shadow: inset 0 0 0 1px rgba(107, 214, 188, 0.55), 0 12px 30px rgba(12, 56, 48, 0.38);
+  background: linear-gradient(135deg, #c9943e 0%, #a57225 100%);
+  color: #fffdf7;
+  box-shadow: 0 10px 26px rgba(168, 119, 44, 0.26);
 }
 .cs-btn-gold::after,
 .cs-btn-jade::after {
@@ -485,14 +473,10 @@ button { font: inherit; cursor: pointer; }
 .cs-btn-gold i,
 .cs-btn-jade i { font-style: normal; transition: transform 0.22s var(--cs-ease); }
 .cs-btn-gold:hover,
-.cs-btn-jade:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.09);
-}
+.cs-btn-jade:hover { transform: translateY(-2px); filter: brightness(1.08); }
 .cs-btn-gold:hover i,
 .cs-btn-jade:hover i { transform: translateX(4px); }
 
-/* 次级四站快捷回纹玉牌 */
 .cs-quick-dock {
   display: inline-flex;
   flex-wrap: wrap;
@@ -509,12 +493,13 @@ button { font: inherit; cursor: pointer; }
   min-height: 36px;
   padding: 0 14px;
   border-radius: 3px;
-  border: 1px solid rgba(226, 192, 125, 0.26);
-  background: rgba(8, 22, 22, 0.68);
-  backdrop-filter: blur(10px);
-  color: #e6dfd0;
+  border: 1px solid var(--cs-line-gold);
+  background: rgba(255, 253, 248, 0.88);
+  backdrop-filter: blur(8px);
+  color: var(--cs-ink);
   font-size: 13px;
   letter-spacing: 0.04em;
+  box-shadow: 0 4px 12px rgba(20, 42, 37, 0.06);
   transition: transform 0.2s var(--cs-ease), border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 .cs-quick-btn b { font-weight: 600; }
@@ -525,7 +510,7 @@ button { font: inherit; cursor: pointer; }
   height: 6px;
   border-color: var(--cs-gold);
   border-style: solid;
-  opacity: 0.65;
+  opacity: 0.72;
   transition: width 0.22s var(--cs-ease), height 0.22s var(--cs-ease), opacity 0.2s ease;
   pointer-events: none;
 }
@@ -533,19 +518,20 @@ button { font: inherit; cursor: pointer; }
 .cs-quick-btn .corner-br { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
 .cs-quick-btn:hover {
   transform: translateY(-2px);
-  border-color: var(--cs-gold);
-  background: rgba(226, 192, 125, 0.14);
-  color: #ffffff;
+  border-color: var(--cs-jade);
+  background: #ffffff;
+  color: var(--cs-jade);
 }
 .cs-quick-btn:hover .corner-tl,
 .cs-quick-btn:hover .corner-br {
   width: 11px;
   height: 11px;
+  border-color: var(--cs-jade);
   opacity: 1;
 }
 
 /* ==========================================================================
- * 宋式切角双线古画框 · 动态跟随星点说明卡
+ * 宋式切角双线宣纸古画框 · 动态跟随星点说明卡
  * ========================================================================== */
 .cs-node-card {
   position: absolute;
@@ -553,22 +539,19 @@ button { font: inherit; cursor: pointer; }
   top: 0;
   z-index: 14;
   width: min(296px, calc(100vw - 24px));
-  padding: 6px;
-  /* 宋式切角轮廓（灵感源自中式古玉牌/博物展签） */
+  padding: 5px;
   clip-path: polygon(
     12px 0, calc(100% - 12px) 0,
     100% 12px, 100% calc(100% - 12px),
     calc(100% - 12px) 100%, 12px 100%,
     0 calc(100% - 12px), 0 12px
   );
-  background: linear-gradient(155deg, rgba(226, 192, 125, 0.52), rgba(107, 214, 188, 0.28), rgba(226, 192, 125, 0.45));
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.62);
+  background: linear-gradient(155deg, rgba(168, 119, 44, 0.72), rgba(22, 105, 89, 0.45), rgba(168, 119, 44, 0.65));
+  box-shadow: 0 18px 42px rgba(20, 42, 37, 0.18);
   will-change: transform, opacity;
   transition: opacity 0.22s ease;
 }
-.cs-node-card.is-entering {
-  animation: nodeBloom 0.34s var(--cs-ease) both;
-}
+.cs-node-card.is-entering { animation: nodeBloom 0.34s var(--cs-ease) both; }
 
 .nc-frame-inner {
   position: relative;
@@ -579,7 +562,7 @@ button { font: inherit; cursor: pointer; }
     calc(100% - 9px) 100%, 9px 100%,
     0 calc(100% - 9px), 0 9px
   );
-  background: rgba(8, 20, 21, 0.94);
+  background: rgba(255, 253, 247, 0.97);
   overflow: hidden;
 }
 .nc-frame-inner::before {
@@ -589,7 +572,7 @@ button { font: inherit; cursor: pointer; }
   left: -45%;
   width: 58%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--node-color, #e2c07d), #ffffff, transparent);
+  background: linear-gradient(90deg, transparent, var(--node-color, #166959), #c7943e, transparent);
   animation: cardBeam 2.8s ease-in-out infinite;
   pointer-events: none;
 }
@@ -607,21 +590,20 @@ button { font: inherit; cursor: pointer; }
   letter-spacing: 0.1em;
   padding: 3px 10px;
   border-radius: 2px;
-  background: rgba(184, 59, 42, 0.85);
-  border: 1px solid rgba(255, 224, 182, 0.42);
-  color: #fff5e6;
+  background: var(--cs-cinnabar);
+  color: #fff8ee;
 }
 .nc-close {
   width: 26px;
   height: 26px;
-  border: 1px solid rgba(226, 192, 125, 0.28);
+  border: 1px solid var(--cs-line-gold);
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #dfd7c4;
+  background: rgba(246, 242, 232, 0.9);
+  color: var(--cs-ink-2);
   font-size: 12px;
   transition: all 0.18s ease;
 }
-.nc-close:hover { background: rgba(226, 192, 125, 0.18); color: #ffffff; transform: rotate(90deg); }
+.nc-close:hover { background: var(--cs-jade); border-color: var(--cs-jade); color: #ffffff; transform: rotate(90deg); }
 
 .cs-node-card h3 {
   margin: 0 0 7px;
@@ -629,33 +611,29 @@ button { font: inherit; cursor: pointer; }
   font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #fcf7ea;
+  color: var(--cs-ink);
 }
 .cs-node-card p {
   margin: 0 0 12px;
   font-size: 13px;
   line-height: 1.66;
-  color: #c5d1cc;
+  color: var(--cs-muted);
 }
-.nc-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 13px;
-}
+.nc-links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
 .nc-links button,
 .nc-links span {
   font-size: 11.5px;
+  font-weight: 600;
   padding: 3px 9px;
   border-radius: 3px;
-  background: rgba(226, 192, 125, 0.08);
-  border: 1px solid rgba(226, 192, 125, 0.26);
-  color: #ebe2ce;
+  background: #f3efe4;
+  border: 1px solid var(--cs-line-gold);
+  color: var(--cs-ink-2);
   transition: all 0.18s var(--cs-ease);
 }
 .nc-links button:hover {
-  border-color: var(--node-color, #e2c07d);
-  background: color-mix(in srgb, var(--node-color, #e2c07d) 20%, transparent);
+  border-color: var(--cs-jade);
+  background: var(--cs-jade);
   color: #ffffff;
   transform: translateY(-1px);
 }
@@ -666,8 +644,8 @@ button { font: inherit; cursor: pointer; }
   width: 100%;
   padding: 9px 12px;
   border-radius: 3px;
-  background: linear-gradient(135deg, #e5c687, #c9a157);
-  color: #161108;
+  background: linear-gradient(135deg, #1b7865, #135a4b);
+  color: #fffdf7;
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -676,7 +654,7 @@ button { font: inherit; cursor: pointer; }
 .nc-jump:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
 /* ==========================================================================
- * 底部极简国风玉牌滤镜、菱形「览」导引与自检栏
+ * 底部国风玉牌滤镜、古铜菱形「览」导引与自检栏
  * ========================================================================== */
 .cs-bottom-bar {
   position: absolute;
@@ -695,10 +673,11 @@ button { font: inherit; cursor: pointer; }
   align-items: center;
   gap: 4px;
   padding: 4px;
-  border-radius: 4px;
-  background: rgba(8, 21, 22, 0.78);
-  border: 1px solid var(--cs-line-strong);
-  backdrop-filter: blur(14px);
+  border-radius: 5px;
+  background: rgba(255, 253, 248, 0.90);
+  border: 1px solid var(--cs-line-gold);
+  box-shadow: 0 6px 20px rgba(20, 42, 37, 0.07);
+  backdrop-filter: blur(12px);
 }
 .cs-lens {
   padding: 7px 14px;
@@ -711,21 +690,19 @@ button { font: inherit; cursor: pointer; }
   white-space: nowrap;
   transition: all 0.2s var(--cs-ease);
 }
-.cs-lens:hover { color: var(--cs-white); }
+.cs-lens:hover { color: var(--cs-ink); }
 .cs-lens.is-active {
-  background: rgba(226, 192, 125, 0.18);
-  color: var(--cs-gold);
-  box-shadow: inset 0 0 0 1px rgba(226, 192, 125, 0.50);
+  background: var(--cs-jade);
+  color: #ffffff;
 }
 
-/* 古铜菱形「览」向下导引（灵感源自国风博物馆菱形进入印章） */
 .cs-diamond-cue {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #e4d8be;
+  color: var(--cs-ink-2);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   transition: color 0.2s ease;
 }
@@ -734,8 +711,9 @@ button { font: inherit; cursor: pointer; }
   height: 28px;
   display: grid;
   place-items: center;
-  background: rgba(114, 88, 49, 0.72);
-  border: 1px solid rgba(226, 192, 125, 0.65);
+  background: linear-gradient(135deg, #b88435, #8f6321);
+  border: 1px solid rgba(255, 242, 214, 0.75);
+  box-shadow: 0 4px 12px rgba(143, 99, 33, 0.28);
   transform: rotate(45deg);
   transition: transform 0.25s var(--cs-ease), background 0.2s ease;
 }
@@ -744,20 +722,16 @@ button { font: inherit; cursor: pointer; }
   font-family: var(--cs-font-serif);
   font-size: 12px;
   font-weight: 700;
-  color: #fff6e2;
+  color: #fff9ee;
   transform: rotate(-45deg);
 }
-.cs-diamond-cue:hover { color: var(--cs-gold); }
+.cs-diamond-cue:hover { color: var(--cs-cinnabar); }
 .cs-diamond-cue:hover .diamond-badge {
   background: var(--cs-cinnabar);
   transform: rotate(45deg) translate(2px, 2px);
 }
 
-.cs-release {
-  position: relative;
-  font-size: 12.5px;
-  color: var(--cs-muted);
-}
+.cs-release { position: relative; font-size: 12.5px; color: var(--cs-muted); }
 .cs-release summary {
   cursor: pointer;
   list-style: none;
@@ -765,21 +739,21 @@ button { font: inherit; cursor: pointer; }
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  border-radius: 4px;
-  background: rgba(8, 21, 22, 0.78);
-  border: 1px solid var(--cs-line-strong);
-  backdrop-filter: blur(14px);
+  border-radius: 5px;
+  background: rgba(255, 253, 248, 0.90);
+  border: 1px solid var(--cs-line-gold);
+  box-shadow: 0 6px 20px rgba(20, 42, 37, 0.07);
 }
 .cs-release summary::-webkit-details-marker { display: none; }
 .rel-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--cs-jade);
-  box-shadow: 0 0 8px var(--cs-jade);
+  background: var(--cs-jade-bright);
+  box-shadow: 0 0 8px rgba(30, 132, 112, 0.45);
 }
 .cs-release summary b { font-family: var(--cs-font-mono); color: var(--cs-gold); font-size: 11.5px; }
-.cs-release [data-model-summary] { color: var(--cs-jade); font-weight: 600; }
+.cs-release [data-model-summary] { color: var(--cs-jade); font-weight: 700; }
 .cs-release-pop {
   position: absolute;
   right: 0;
@@ -788,15 +762,15 @@ button { font: inherit; cursor: pointer; }
   padding: 14px 16px;
   border-radius: 6px;
   border: 1px solid var(--cs-line-strong);
-  background: rgba(8, 20, 21, 0.96);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+  background: #fffdf8;
+  box-shadow: 0 18px 40px rgba(20, 42, 37, 0.16);
 }
-.cs-release-pop p { margin: 0 0 8px; font-size: 12px; color: #c5d1cc; }
-.cs-release-pop ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 11.5px; color: #ebe2ce; }
+.cs-release-pop p { margin: 0 0 8px; font-size: 12px; color: var(--cs-muted); }
+.cs-release-pop ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; font-size: 11.5px; color: var(--cs-ink); }
 .cs-release-pop code { display: block; font-size: 10.5px; color: var(--cs-gold); word-break: break-all; }
 
 /* ==========================================================================
- * 统一青黛古铜深空正文区
+ * 明净宣纸正文区：规模刻度 + 九大模块典藏目录 + 四步闭环 + 核验台账
  * ========================================================================== */
 .cs-main {
   width: min(1320px, calc(100% - clamp(28px, 5vw, 72px)));
@@ -807,9 +781,12 @@ button { font: inherit; cursor: pointer; }
 .cs-stats-row {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  border-top: 1px solid var(--cs-line-strong);
-  border-bottom: 1px solid var(--cs-line-strong);
-  margin-bottom: clamp(64px, 7vw, 96px);
+  border-radius: 10px;
+  border: 1px solid var(--cs-line-gold);
+  background: var(--cs-card-solid);
+  box-shadow: 0 12px 32px rgba(20, 42, 37, 0.06);
+  margin-bottom: clamp(60px, 6.5vw, 88px);
+  overflow: hidden;
 }
 .cs-stat {
   padding: 22px 14px;
@@ -820,19 +797,19 @@ button { font: inherit; cursor: pointer; }
   transition: background 0.2s ease;
 }
 .cs-stat:last-child { border-right: 0; }
-.cs-stat:hover { background: rgba(226, 192, 125, 0.06); }
+.cs-stat:hover { background: #f4f8f5; }
 .cs-stat strong {
   font-family: var(--cs-font-mono);
   font-size: 28px;
   font-weight: 700;
   line-height: 1.1;
-  color: var(--cs-gold);
+  color: var(--cs-jade);
   font-variant-numeric: tabular-nums;
 }
-.cs-stat:hover strong { color: #ffffff; }
-.cs-stat span { font-size: 13px; color: var(--cs-muted); }
+.cs-stat:hover strong { color: var(--cs-cinnabar); }
+.cs-stat span { font-size: 13px; font-weight: 600; color: var(--cs-muted); }
 
-.cs-section { margin-bottom: clamp(72px, 7.5vw, 108px); }
+.cs-section { margin-bottom: clamp(68px, 7vw, 100px); }
 
 .cs-sec-head {
   display: flex;
@@ -841,7 +818,7 @@ button { font: inherit; cursor: pointer; }
   gap: 20px;
   flex-wrap: wrap;
   padding-bottom: 18px;
-  border-bottom: 1px solid var(--cs-line-strong);
+  border-bottom: 2px solid var(--cs-ink);
   margin-bottom: 24px;
 }
 .cs-sec-no {
@@ -850,44 +827,44 @@ button { font: inherit; cursor: pointer; }
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: var(--cs-gold);
-  margin-bottom: 8px;
+  color: var(--cs-cinnabar);
+  margin-bottom: 6px;
 }
 .cs-sec-head h2 {
   margin: 0;
   font-family: var(--cs-font-serif);
   font-size: clamp(26px, 2.8vw, 36px);
   font-weight: 700;
-  color: var(--cs-white);
+  color: var(--cs-ink);
   line-height: 1.2;
 }
 .cs-sec-note { margin: 0; font-size: 14px; color: var(--cs-muted); }
 .cs-link-arrow {
   font-size: 14.5px;
-  font-weight: 600;
-  color: var(--cs-gold);
-  border-bottom: 1px solid rgba(226, 192, 125, 0.55);
+  font-weight: 700;
+  color: var(--cs-jade);
+  border-bottom: 2px solid var(--cs-jade);
   padding-bottom: 2px;
 }
-.cs-link-arrow:hover { color: #ffffff; border-bottom-color: #ffffff; }
+.cs-link-arrow:hover { color: var(--cs-cinnabar); border-bottom-color: var(--cs-cinnabar); }
 
 .cs-filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .cs-filter-tabs button {
   min-height: 38px;
   padding: 0 16px;
   border-radius: 4px;
-  border: 1px solid var(--cs-line-strong);
-  background: transparent;
-  color: var(--cs-muted);
+  border: 1px solid var(--cs-line-gold);
+  background: var(--cs-card-solid);
+  color: var(--cs-ink-2);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 700;
   transition: all 0.2s var(--cs-ease);
 }
-.cs-filter-tabs button:hover { border-color: var(--cs-gold); color: var(--cs-white); }
+.cs-filter-tabs button:hover { border-color: var(--cs-jade); color: var(--cs-jade); }
 .cs-filter-tabs button[aria-selected="true"] {
-  background: var(--cs-gold);
-  border-color: var(--cs-gold);
-  color: #161108;
+  background: var(--cs-jade);
+  border-color: var(--cs-jade);
+  color: #ffffff;
 }
 
 .dir-list { display: flex; flex-direction: column; }
@@ -899,8 +876,8 @@ button { font: inherit; cursor: pointer; }
   align-items: center;
   gap: 18px;
   padding: 22px 16px;
-  border-bottom: 1px solid var(--cs-line);
-  transition: background 0.25s ease, border-color 0.25s ease;
+  border-bottom: 1px solid var(--cs-line-gold);
+  transition: background 0.25s ease, color 0.25s ease;
 }
 .dir-row::before {
   content: "";
@@ -908,54 +885,52 @@ button { font: inherit; cursor: pointer; }
   left: 0;
   top: 0;
   bottom: 0;
-  width: 3px;
-  background: var(--cs-gold);
+  width: 3.5px;
+  background: var(--cs-jade);
   transform: scaleY(0);
   transition: transform 0.28s var(--cs-ease);
 }
 .dir-row:hover {
-  background: rgba(226, 192, 125, 0.06);
-  border-bottom-color: rgba(226, 192, 125, 0.36);
+  background: rgba(255, 253, 248, 0.92);
 }
 .dir-row:hover::before { transform: scaleY(1); }
 
-.row-num { font-family: var(--cs-font-mono); font-size: 14px; font-weight: 700; color: var(--cs-gold); }
+.row-num { font-family: var(--cs-font-mono); font-size: 14.5px; font-weight: 700; color: var(--cs-cinnabar); }
 .row-name {
   font-family: var(--cs-font-serif);
   font-size: 21px;
   font-weight: 700;
-  color: var(--cs-white);
-  transition: transform 0.24s var(--cs-ease);
+  color: var(--cs-ink);
+  transition: transform 0.24s var(--cs-ease), color 0.2s ease;
 }
-.dir-row:hover .row-name { transform: translateX(8px); }
+.dir-row:hover .row-name { transform: translateX(8px); color: var(--cs-jade); }
 .row-desc { font-size: 14.5px; color: var(--cs-muted); line-height: 1.6; }
-.dir-row:hover .row-desc { color: #e2dfd5; }
 .row-tag {
   font-size: 12.5px;
   font-weight: 600;
   padding: 4px 12px;
   border-radius: 3px;
-  border: 1px solid var(--cs-line-strong);
-  color: var(--cs-ink);
+  border: 1px solid var(--cs-line-gold);
+  background: #fffdf8;
+  color: var(--cs-gold);
   white-space: nowrap;
 }
 .row-go {
   font-size: 14px;
   font-weight: 700;
   text-align: right;
-  color: var(--cs-gold);
+  color: var(--cs-jade);
   white-space: nowrap;
   transition: transform 0.24s var(--cs-ease);
 }
-.dir-row:hover .row-go { transform: translateX(4px); }
+.dir-row:hover .row-go { color: var(--cs-cinnabar); transform: translateX(4px); }
 
 /* 四步闭环 */
-.loop-rail { height: 2px; background: var(--cs-line-strong); margin-bottom: 18px; overflow: hidden; }
+.loop-rail { height: 3px; background: var(--cs-line-gold); margin-bottom: 18px; overflow: hidden; border-radius: 3px; }
 .loop-rail-fill {
   height: 100%;
   width: 25%;
-  background: linear-gradient(90deg, var(--cs-jade), var(--cs-gold));
-  box-shadow: 0 0 12px var(--cs-gold);
+  background: linear-gradient(90deg, var(--cs-jade), var(--cs-gold-bright));
   transition: width 0.38s var(--cs-ease);
 }
 
@@ -964,23 +939,25 @@ button { font: inherit; cursor: pointer; }
   text-align: left;
   padding: 16px;
   border-radius: 6px;
-  border: 1px solid var(--cs-line);
-  background: rgba(11, 25, 27, 0.65);
+  border: 1px solid var(--cs-line-gold);
+  background: var(--cs-card-solid);
   color: var(--cs-ink);
   display: flex;
   flex-direction: column;
   gap: 5px;
   transition: all 0.24s var(--cs-ease);
 }
-.loop-node:hover { border-color: rgba(226, 192, 125, 0.45); background: rgba(16, 36, 38, 0.85); }
+.loop-node:hover { border-color: var(--cs-jade); }
 .loop-node.is-active {
-  border-color: var(--cs-gold);
-  background: rgba(226, 192, 125, 0.12);
-  color: var(--cs-white);
+  border-color: var(--cs-jade);
+  background: var(--cs-jade);
+  color: #ffffff;
 }
-.node-dot { font-family: var(--cs-font-mono); font-size: 12px; font-weight: 700; color: var(--cs-gold); }
+.node-dot { font-family: var(--cs-font-mono); font-size: 12.5px; font-weight: 700; color: var(--cs-cinnabar); }
+.loop-node.is-active .node-dot { color: #f6d591; }
 .loop-node strong { font-size: 16px; font-weight: 700; }
 .loop-node small { font-size: 12.5px; color: var(--cs-muted); }
+.loop-node.is-active small { color: #d1ece4; }
 
 .loop-stage-panel {
   display: grid;
@@ -989,21 +966,22 @@ button { font: inherit; cursor: pointer; }
   align-items: center;
   padding: clamp(24px, 3vw, 36px);
   border-radius: 8px;
-  border: 1px solid var(--cs-line-strong);
-  background: rgba(10, 23, 25, 0.86);
+  border: 1.5px solid var(--cs-line-strong);
+  background: var(--cs-card-solid);
+  box-shadow: 0 14px 36px rgba(20, 42, 37, 0.06);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 .loop-stage-panel.is-switching { opacity: 0.35; transform: translateY(4px); }
-.loop-panel-kicker { display: block; font-family: var(--cs-font-mono); font-size: 12px; font-weight: 700; color: var(--cs-jade); margin-bottom: 8px; }
-.loop-panel-left h3 { margin: 0 0 10px; font-family: var(--cs-font-serif); font-size: clamp(21px, 2.2vw, 27px); color: var(--cs-white); line-height: 1.3; }
+.loop-panel-kicker { display: block; font-family: var(--cs-font-mono); font-size: 12px; font-weight: 700; color: var(--cs-gold); margin-bottom: 8px; }
+.loop-panel-left h3 { margin: 0 0 10px; font-family: var(--cs-font-serif); font-size: clamp(21px, 2.2vw, 27px); color: var(--cs-ink); line-height: 1.3; }
 .loop-panel-left p { margin: 0; font-size: 15px; line-height: 1.75; color: var(--cs-muted); }
-.loop-panel-right { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-left: 26px; border-left: 1px solid var(--cs-line-strong); }
-.loop-metric b { display: block; font-family: var(--cs-font-mono); font-size: clamp(34px, 3.6vw, 48px); line-height: 1; color: var(--cs-gold); }
-.loop-metric span { display: block; margin-top: 6px; font-size: 13.5px; color: var(--cs-muted); }
+.loop-panel-right { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-left: 26px; border-left: 1px solid var(--cs-line-gold); }
+.loop-metric b { display: block; font-family: var(--cs-font-mono); font-size: clamp(34px, 3.6vw, 48px); line-height: 1; color: var(--cs-jade); }
+.loop-metric span { display: block; margin-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--cs-muted); }
 
 /* 证据台账 */
-.ledger-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--cs-line-strong); }
-.ledger-col { padding: 24px 26px 28px 0; border-right: 1px solid var(--cs-line); }
+.ledger-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--cs-line-gold); }
+.ledger-col { padding: 24px 26px 28px 0; border-right: 1px solid var(--cs-line-gold); }
 .ledger-col:nth-child(2), .ledger-col:nth-child(3) { padding-left: 26px; }
 .ledger-col:last-child { border-right: 0; padding-right: 0; }
 .ledger-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
@@ -1012,31 +990,31 @@ button { font: inherit; cursor: pointer; }
 .ledger-status.is-ok i { background: var(--cs-jade); }
 .ledger-status.is-wait { color: var(--cs-gold); }
 .ledger-status.is-wait i { background: var(--cs-gold); }
-.ledger-status.is-stop { color: var(--cs-coral); }
-.ledger-status.is-stop i { background: var(--cs-coral); }
-.ledger-col h3 { margin: 0 0 10px; font-size: 18px; color: var(--cs-white); }
+.ledger-status.is-stop { color: var(--cs-cinnabar); }
+.ledger-status.is-stop i { background: var(--cs-cinnabar); }
+.ledger-col h3 { margin: 0 0 10px; font-size: 18px; color: var(--cs-ink); }
 .ledger-col p { margin: 0; font-size: 14.5px; line-height: 1.75; color: var(--cs-muted); }
 
 .cs-compliance-strip {
   margin-top: 24px;
   padding: 18px 22px;
   border-radius: 6px;
-  border: 1px solid var(--cs-line);
-  background: rgba(11, 25, 27, 0.78);
+  border: 1px solid var(--cs-line-gold);
+  background: var(--cs-card-solid);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
 }
-.cs-compliance-strip p { margin: 0; font-size: 13.5px; color: var(--cs-ink); max-width: 960px; }
-.cs-compliance-strip a { font-size: 14px; font-weight: 700; color: var(--cs-gold); white-space: nowrap; }
+.cs-compliance-strip p { margin: 0; font-size: 13.5px; color: var(--cs-ink-2); max-width: 960px; }
+.cs-compliance-strip a { font-size: 14px; font-weight: 700; color: var(--cs-cinnabar); white-space: nowrap; }
 
 .cs-footer {
   width: min(1320px, calc(100% - clamp(28px, 5vw, 72px)));
   margin: 0 auto;
   padding: 22px 0 38px;
-  border-top: 1px solid var(--cs-line);
+  border-top: 1px solid var(--cs-line-gold);
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -1059,7 +1037,7 @@ button { font: inherit; cursor: pointer; }
   0% { left: 0%; opacity: 0; }
   15% { opacity: 1; }
   85% { opacity: 1; }
-  100% { left: calc(100% - 38px); opacity: 0; }
+  100% { left: calc(100% - 40px); opacity: 0; }
 }
 @keyframes btnGoldSweep {
   0%, 62% { left: -60%; }
@@ -1080,7 +1058,7 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* ==========================================================================
- * 响应式适配（保证导航不裁切、移动端零溢出）
+ * 响应式适配
  * ========================================================================== */
 @media (max-width: 1160px) {
   .cs-nav { gap: 10px; }
@@ -1096,12 +1074,12 @@ button { font: inherit; cursor: pointer; }
   .row-tag { display: none; }
   .loop-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .loop-stage-panel { grid-template-columns: 1fr; }
-  .loop-panel-right { border-left: 0; border-top: 1px solid var(--cs-line-strong); padding-left: 0; padding-top: 16px; }
+  .loop-panel-right { border-left: 0; border-top: 1px solid var(--cs-line-gold); padding-left: 0; padding-top: 16px; }
   .ledger-grid { grid-template-columns: 1fr; }
   .ledger-col, .ledger-col:nth-child(2), .ledger-col:nth-child(3) {
     padding: 20px 0;
     border-right: 0;
-    border-bottom: 1px solid var(--cs-line);
+    border-bottom: 1px solid var(--cs-line-gold);
   }
   .ledger-col:last-child { border-bottom: 0; }
 }
@@ -1112,12 +1090,7 @@ button { font: inherit; cursor: pointer; }
   .cs-nav a { font-size: 13px; }
   .cs-masthead { letter-spacing: 0.14em; padding-left: 0.14em; }
   .cs-red-chop { display: none; }
-  .cs-bottom-bar {
-    flex-direction: column;
-    align-items: center;
-    bottom: 14px;
-    gap: 10px;
-  }
+  .cs-bottom-bar { flex-direction: column; align-items: center; bottom: 14px; gap: 10px; }
   .cs-lens-tabs { flex-wrap: wrap; justify-content: center; }
   .cs-lens { padding: 6px 11px; font-size: 12px; }
   .cs-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }

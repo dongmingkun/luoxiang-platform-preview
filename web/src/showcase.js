@@ -90,28 +90,28 @@ if (mottoPill && mottoText && mottoSrc && !reduceMotion) {
  *    - 环绕中央星门自由排布，避开中心文字区，支持悬停高亮、拖动与点击查阅
  * ========================================================================== */
 const GRAPH_NODES = [
-  // 左翼 · 经络与腧穴星群
-  { id: "LU", label: "手太阴肺经", cat: "meridian", type: "十二正经", color: "#5eead4", rx: 0.14, ry: 0.28, r: 7.5, href: "lab.html#LU9", desc: "起于中焦，下络大肠，循臂内上骨下廉入寸口，主宣发肃降。", links: ["太渊 LU9", "肺 · 主气", "黄芪"] },
-  { id: "LU9", label: "太渊 LU9", cat: "meridian", type: "国标经穴", color: "#fde68a", rx: 0.22, ry: 0.19, r: 6.2, href: "lab.html#LU9", desc: "手太阴肺经原穴、脉会，位于腕前区桡骨茎突与舟状骨之间。", links: ["手太阴肺经", "临床带教台", "GB/T 12346"] },
-  { id: "LI4", label: "合谷 LI4", cat: "meridian", type: "国标经穴", color: "#fde68a", rx: 0.09, ry: 0.44, r: 5.8, href: "lab.html", desc: "手阳明大肠经原穴，位于手背第 2 掌骨桡侧中点。", links: ["手太阴肺经", "临床带教台"] },
-  { id: "ST36", label: "足三里 ST36", cat: "meridian", type: "国标经穴", color: "#fde68a", rx: 0.16, ry: 0.62, r: 6.6, href: "lab.html", desc: "足阳明胃经合穴，外膝眼下 3 寸，中焦运化要穴。", links: ["脾胃居中", "黄芪", "补中益气汤"] },
-  { id: "SP6", label: "三阴交 SP6", cat: "meridian", type: "国标经穴", color: "#5eead4", rx: 0.11, ry: 0.77, r: 5.8, href: "lab.html", desc: "足太阴、少阴、厥阴三阴经交会穴，内踝尖上 3 寸。", links: ["足少阴肾经", "肾阳虚"] },
-  { id: "KI3", label: "太溪 KI3", cat: "meridian", type: "国标经穴", color: "#7dd3fc", rx: 0.24, ry: 0.79, r: 6.4, href: "clinic.html", desc: "足少阴肾经原穴，内踝尖与跟腱之间凹陷中。", links: ["足少阴肾经", "肾阳虚", "复诊方药"] },
+  // 左翼 · 经络与腧穴星群（国画矿物质颜料色：石青/藤黄/石绿/花青）
+  { id: "LU", label: "手太阴肺经", cat: "meridian", type: "十二正经", color: "#166959", rx: 0.14, ry: 0.28, r: 7.5, href: "lab.html#LU9", desc: "起于中焦，下络大肠，循臂内上骨下廉入寸口，主宣发肃降。", links: ["太渊 LU9", "肺 · 右降", "黄芪"] },
+  { id: "LU9", label: "太渊 LU9", cat: "meridian", type: "国标经穴", color: "#b87e24", rx: 0.22, ry: 0.19, r: 6.2, href: "lab.html#LU9", desc: "手太阴肺经原穴、脉会，位于腕前区桡骨茎突与舟状骨之间。", links: ["手太阴肺经", "临床带教台", "GB/T 12346"] },
+  { id: "LI4", label: "合谷 LI4", cat: "meridian", type: "国标经穴", color: "#b87e24", rx: 0.09, ry: 0.44, r: 5.8, href: "lab.html", desc: "手阳明大肠经原穴，位于手背第 2 掌骨桡侧中点。", links: ["手太阴肺经", "临床带教台"] },
+  { id: "ST36", label: "足三里 ST36", cat: "meridian", type: "国标经穴", color: "#b87e24", rx: 0.16, ry: 0.62, r: 6.6, href: "lab.html", desc: "足阳明胃经合穴，外膝眼下 3 寸，中焦运化要穴。", links: ["脾胃居中", "黄芪", "补中益气汤例"] },
+  { id: "SP6", label: "三阴交 SP6", cat: "meridian", type: "国标经穴", color: "#166959", rx: 0.11, ry: 0.77, r: 5.8, href: "lab.html", desc: "足太阴、少阴、厥阴三阴经交会穴，内踝尖上 3 寸。", links: ["足少阴肾经", "肾阳虚"] },
+  { id: "KI3", label: "太溪 KI3", cat: "meridian", type: "国标经穴", color: "#2a699c", rx: 0.24, ry: 0.79, r: 6.4, href: "clinic.html", desc: "足少阴肾经原穴，内踝尖与跟腱之间凹陷中。", links: ["足少阴肾经", "肾阳虚", "复诊方药"] },
 
   // 顶部与底部星弧 · 脏腑气机星群
-  { id: "LUNG", label: "肺 · 右降", cat: "organ", type: "脏腑枢机", color: "#34d399", rx: 0.36, ry: 0.16, r: 7.0, href: "yangqi.html", desc: "《素问·刺禁论》肺藏于右，主气司呼吸、主宣发肃降。", links: ["手太阴肺经", "左肝右肺", "卫气昼夜"] },
-  { id: "LIVER", label: "肝 · 左升", cat: "organ", type: "脏腑枢机", color: "#34d399", rx: 0.64, ry: 0.16, r: 7.0, href: "yangqi.html", desc: "《素问·刺禁论》肝生于左，主疏泄调畅全身气机升降。", links: ["左肝右肺", "脾胃居中", "人体结构"] },
-  { id: "PIVOT", label: "左肝右肺", cat: "organ", type: "阳气课堂", color: "#5eead4", rx: 0.50, ry: 0.13, r: 7.6, href: "yangqi.html", desc: "气机圆运动纲领：肝木左升、肺金右降，脾胃居中斡旋。", links: ["肺 · 右降", "肝 · 左升", "脾胃居中"] },
-  { id: "SPLEEN", label: "脾胃居中", cat: "organ", type: "中焦枢纽", color: "#f6c96c", rx: 0.37, ry: 0.82, r: 6.8, href: "structure.html", desc: "后天之本、气血生化之源，升降之枢机。", links: ["足三里 ST36", "补中益气汤", "左肝右肺"] },
-  { id: "WEIQI", label: "卫气昼夜", cat: "organ", type: "十二时辰", color: "#f6c96c", rx: 0.63, ry: 0.82, r: 6.8, href: "yangqi.html", desc: "《灵枢·卫气行》昼行阳分三阳经，夜行阴分五脏相传。", links: ["肺 · 右降", "肾阳虚", "阳气课堂"] },
+  { id: "LUNG", label: "肺 · 右降", cat: "organ", type: "脏腑枢机", color: "#1d8068", rx: 0.36, ry: 0.16, r: 7.0, href: "yangqi.html", desc: "《素问·刺禁论》肺藏于右，主气司呼吸、主宣发肃降。", links: ["手太阴肺经", "左肝右肺", "卫气昼夜"] },
+  { id: "LIVER", label: "肝 · 左升", cat: "organ", type: "脏腑枢机", color: "#1d8068", rx: 0.64, ry: 0.16, r: 7.0, href: "yangqi.html", desc: "《素问·刺禁论》肝生于左，主疏泄调畅全身气机升降。", links: ["左肝右肺", "脾胃居中", "人体结构"] },
+  { id: "PIVOT", label: "左肝右肺", cat: "organ", type: "阳气课堂", color: "#166959", rx: 0.50, ry: 0.13, r: 7.6, href: "yangqi.html", desc: "气机圆运动纲领：肝木左升、肺金右降，脾胃居中斡旋。", links: ["肺 · 右降", "肝 · 左升", "脾胃居中"] },
+  { id: "SPLEEN", label: "脾胃居中", cat: "organ", type: "中焦枢纽", color: "#b47922", rx: 0.37, ry: 0.82, r: 6.8, href: "structure.html", desc: "后天之本、气血生化之源，升降之枢机。", links: ["足三里 ST36", "补中益气汤例", "左肝右肺"] },
+  { id: "WEIQI", label: "卫气昼夜", cat: "organ", type: "十二时辰", color: "#b47922", rx: 0.63, ry: 0.82, r: 6.8, href: "yangqi.html", desc: "《灵枢·卫气行》昼行阳分三阳经，夜行阴分五脏相传。", links: ["肺 · 右降", "肾阳虚", "阳气课堂"] },
 
   // 右翼 · 证型、经典方与药材星群
-  { id: "KIDNEY_M", label: "足少阴肾经", cat: "meridian", type: "十二正经", color: "#7dd3fc", rx: 0.84, ry: 0.25, r: 7.2, href: "index.html?demo=1", desc: "起于足小趾之下，贯脊属肾络膀胱，内寓元阴元阳。", links: ["太溪 KI3", "命门 GV4", "肾阳虚"] },
-  { id: "GV4", label: "命门 GV4", cat: "meridian", type: "督脉要穴", color: "#fde68a", rx: 0.76, ry: 0.19, r: 5.8, href: "index.html?demo=1", desc: "督脉温阳枢要，位于第 2 腰椎棘突下凹陷中。", links: ["足少阴肾经", "肾阳虚"] },
-  { id: "YANG_DEF", label: "肾阳虚", cat: "formula", type: "教学证型", color: "#f87171", rx: 0.88, ry: 0.44, r: 7.6, href: "index.html?demo=1&case=kidneyYang", desc: "教学标准证型案例：畏寒肢冷、腰膝酸软、舌淡脉沉弱。", links: ["金匮肾气丸例", "太溪 KI3", "命门 GV4", "复诊对照"] },
-  { id: "JINKUI", label: "金匮肾气丸例", cat: "formula", type: "经典方示例", color: "#c084fc", rx: 0.82, ry: 0.62, r: 6.8, href: "clinic.html", desc: "温补肾阳经典教学方例（仅作理论与组方对照，无剂量）。", links: ["肾阳虚", "肉桂 / 附子", "复诊对照"] },
-  { id: "BUZHONG", label: "补中益气汤例", cat: "formula", type: "经典方示例", color: "#c084fc", rx: 0.77, ry: 0.78, r: 6.2, href: "herbs.html?q=%E9%BB%84%E8%8A%AA", desc: "补中升阳经典教学方例，与黄芪、升麻等目录条目双向反查。", links: ["黄芪", "脾胃居中", "足三里 ST36"] },
-  { id: "HUANGQI", label: "黄芪 #01428", cat: "formula", type: "药材目录", color: "#5eead4", rx: 0.90, ry: 0.74, r: 6.2, href: "herbs.html?q=%E9%BB%84%E8%8A%AA", desc: "50,854 条本地离线药材目录示范条目，保留原行号与 SHA-256 校验。", links: ["补中益气汤例", "手太阴肺经", "足三里 ST36"] },
+  { id: "KIDNEY_M", label: "足少阴肾经", cat: "meridian", type: "十二正经", color: "#2a699c", rx: 0.84, ry: 0.25, r: 7.2, href: "index.html?demo=1", desc: "起于足小趾之下，贯脊属肾络膀胱，内寓元阴元阳。", links: ["太溪 KI3", "命门 GV4", "肾阳虚"] },
+  { id: "GV4", label: "命门 GV4", cat: "meridian", type: "督脉要穴", color: "#b87e24", rx: 0.76, ry: 0.19, r: 5.8, href: "index.html?demo=1", desc: "督脉温阳枢要，位于第 2 腰椎棘突下凹陷中。", links: ["足少阴肾经", "肾阳虚"] },
+  { id: "YANG_DEF", label: "肾阳虚", cat: "formula", type: "教学证型", color: "#b83b2a", rx: 0.88, ry: 0.44, r: 7.6, href: "index.html?demo=1&case=kidneyYang", desc: "教学标准证型案例：畏寒肢冷、腰膝酸软、舌淡脉沉弱。", links: ["金匮肾气丸例", "太溪 KI3", "命门 GV4", "复诊对照"] },
+  { id: "JINKUI", label: "金匮肾气丸例", cat: "formula", type: "经典方示例", color: "#7a4c94", rx: 0.82, ry: 0.62, r: 6.8, href: "clinic.html", desc: "温补肾阳经典教学方例（仅作理论与组方对照，无剂量）。", links: ["肾阳虚", "肉桂 / 附子", "复诊对照"] },
+  { id: "BUZHONG", label: "补中益气汤例", cat: "formula", type: "经典方示例", color: "#7a4c94", rx: 0.77, ry: 0.78, r: 6.2, href: "herbs.html?q=%E9%BB%84%E8%8A%AA", desc: "补中升阳经典教学方例，与黄芪、升麻等目录条目双向反查。", links: ["黄芪 #01428", "脾胃居中", "足三里 ST36"] },
+  { id: "HUANGQI", label: "黄芪 #01428", cat: "formula", type: "药材目录", color: "#166959", rx: 0.90, ry: 0.74, r: 6.2, href: "herbs.html?q=%E9%BB%84%E8%8A%AA", desc: "50,854 条本地离线药材目录示范条目，保留原行号与 SHA-256 校验。", links: ["补中益气汤例", "手太阴肺经", "足三里 ST36"] },
 ];
 
 const GRAPH_EDGES = [
@@ -149,15 +149,15 @@ function initCosmosGraph() {
   const pointer = { x: 0, y: 0, nx: 0, ny: 0, active: false };
   const smoothMouse = { nx: 0, ny: 0 };
 
-  // 深空背景恒星（三层景深）
-  const stars = Array.from({ length: 190 }, () => ({
+  // 明净宣纸上的淡金青玉星尘（三层景深）
+  const stars = Array.from({ length: 130 }, () => ({
     x: Math.random(),
     y: Math.random(),
     z: 0.25 + Math.random() * 0.95,
-    r: 0.5 + Math.random() * 1.4,
-    alpha: 0.22 + Math.random() * 0.62,
+    r: 0.7 + Math.random() * 1.4,
+    alpha: 0.16 + Math.random() * 0.34,
     phase: Math.random() * Math.PI * 2,
-    tint: Math.random() > 0.78 ? "#99f6e4" : Math.random() > 0.68 ? "#fde68a" : "#e2eeff",
+    tint: Math.random() > 0.55 ? "#166959" : Math.random() > 0.35 ? "#b47c28" : "#5a746c",
   }));
 
   // 缓慢上升的金玉气机微尘（清阳上升动感）
@@ -165,7 +165,7 @@ function initCosmosGraph() {
     x: Math.random(),
     y: Math.random(),
     vy: 0.00018 + Math.random() * 0.00032,
-    r: 1.0 + Math.random() * 1.8,
+    r: 1.2 + Math.random() * 1.9,
     gold: i % 2 === 0,
     phase: Math.random() * Math.PI * 2,
   }));
@@ -406,8 +406,8 @@ function initCosmosGraph() {
         const mx = m.x * w + Math.sin(t * 0.8 + m.phase) * 14 - smoothMouse.nx * 14;
         const my = m.y * h - smoothMouse.ny * 10;
         const fade = Math.sin(Math.max(0, Math.min(1, m.y)) * Math.PI);
-        ctx.globalAlpha = fade * 0.46;
-        ctx.fillStyle = m.gold ? "#e2c07d" : "#6bd6bc";
+        ctx.globalAlpha = fade * 0.42;
+        ctx.fillStyle = m.gold ? "#b8822c" : "#166959";
         ctx.beginPath();
         ctx.arc(mx, my, m.r, 0, Math.PI * 2);
         ctx.fill();
@@ -415,7 +415,7 @@ function initCosmosGraph() {
     }
     ctx.globalAlpha = 1;
 
-    // 2. 绘制东方古天文「浑天仪 · 十二地支星轨」（古铜鎏金细线 + 缓慢自转时辰刻度）
+    // 2. 绘制东方古天文「浑天仪 · 十二地支星轨」（明净古铜金线 + 缓慢自转时辰刻度）
     const cx = w * 0.5 - smoothMouse.nx * 10;
     const cy = h * 0.49 - smoothMouse.ny * 8;
     const baseR = Math.min(w, h) * 0.36;
@@ -426,14 +426,14 @@ function initCosmosGraph() {
     ctx.translate(cx, cy);
 
     // 内环细古铜线
-    ctx.strokeStyle = "rgba(226, 192, 125, 0.14)";
+    ctx.strokeStyle = "rgba(168, 119, 44, 0.24)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(0, 0, baseR, 0, Math.PI * 2);
     ctx.stroke();
 
-    // 淡青玉八卦八方位微刻度线
-    ctx.strokeStyle = "rgba(107, 214, 188, 0.12)";
+    // 青玉十二方位微刻度线
+    ctx.strokeStyle = "rgba(22, 105, 89, 0.24)";
     for (let k = 0; k < 12; k++) {
       const ang = (k / 12) * Math.PI * 2 + (reduceMotion ? 0 : t * 0.02);
       ctx.beginPath();
@@ -446,7 +446,7 @@ function initCosmosGraph() {
     ctx.save();
     const rot = reduceMotion ? 0 : t * 0.028;
     ctx.rotate(rot);
-    ctx.strokeStyle = "rgba(226, 192, 125, 0.16)";
+    ctx.strokeStyle = "rgba(168, 119, 44, 0.28)";
     ctx.setLineDash([5, 11]);
     ctx.beginPath();
     ctx.arc(0, 0, outerR, 0, Math.PI * 2);
@@ -454,8 +454,8 @@ function initCosmosGraph() {
     ctx.setLineDash([]);
 
     if (w >= 760) {
-      ctx.font = '600 11.5px "Songti SC", "STSong", "SimSun", serif';
-      ctx.fillStyle = "rgba(226, 192, 125, 0.32)";
+      ctx.font = '700 12px "Songti SC", "STSong", "SimSun", serif';
+      ctx.fillStyle = "rgba(148, 102, 34, 0.56)";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (let k = 0; k < 12; k++) {
@@ -494,32 +494,32 @@ function initCosmosGraph() {
       const matchLens = activeLens === "all" || a.cat === activeLens || b.cat === activeLens;
       const matchFocus = !focus || a === focus || b === focus;
 
-      let alpha = 0.16;
-      if (!matchLens) alpha = 0.04;
-      else if (focus) alpha = matchFocus ? 0.68 : 0.06;
+      let alpha = 0.24;
+      if (!matchLens) alpha = 0.06;
+      else if (focus) alpha = matchFocus ? 0.78 : 0.08;
 
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       ctx.strokeStyle = matchFocus && focus
-        ? `rgba(94, 234, 212, ${alpha})`
-        : `rgba(165, 206, 238, ${alpha})`;
-      ctx.lineWidth = matchFocus && focus ? 1.5 : 1;
+        ? `rgba(22, 105, 89, ${alpha})`
+        : `rgba(148, 108, 48, ${alpha})`;
+      ctx.lineWidth = matchFocus && focus ? 1.7 : 1.05;
       ctx.stroke();
 
-      // 沿线星光微脉冲
+      // 沿线朱砂/金玉气脉微脉冲
       if (!reduceMotion && matchLens && (!focus || matchFocus)) {
         const u = (t * 0.24 + i * 0.17) % 1;
         const px = a.x + (b.x - a.x) * u;
         const py = a.y + (b.y - a.y) * u;
         ctx.beginPath();
-        ctx.arc(px, py, 1.8, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(246, 201, 108, ${focus ? 0.85 : 0.42})`;
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = focus ? `rgba(184, 59, 42, 0.85)` : `rgba(168, 119, 44, 0.62)`;
         ctx.fill();
       }
     }
 
-    // 5. 绘制知识图谱星点与清晰标签
+    // 5. 绘制知识图谱星点与松烟墨清晰标签
     const showLabels = w >= 640;
     for (const n of nodes) {
       const matchLens = activeLens === "all" || n.cat === activeLens;
@@ -527,36 +527,39 @@ function initCosmosGraph() {
       const isPrimary = n === focus;
       const dim = (!matchLens) || (focus && !focused);
 
-      // 外围柔光晕
-      const glowR = isPrimary ? n.r * 3.8 : n.r * 2.5;
+      // 外围淡彩水墨晕染
+      const glowR = isPrimary ? n.r * 3.4 : n.r * 2.2;
       const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, glowR);
       grad.addColorStop(0, n.color);
-      grad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.globalAlpha = dim ? 0.1 : isPrimary ? 0.55 : 0.28;
+      grad.addColorStop(1, "rgba(246,242,232,0)");
+      ctx.globalAlpha = dim ? 0.08 : isPrimary ? 0.42 : 0.22;
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
       ctx.fill();
 
-      // 核心星点
-      ctx.globalAlpha = dim ? 0.24 : 1;
-      ctx.fillStyle = isPrimary ? "#ffffff" : n.color;
+      // 核心矿物质星点（白瓷边圈提升明净质感）
+      ctx.globalAlpha = dim ? 0.26 : 1;
+      ctx.fillStyle = n.color;
       ctx.beginPath();
       ctx.arc(n.x, n.y, isPrimary ? n.r + 2 : n.r, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = "#fffdf7";
+      ctx.lineWidth = isPrimary ? 2.2 : 1.4;
+      ctx.stroke();
 
       if (isPrimary) {
         ctx.strokeStyle = n.color;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r + 7, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, n.r + 7.5, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // 清晰星点名称标签
+      // 清晰松烟墨星点标签
       if (showLabels && (!dim || isPrimary)) {
         ctx.font = `${isPrimary ? "700 13px" : "600 12px"} "PingFang SC", "Microsoft YaHei", sans-serif`;
-        ctx.fillStyle = isPrimary ? "#ffffff" : "rgba(226, 238, 250, 0.86)";
+        ctx.fillStyle = isPrimary ? "#142a25" : "rgba(20, 42, 37, 0.86)";
         ctx.textAlign = "center";
         ctx.fillText(n.label, n.x, n.y + n.r + 17);
       }

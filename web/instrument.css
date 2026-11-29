@@ -1,74 +1,69 @@
 /* ==========================================================================
- * 络象经纬 · 全站国风浑天动感统一设计系统 (National Award Guofeng Unified System)
- * 与首页「玄青松烟 × 古铜鎏金 × 青玉流光 × 朱砂篆印」视觉基因完全同源，
- * 并为每个子页面注入契合本页主题的专属气韵与优化后的功能按钮体系。
+ * 络象经纬 · 全站明净国风宋瓷宣纸统一设计系统 (Bright Song-Celadon Guofeng System)
+ * 温润宣纸 (#f6f2e8) × 宋瓷天青 (#e6efe9) × 松烟墨 (#142a25)
+ * × 石青翠玉 (#166959) × 古铜鎏金 (#a8772c) × 朱砂篆印 (#b83b2a)
+ * 保持与首页视觉完全同源，同时保留每页独特中医气韵与深玉 3D 光学舞台。
  * ========================================================================== */
 
 :root {
-  /* 统一国风深空青黛色阶 */
-  --gf-void: #060f11;
-  --gf-deep: #0b191b;
-  --gf-surface: rgba(11, 26, 28, 0.88);
-  --gf-surface-solid: #0c1d1f;
-  --gf-elev: rgba(17, 38, 40, 0.86);
-  --gf-ink: #f6f2e8;
-  --gf-ink-2: #ded8c8;
-  --gf-muted: #9eb3ad;
-  --gf-dim: #738983;
-  --gf-gold: #e2c07d;
-  --gf-gold-deep: #b88f47;
-  --gf-jade: #6bd6bc;
+  --gf-paper: #f6f2e8;
+  --gf-celadon: #e6efe9;
+  --gf-card: #fffdf8;
+  --gf-tint: #f4f7f2;
+  --gf-ink: #142a25;
+  --gf-ink-2: #2a4740;
+  --gf-muted: #526b64;
+  --gf-dim: #748b84;
+  --gf-jade: #166959;
+  --gf-jade-bright: #1f8470;
+  --gf-gold: #a8772c;
+  --gf-gold-bright: #c7943e;
   --gf-cinnabar: #b83b2a;
-  --gf-line: rgba(226, 192, 125, 0.16);
-  --gf-line-strong: rgba(226, 192, 125, 0.34);
+  --gf-line: rgba(20, 42, 37, 0.12);
+  --gf-line-gold: rgba(168, 119, 44, 0.30);
   --gf-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* 向下兼容原有 --lx-* 令牌，使所有子页原生即具备高对比深空青黛质感 */
-  --lx-paper: #060f11;
-  --lx-surface: #0c1d1f;
-  --lx-tint: #112729;
-  --lx-ink: #f6f2e8;
-  --lx-ink-2: #e2dccd;
-  --lx-muted: #9eb3ad;
-  --lx-dim: #758c86;
-  --lx-jade: #6bd6bc;
-  --lx-jade-bright: #90ebd5;
-  --lx-jade-soft: rgba(107, 214, 188, 0.14);
-  --lx-gold: #e2c07d;
-  --lx-gold-soft: rgba(226, 192, 125, 0.13);
-  --lx-gold-line: rgba(226, 192, 125, 0.38);
-  --lx-danger: #f08475;
-  --lx-danger-soft: rgba(184, 59, 42, 0.22);
-  --lx-line: rgba(226, 192, 125, 0.15);
-  --lx-line-strong: rgba(226, 192, 125, 0.30);
-  --lx-stage-bg: #071415;
-  --lx-stage-border: rgba(226, 192, 125, 0.28);
-  --lx-shadow: 0 18px 42px rgba(0, 6, 8, 0.42);
-  --copper: #e2c07d;
-  --warm-line: rgba(226, 192, 125, 0.32);
-  --pine-deep: #0b191b;
+  /* 明净国风令牌覆盖 --lx-* */
+  --lx-paper: #f6f2e8;
+  --lx-surface: #fffdf8;
+  --lx-tint: #f4f7f2;
+  --lx-ink: #142a25;
+  --lx-ink-2: #2a4740;
+  --lx-muted: #526b64;
+  --lx-dim: #748b84;
+  --lx-jade: #166959;
+  --lx-jade-bright: #1f8470;
+  --lx-jade-soft: rgba(22, 105, 89, 0.10);
+  --lx-gold: #a8772c;
+  --lx-gold-soft: #faf3e4;
+  --lx-gold-line: rgba(168, 119, 44, 0.36);
+  --lx-danger: #b83b2a;
+  --lx-danger-soft: rgba(184, 59, 42, 0.10);
+  --lx-line: rgba(20, 42, 37, 0.12);
+  --lx-line-strong: rgba(168, 119, 44, 0.34);
+  --lx-stage-bg: #0f2624;
+  --lx-stage-border: rgba(168, 119, 44, 0.38);
+  --lx-shadow: 0 12px 32px rgba(20, 42, 37, 0.08);
+  --copper: #a8772c;
+  --warm-line: rgba(168, 119, 44, 0.36);
+  --pine-deep: #10322d;
   --signal: #6bd6bc;
 }
 
 /* ==========================================================================
- * 1. 全站统一玄青国风顶栏（朱砂方形印章「络」+ 紧凑零裁切导航 + 鎏金下划线）
+ * 1. 全站统一明净宣纸顶栏（朱砂方形印章「络」+ 零裁切清晰导航 + 青玉/鎏金下划线）
  * ========================================================================== */
 .lx-topbar,
 .r-topbar,
 .studio-header {
-  background: linear-gradient(180deg, rgba(6, 15, 17, 0.94) 0%, rgba(9, 22, 24, 0.88) 100%) !important;
-  border-bottom: 1px solid rgba(226, 192, 125, 0.22) !important;
-  box-shadow: 0 8px 28px rgba(0, 5, 7, 0.38) !important;
+  background: linear-gradient(110deg, rgba(252, 249, 242, 0.96) 0%, rgba(244, 248, 243, 0.95) 68%, rgba(249, 243, 229, 0.96) 100%) !important;
+  border-bottom: 1px solid rgba(168, 119, 44, 0.30) !important;
+  box-shadow: 0 4px 20px rgba(20, 42, 37, 0.06) !important;
   color: var(--gf-ink) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 
-.lx-brand,
-.r-brand,
-.studio-brand {
-  color: var(--gf-ink) !important;
-}
 .lx-brand strong,
 .r-brand strong,
 .studio-brand strong {
@@ -79,16 +74,17 @@
 .lx-brand small,
 .r-brand small,
 .studio-brand small {
-  color: rgba(226, 192, 125, 0.72) !important;
+  color: var(--gf-gold) !important;
 }
 
+/* 朱砂方形印章「络」 */
 .lx-mark,
 .studio-mark {
   border-radius: 4px !important;
-  border: 1px solid rgba(255, 226, 184, 0.5) !important;
+  border: 1px solid rgba(255, 232, 198, 0.65) !important;
   background: linear-gradient(155deg, #c64331, #9e2d1e) !important;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22), 0 0 16px rgba(184, 59, 42, 0.36) !important;
-  color: #fff6e8 !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(184, 59, 42, 0.26) !important;
+  color: #fff8ee !important;
   font-family: "Songti SC", "STSong", "Noto Serif SC", serif !important;
 }
 
@@ -101,52 +97,45 @@
 .lx-nav::-webkit-scrollbar { display: none; }
 .lx-nav a,
 .studio-nav-links a {
-  position: relative;
-  color: rgba(240, 236, 224, 0.82) !important;
+  color: var(--gf-ink-2) !important;
   border-radius: 4px !important;
   padding: 6px 9px !important;
   font-size: 13px !important;
+  font-weight: 600 !important;
   transition: color 0.18s ease, background 0.18s ease !important;
 }
 .lx-nav a:hover,
 .studio-nav-links a:hover {
-  color: var(--gf-gold) !important;
-  background: rgba(226, 192, 125, 0.09) !important;
+  color: var(--gf-jade) !important;
+  background: rgba(22, 105, 89, 0.08) !important;
 }
 .lx-nav a[aria-current="page"],
 .studio-nav-links a[aria-current="page"] {
-  color: var(--gf-gold) !important;
-  background: rgba(226, 192, 125, 0.14) !important;
-  box-shadow: inset 0 -2px 0 var(--gf-gold) !important;
-  font-weight: 600;
+  color: var(--gf-jade) !important;
+  background: rgba(22, 105, 89, 0.11) !important;
+  box-shadow: inset 0 -2px 0 var(--gf-gold-bright) !important;
 }
 
 .lx-pill,
 .r-pill {
-  background: rgba(14, 34, 36, 0.85) !important;
-  border: 1px solid rgba(226, 192, 125, 0.28) !important;
+  background: #fffdf8 !important;
+  border: 1px solid rgba(168, 119, 44, 0.34) !important;
   color: var(--gf-ink-2) !important;
 }
 .lx-pill i,
 .r-pill i {
-  background: var(--gf-jade) !important;
-  box-shadow: 0 0 8px var(--gf-jade) !important;
-}
-.r-back:hover {
-  border-color: var(--gf-gold) !important;
-  color: var(--gf-gold) !important;
-  background: rgba(226, 192, 125, 0.12) !important;
+  background: var(--gf-jade-bright) !important;
 }
 
 /* ==========================================================================
- * 2. 全站统一国风动感按键与表单体系（宋式切角古铜金主按钮 + 青黛金线次按钮）
+ * 2. 全站统一国风动感按钮体系（石青翠玉主按钮 + 古铜宣纸次按钮 + 悬停微升）
  * ========================================================================== */
 :where(button, a, select, input, textarea, summary):focus-visible {
-  outline: 2px solid var(--gf-gold) !important;
+  outline: 2px solid var(--gf-gold-bright) !important;
   outline-offset: 2px;
 }
 
-/* 主按钮：宋式古铜鎏金 + 悬停微升 */
+/* 主功能按钮：宋式石青翠玉 + 悬停流光微升 */
 .lx-btn.primary,
 .btn.primary,
 .lab-main .primary,
@@ -154,18 +143,20 @@
 .lab-main .filter-play,
 .lab-main .material-play,
 .clinic-main .primary,
+.clinic-main .open-file,
+.studio-body #stage-play,
+.studio-body .studio-inspector .btn.send,
 .classroom .lesson-switch button[aria-selected="true"],
 .classroom .lesson-switch button.active,
 .r-btn.primary,
 .r-btn-primary {
   position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(255, 236, 196, 0.6) !important;
+  border: 1px solid rgba(22, 105, 89, 0.85) !important;
   border-radius: 5px !important;
-  background: linear-gradient(135deg, #efd49a 0%, #cea357 100%) !important;
-  color: #161108 !important;
+  background: linear-gradient(135deg, #1d7e6a 0%, #145e4f 100%) !important;
+  color: #fffdf8 !important;
   font-weight: 700 !important;
-  box-shadow: 0 6px 18px rgba(226, 192, 125, 0.22);
+  box-shadow: 0 6px 16px rgba(22, 105, 89, 0.22);
   transition: transform 0.2s var(--gf-ease), filter 0.2s ease, box-shadow 0.2s ease !important;
 }
 .lx-btn.primary:hover:not(:disabled),
@@ -174,14 +165,25 @@
 .lab-main .clinic-entry:hover,
 .lab-main .filter-play:hover:not(:disabled),
 .clinic-main .primary:hover:not(:disabled),
+.clinic-main .open-file:hover,
+.studio-body #stage-play:hover:not(:disabled),
+.studio-body .studio-inspector .btn.send:hover:not(:disabled),
 .r-btn.primary:hover:not(:disabled),
 .r-btn-primary:hover:not(:disabled) {
   transform: translateY(-1.5px);
   filter: brightness(1.07);
-  box-shadow: 0 10px 24px rgba(226, 192, 125, 0.34);
+  box-shadow: 0 10px 24px rgba(22, 105, 89, 0.30);
 }
 
-/* 次级按钮与工具按钮：青黛金线 */
+/* 特殊古铜鎏金强调按钮（临床带教复诊入口 / 评委打印） */
+.lab-main .clinic-entry,
+#btn-print {
+  border-color: rgba(168, 119, 44, 0.85) !important;
+  background: linear-gradient(135deg, #ca963f 0%, #a57225 100%) !important;
+  box-shadow: 0 6px 16px rgba(168, 119, 44, 0.24);
+}
+
+/* 次级按钮：宣纸古铜细线 */
 .lx-btn:not(.primary),
 .btn:not(.primary),
 .lab-main .secondary,
@@ -191,12 +193,13 @@
 .lab-main .material-actions button:not(.material-play),
 .lab-main .library-pages button,
 .clinic-main .back,
-.clinic-main button:not(.primary),
+.studio-body .studio-reset,
 .r-btn:not(.primary):not(.r-btn-primary) {
-  border: 1px solid rgba(226, 192, 125, 0.28) !important;
+  border: 1px solid rgba(168, 119, 44, 0.36) !important;
   border-radius: 5px !important;
-  background: rgba(14, 34, 36, 0.82) !important;
+  background: #fffdf8 !important;
   color: var(--gf-ink) !important;
+  font-weight: 600;
   transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s var(--gf-ease) !important;
 }
 .lx-btn:not(.primary):hover:not(:disabled),
@@ -206,514 +209,162 @@
 .lab-main .file-label:hover,
 .lab-main .library-filters button:hover:not(:disabled),
 .clinic-main .back:hover,
-.clinic-main button:not(.primary):hover:not(:disabled),
+.studio-body .studio-reset:hover,
 .r-btn:not(.primary):hover:not(:disabled) {
-  border-color: var(--gf-gold) !important;
-  background: rgba(226, 192, 125, 0.14) !important;
-  color: #ffffff !important;
+  border-color: var(--gf-jade) !important;
+  background: rgba(22, 105, 89, 0.08) !important;
+  color: var(--gf-jade) !important;
   transform: translateY(-1px);
 }
 
-/* 通用表单控件深空青黛适配（排除 structure.html 白瓷浅色模式） */
-body:not(.atlas-light) :is(input[type="text"], input[type="search"], input[type="number"], input[type="email"], select, textarea) {
-  background-color: #0b1d1f;
-  border-color: rgba(226, 192, 125, 0.28);
-  color: var(--gf-ink);
-}
-body:not(.atlas-light) :is(input, textarea)::placeholder {
-  color: var(--gf-dim);
-}
-
 /* ==========================================================================
- * 3. 分页主题气韵定制（保持同源玄青国风，每页各具本页专属中医特色）
+ * 3. 各页专属明净国风主题气韵（各自突出本页主题特色）
  * ========================================================================== */
 
-/* --- 3.1 三维教学工作台 (index.html · 阴阳经络双气辨证剧场) --- */
+/* --- 3.1 三维教学工作台 (index.html · 天青宣纸 × 阴阳流注剧场) --- */
 .studio-body {
-  --ink: #f6f2e8 !important;
-  --ink-2: #e2dccd !important;
-  --text: #eef1ea !important;
-  --muted: #9eb3ad !important;
-  --dim: #738983 !important;
-  --jade: #6bd6bc !important;
-  --jade-bright: #90ebd5 !important;
-  --jade-soft: rgba(107, 214, 188, 0.14) !important;
-  --gold: #e2c07d !important;
-  --gold-soft: rgba(226, 192, 125, 0.14) !important;
-  --gold-line: rgba(226, 192, 125, 0.36) !important;
-  --paper: #060f11 !important;
-  --surface: #0b1b1d !important;
-  --surface-tint: #102527 !important;
-  --panel: #0b1b1d !important;
-  --line: rgba(226, 192, 125, 0.15) !important;
-  --line-strong: rgba(226, 192, 125, 0.30) !important;
-  --stage-bg: #071415 !important;
-  --stage-border: rgba(226, 192, 125, 0.28) !important;
+  --paper: #f6f2e8 !important;
+  --surface: #fffdf8 !important;
+  --surface-tint: #f4f7f2 !important;
+  --panel: #fffdf8 !important;
+  --ink: #142a25 !important;
+  --ink-2: #2a4740 !important;
+  --text: #1b342e !important;
+  --muted: #526b64 !important;
+  --jade: #166959 !important;
+  --jade-bright: #1f8470 !important;
+  --gold: #a8772c !important;
+  --gold-line: rgba(168, 119, 44, 0.36) !important;
+  --line: rgba(20, 42, 37, 0.12) !important;
+  --line-strong: rgba(168, 119, 44, 0.34) !important;
   background:
-    radial-gradient(ellipse 60% 45% at 22% 0%, rgba(107, 214, 188, 0.08), transparent 60%),
-    radial-gradient(ellipse 55% 45% at 80% 100%, rgba(226, 192, 125, 0.08), transparent 60%),
-    #060f11 !important;
-  color: var(--gf-ink) !important;
-}
-.studio-body .studio-sidebar,
-.studio-body .studio-inspector,
-.studio-body .studio-inspector .card,
-.studio-body .case-card,
-.studio-body .pattern-card,
-.studio-body .formula-card,
-.studio-body .tcm-card,
-.studio-body .inspector-card,
-.studio-body .layer-explainer,
-.studio-body .inspector-boundary {
-  background: rgba(11, 26, 28, 0.90) !important;
-  border-color: rgba(226, 192, 125, 0.20) !important;
-  color: var(--gf-ink) !important;
-}
-.studio-body .inspector-tabs {
-  background: rgba(7, 17, 19, 0.88) !important;
-  border: 1px solid rgba(226, 192, 125, 0.20) !important;
-}
-.studio-body .inspector-tabs button {
-  color: var(--gf-muted) !important;
-}
-.studio-body .inspector-tabs button:hover {
-  color: var(--gf-ink) !important;
-}
-.studio-body .inspector-tabs button[aria-selected="true"] {
-  background: rgba(226, 192, 125, 0.18) !important;
-  color: var(--gf-gold) !important;
-  box-shadow: inset 0 0 0 1px rgba(226, 192, 125, 0.45) !important;
-}
-.studio-body .stage-timeline {
-  background: rgba(10, 24, 26, 0.92) !important;
-  border-top: 1px solid rgba(226, 192, 125, 0.22) !important;
-  color: var(--gf-ink) !important;
-}
-.studio-body #stage-play,
-.studio-body .studio-inspector .btn.send,
-.studio-body .workflow-step.is-current b {
-  background: linear-gradient(135deg, #efd49a, #cca054) !important;
-  color: #161108 !important;
-  border-color: transparent !important;
-  font-weight: 700 !important;
-}
-.studio-body .studio-reset,
-.studio-body .studio-menu {
-  background: rgba(14, 34, 36, 0.86) !important;
-  border: 1px solid rgba(226, 192, 125, 0.30) !important;
-  color: var(--gf-ink) !important;
-}
-.studio-body .studio-reset:hover,
-.studio-body .studio-menu:hover {
-  border-color: var(--gf-gold) !important;
-  background: rgba(226, 192, 125, 0.16) !important;
-  color: var(--gf-gold) !important;
-}
-.studio-body .workflow-step b,
-.studio-body .yy-track,
-.studio-body .studio-inspector .bar,
-.studio-body .studio-inspector .confidence .bar {
-  background: rgba(226, 192, 125, 0.16) !important;
-  color: var(--gf-ink-2) !important;
-}
-.studio-body .yy-midline {
-  background: var(--gf-gold) !important;
-}
-.studio-body .workflow-step:hover,
-.studio-body .studio-inspector .sample:hover,
-.studio-body .studio-dialogue .msg.agent,
-.studio-body .mode-pill:hover {
-  background: rgba(226, 192, 125, 0.12) !important;
-  border-color: rgba(226, 192, 125, 0.36) !important;
-  color: var(--gf-ink) !important;
-}
-.studio-body .studio-inspector .case-notice {
-  background: rgba(226, 192, 125, 0.12) !important;
-  border: 1px solid rgba(226, 192, 125, 0.30) !important;
-  color: #f3e2bc !important;
-}
-.studio-body .studio-nav-item,
-.studio-body .studio-sidebar a,
-.studio-body .studio-sidebar button {
-  color: var(--gf-ink-2);
-}
-.studio-body .studio-sidebar .active,
-.studio-body .studio-sidebar [aria-current="page"] {
-  background: rgba(226, 192, 125, 0.14) !important;
-  color: var(--gf-gold) !important;
+    radial-gradient(ellipse 60% 45% at 15% 0%, rgba(22, 105, 89, 0.07), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 88% 100%, rgba(199, 148, 62, 0.09), transparent 60%),
+    #f6f2e8 !important;
 }
 
-/* --- 3.2 临床带教台 (lab.html · 金标示教与换角复点实训台) --- */
+/* --- 3.2 临床带教台 (lab.html · 宣纸金标示教 × 石青换角复点) --- */
 body:has(.lab-main) {
   background:
-    radial-gradient(ellipse 65% 42% at 18% 0%, rgba(226, 192, 125, 0.11), transparent 62%),
-    radial-gradient(ellipse 55% 40% at 88% 92%, rgba(107, 214, 188, 0.10), transparent 60%),
-    #060f11 !important;
+    radial-gradient(ellipse 65% 42% at 15% 0%, rgba(199, 148, 62, 0.11), transparent 60%),
+    radial-gradient(ellipse 58% 42% at 88% 92%, rgba(22, 105, 89, 0.09), transparent 60%),
+    #f6f2e8 !important;
   color: var(--gf-ink) !important;
 }
-.lab-main {
-  animation: lxPageIn 0.55s var(--gf-ease) both;
-}
-.lab-main .lab-heading h1 {
-  color: #fcf7eb !important;
-  text-shadow: 0 2px 18px rgba(226, 192, 125, 0.18);
-}
-.lab-main .lab-heading p,
-.lab-main .quiet-link {
-  color: var(--gf-muted) !important;
-}
-.lab-main .quiet-link:hover { color: var(--gf-gold) !important; }
-.lab-main .model-stage {
-  background: #091a1b !important;
-  border: 1px solid rgba(226, 192, 125, 0.30) !important;
-  box-shadow: 0 20px 50px rgba(0, 6, 8, 0.52) !important;
-}
-.lab-main .stage-head {
-  background: linear-gradient(108deg, #0d2526, #0a1b1d 70%, #172d28) !important;
-  border-bottom: 1px solid rgba(226, 192, 125, 0.24) !important;
-}
+.lab-main { animation: lxPageIn 0.5s var(--gf-ease) both; }
 .lab-main .task-panel,
 .lab-main .source-library {
-  background: rgba(11, 26, 28, 0.90) !important;
-  border: 1px solid rgba(226, 192, 125, 0.24) !important;
-  box-shadow: inset 0 2px 0 rgba(226, 192, 125, 0.42), 0 18px 42px rgba(0, 5, 7, 0.42) !important;
-  color: var(--gf-ink) !important;
+  background: #fffdf8 !important;
+  border: 1px solid rgba(168, 119, 44, 0.34) !important;
+  box-shadow: inset 0 2.5px 0 #c7943e, 0 12px 32px rgba(20, 42, 37, 0.07) !important;
 }
 .lab-main .task-panel blockquote {
-  background: rgba(226, 192, 125, 0.08) !important;
-  border-left: 3px solid var(--gf-gold) !important;
-  color: #f3e6c8 !important;
-}
-.lab-main .origin,
-.lab-main .review-metric,
-.lab-main .library-tools,
-.lab-main #library-detail {
-  background: rgba(16, 36, 38, 0.84) !important;
-  border-color: rgba(226, 192, 125, 0.22) !important;
-  color: var(--gf-ink) !important;
+  background: #faf4e6 !important;
+  border-left: 3px solid #c7943e !important;
+  color: #3a2f1c !important;
 }
 .lab-main .eyebrow { color: var(--gf-gold) !important; }
-.lab-main .library-heading { color: var(--gf-ink) !important; }
-.lab-main .library-summary { color: var(--gf-muted) !important; }
+.lab-main .model-stage {
+  border: 1.5px solid rgba(168, 119, 44, 0.42) !important;
+  box-shadow: 0 16px 38px rgba(20, 42, 37, 0.14) !important;
+}
 .lab-main .sex-switch [aria-pressed="true"],
-.lab-main .camera-bar [aria-pressed="true"],
-.lab-main .library-filters button[aria-pressed="true"] {
-  background: linear-gradient(135deg, #efd49a, #cca054) !important;
+.lab-main .camera-bar [aria-pressed="true"] {
+  background: linear-gradient(135deg, #edd093, #caa052) !important;
   color: #161108 !important;
-  border-color: transparent !important;
   font-weight: 700;
 }
 
-/* --- 3.3 复诊与方药复核 (clinic.html · 古今医案 × 朱砂批注双栏馆) --- */
+/* --- 3.3 复诊与方药复核 (clinic.html · 宋版宣纸医案 × 朱砂批注对照) --- */
 body:has(.clinic-main) {
-  --ink: #f6f2e8 !important;
-  --muted: #9eb3ad !important;
-  --edge: rgba(226, 192, 125, 0.24) !important;
-  --paper: #0c1d1f !important;
-  --pine: #e2c07d !important;
-  color-scheme: dark !important;
   background:
-    radial-gradient(ellipse 58% 42% at 84% 0%, rgba(184, 59, 42, 0.12), transparent 60%),
-    radial-gradient(ellipse 54% 40% at 14% 92%, rgba(226, 192, 125, 0.09), transparent 60%),
-    #060f11 !important;
-  color: var(--gf-ink) !important;
+    radial-gradient(ellipse 55% 42% at 88% 0%, rgba(184, 59, 42, 0.07), transparent 58%),
+    radial-gradient(ellipse 55% 42% at 12% 95%, rgba(199, 148, 62, 0.10), transparent 60%),
+    #f6f2e8 !important;
 }
-.clinic-main {
-  animation: lxPageIn 0.55s var(--gf-ease) both;
-}
-.clinic-main :is(.case-rail, .visit-pane, .compare-card, .diff-card, .formula-box, .clinic-sources, .draft-pane, .visit-card, .chart-editor, #handover-text, .drug-row, section, article) {
-  background: rgba(11, 26, 28, 0.90) !important;
-  border-color: rgba(226, 192, 125, 0.22) !important;
-  color: var(--gf-ink) !important;
-}
-.clinic-main .open-file {
-  background: linear-gradient(135deg, #efd49a 0%, #cea357 100%) !important;
-  border: 1px solid rgba(255, 236, 196, 0.6) !important;
-  color: #161108 !important;
-  font-weight: 700 !important;
-}
-.clinic-main .open-file:hover {
-  filter: brightness(1.07);
-}
-.clinic-main .chart-nav {
-  background: rgba(8, 20, 22, 0.90) !important;
-  border: 1px solid rgba(226, 192, 125, 0.24) !important;
-}
-.clinic-main .chart-nav button {
-  color: var(--gf-muted) !important;
+.clinic-main { animation: lxPageIn 0.5s var(--gf-ease) both; }
+.clinic-main .comparison td:last-child {
+  background: #faf5e8 !important;
+  border-left: 2px solid rgba(168, 119, 44, 0.45) !important;
 }
 .clinic-main .chart-nav button[aria-pressed="true"] {
-  background: rgba(226, 192, 125, 0.18) !important;
-  color: var(--gf-gold) !important;
-  box-shadow: inset 0 -2px 0 var(--gf-gold) !important;
-}
-.clinic-main #visit-list button {
-  background: rgba(15, 34, 36, 0.80) !important;
-  color: var(--gf-ink-2) !important;
-}
-.clinic-main #visit-list button[aria-current="true"] {
-  background: rgba(226, 192, 125, 0.16) !important;
-  border-color: var(--gf-gold) !important;
-  color: var(--gf-gold) !important;
-}
-.clinic-main .comparison thead th {
-  background: #102527 !important;
-  color: var(--gf-gold) !important;
-  border-color: rgba(226, 192, 125, 0.22) !important;
-}
-.clinic-main .comparison th,
-.clinic-main .comparison td {
-  background: rgba(10, 24, 26, 0.82) !important;
-  color: var(--gf-ink) !important;
-  border-color: rgba(226, 192, 125, 0.15) !important;
-}
-.clinic-main .comparison td:last-child {
-  background: rgba(18, 40, 42, 0.90) !important;
-  color: #fcf7eb !important;
-  border-left: 2px solid rgba(226, 192, 125, 0.34) !important;
-}
-.clinic-main .comparison .missing {
-  color: var(--gf-dim) !important;
-}
-.clinic-main .drug-tools a {
+  background: #fffdf8 !important;
   color: var(--gf-jade) !important;
-}
-.clinic-main mark,
-.clinic-main .is-changed,
-.clinic-main .diff-add {
-  background: rgba(184, 59, 42, 0.24) !important;
-  color: #ffd9d1 !important;
+  box-shadow: inset 0 -2px 0 var(--gf-cinnabar) !important;
 }
 
-/* --- 3.4 阳气三维课堂 (yangqi.html · 十二时辰昼阳金 × 夜阴青圆运动) --- */
+/* --- 3.4 阳气三维课堂 (yangqi.html · 晓日暖金 × 青玉时辰圆运动) --- */
 .classroom {
-  color-scheme: dark !important;
   background:
-    radial-gradient(ellipse 60% 42% at 24% 0%, rgba(242, 196, 109, 0.13), transparent 62%),
-    radial-gradient(ellipse 60% 42% at 78% 100%, rgba(107, 214, 188, 0.12), transparent 62%),
-    #060f11 !important;
-  color: var(--gf-ink) !important;
+    radial-gradient(ellipse 62% 42% at 22% 0%, rgba(208, 152, 54, 0.12), transparent 60%),
+    radial-gradient(ellipse 58% 42% at 80% 100%, rgba(22, 105, 89, 0.09), transparent 60%),
+    #f6f2e8 !important;
 }
-.classroom-main { animation: lxPageIn 0.55s var(--gf-ease) both; }
-.classroom h1 { color: #fcf7eb !important; }
+.classroom-main { animation: lxPageIn 0.5s var(--gf-ease) both; }
 .classroom .lesson-switch {
-  background: rgba(11, 26, 28, 0.90) !important;
-  border: 1px solid rgba(226, 192, 125, 0.28) !important;
-}
-.classroom .lesson-switch button {
-  background: transparent !important;
-  color: var(--gf-ink-2) !important;
-  border-color: transparent !important;
+  background: #ece7da !important;
+  border: 1px solid rgba(168, 119, 44, 0.30);
 }
 .classroom .lesson-panel {
-  background: rgba(11, 26, 28, 0.90) !important;
-  border: 1px solid rgba(226, 192, 125, 0.24) !important;
-  box-shadow: inset 0 2px 0 rgba(226, 192, 125, 0.45), 0 18px 44px rgba(0, 6, 8, 0.45) !important;
-  color: var(--gf-ink) !important;
-}
-.classroom .lesson-panel blockquote,
-.classroom .step-detail {
-  background: rgba(226, 192, 125, 0.09) !important;
-  border-inline-start: 3px solid var(--gf-gold) !important;
-  color: #f3e6c8 !important;
-}
-.classroom .relation-map button {
-  background: rgba(16, 36, 38, 0.85) !important;
-  border-color: rgba(226, 192, 125, 0.26) !important;
-  color: var(--gf-ink) !important;
-}
-.classroom .relation-map button[data-tone="night"]:not([aria-current="step"]) {
-  background: rgba(18, 40, 56, 0.85) !important;
-  border-color: rgba(125, 211, 252, 0.34) !important;
-  color: #bae6fd !important;
+  background: #fffdf8 !important;
+  border-color: rgba(168, 119, 44, 0.34) !important;
+  box-shadow: inset 0 2.5px 0 #c7943e, 0 12px 32px rgba(20, 42, 37, 0.07) !important;
 }
 .classroom .relation-map button[aria-current="step"] {
-  background: linear-gradient(135deg, #efd49a, #cca054) !important;
-  color: #161108 !important;
-  border-color: transparent !important;
-  font-weight: 700;
-}
-.classroom .quiz-choices button {
-  background: rgba(15, 34, 36, 0.82) !important;
-  border-color: rgba(226, 192, 125, 0.24) !important;
-  color: var(--gf-ink) !important;
-}
-.classroom .quiz-choices button[aria-pressed="true"] {
-  background: rgba(107, 214, 188, 0.18) !important;
-  border-color: var(--gf-jade) !important;
+  background: linear-gradient(135deg, #1d7e6a, #145e4f) !important;
   color: #ffffff !important;
-}
-.classroom .quiz-result {
-  background: rgba(107, 214, 188, 0.16) !important;
-  color: #a7f3d0 !important;
-}
-.classroom .quiz-result[data-correct="false"] {
-  background: rgba(184, 59, 42, 0.22) !important;
-  color: #ffd1c7 !important;
+  border-color: transparent !important;
 }
 
-/* --- 3.5 时序数据推演 (dataset.html · 气血星轨波形与溯源实验台) --- */
+/* --- 3.5 时序数据推演 (dataset.html · 天青气血波形实验台) --- */
 .ds-body {
   background:
-    radial-gradient(ellipse 60% 45% at 74% 0%, rgba(107, 214, 188, 0.11), transparent 62%),
-    #060f11 !important;
-  color: var(--gf-ink) !important;
-}
-.ds-body .ds-panel,
-.ds-body .ds-card,
-.ds-body .timeline-panel,
-.ds-body .case-item,
-.ds-body .mapping-card,
-.ds-body .ds-sidebar,
-.ds-body .ds-right {
-  background: rgba(11, 26, 28, 0.88) !important;
-  border-color: rgba(226, 192, 125, 0.20) !important;
-  color: var(--gf-ink) !important;
-}
-.ds-body .case-item:hover {
-  border-color: var(--gf-gold) !important;
-  background: rgba(226, 192, 125, 0.11) !important;
-}
-.ds-body .series-table th {
-  background: #102527 !important;
-  color: var(--gf-gold) !important;
-}
-.ds-body .series-table td {
-  border-color: rgba(226, 192, 125, 0.12) !important;
-  color: var(--gf-ink-2) !important;
-}
-.dataset-app .timeline-panel .bar {
-  background: rgba(226, 192, 125, 0.18) !important;
+    radial-gradient(ellipse 60% 42% at 76% 0%, rgba(22, 105, 89, 0.09), transparent 60%),
+    #f6f2e8 !important;
 }
 
-/* --- 3.6 中草药资料检索 (herbs.html · 本草百草柜 · 原行号典藏) --- */
+/* --- 3.6 中草药资料检索 (herbs.html · 温润宣纸百草柜 × 朱砂原行号) --- */
 .herb-body {
   background:
-    radial-gradient(ellipse 62% 45% at 50% 0%, rgba(226, 192, 125, 0.12), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 10% 85%, rgba(184, 59, 42, 0.09), transparent 58%),
-    #060f11 !important;
-  color: var(--gf-ink) !important;
+    radial-gradient(ellipse 60% 42% at 50% 0%, rgba(199, 148, 62, 0.11), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 8% 85%, rgba(184, 59, 42, 0.06), transparent 58%),
+    #f6f2e8 !important;
 }
-.herb-main { animation: lxPageIn 0.55s var(--gf-ease) both; }
-.herb-body .herb-kicker { color: var(--gf-gold) !important; }
-.herb-body .herb-notice {
-  background: rgba(226, 192, 125, 0.10) !important;
-  border-color: rgba(226, 192, 125, 0.36) !important;
-  box-shadow: inset 0 2px 0 var(--gf-gold), 0 14px 36px rgba(0, 5, 7, 0.36) !important;
-}
-.herb-body .herb-notice b { color: var(--gf-gold) !important; }
-.herb-body .herb-card,
-.herb-body .herb-search-bar,
-.herb-body .herb-detail,
-.herb-body .herb-formula-ref {
-  background: rgba(11, 26, 28, 0.90) !important;
-  border-color: rgba(226, 192, 125, 0.22) !important;
-  color: var(--gf-ink) !important;
-}
-.herb-body .herb-formula-ref a:hover {
-  background: rgba(226, 192, 125, 0.20) !important;
-  color: var(--gf-gold) !important;
+.herb-main { animation: lxPageIn 0.5s var(--gf-ease) both; }
+.herb-notice {
+  border-color: rgba(168, 119, 44, 0.42) !important;
+  box-shadow: inset 0 2.5px 0 #c7943e, 0 10px 26px rgba(20, 42, 37, 0.06) !important;
 }
 
-/* --- 3.7 教师备课与讲评端 (teacher.html · 杏林教研讲评中心) --- */
-.teacher-body {
-  background:
-    radial-gradient(ellipse 60% 42% at 80% 0%, rgba(107, 214, 188, 0.10), transparent 60%),
-    radial-gradient(ellipse 52% 40% at 15% 88%, rgba(226, 192, 125, 0.08), transparent 60%),
-    #060f11 !important;
-  color: var(--gf-ink) !important;
-}
-.teacher-main { animation: lxPageIn 0.55s var(--gf-ease) both; }
-.teacher-body .teacher-kicker { color: var(--gf-gold) !important; }
-.teacher-body .teacher-table thead {
-  background: #102527 !important;
-  color: var(--gf-gold) !important;
-}
-.teacher-body .teacher-table tbody tr:hover {
-  background: rgba(226, 192, 125, 0.08) !important;
-}
-.teacher-body .teacher-boundary {
-  background: rgba(11, 26, 28, 0.90) !important;
-  border-color: rgba(226, 192, 125, 0.30) !important;
-  box-shadow: inset 0 2px 0 var(--gf-gold), 0 14px 36px rgba(0, 5, 7, 0.36) !important;
-}
-
-/* --- 3.8 国奖评委速览 & 教学研究模式 (judge.html / research.html · 典藏证据台账) --- */
+/* --- 3.7 教师端 & 评委速览 & 教研模式 (teacher / judge / research) --- */
+.teacher-body,
 .judge-body {
   background:
-    radial-gradient(ellipse 62% 45% at 50% 0%, rgba(226, 192, 125, 0.10), transparent 62%),
-    #060f11 !important;
-  color: var(--gf-ink) !important;
+    radial-gradient(ellipse 58% 42% at 82% 0%, rgba(22, 105, 89, 0.08), transparent 60%),
+    radial-gradient(ellipse 52% 42% at 14% 90%, rgba(199, 148, 62, 0.09), transparent 60%),
+    #f6f2e8 !important;
 }
-.judge-main { animation: lxPageIn 0.55s var(--gf-ease) both; }
-.judge-body .judge-hero,
-.judge-body .judge-section,
-.judge-body .module-card,
-.judge-body .task-panel,
-.judge-body .benchmark-case {
-  background: rgba(11, 26, 28, 0.90) !important;
-  border-color: rgba(226, 192, 125, 0.24) !important;
-  color: var(--gf-ink) !important;
-}
-.judge-body .module-card:hover {
-  border-color: var(--gf-gold) !important;
-  background: rgba(17, 38, 40, 0.94) !important;
-}
-.judge-body .comparison-table thead th,
-.judge-body .score-row.head {
-  background: #102527 !important;
-  color: var(--gf-gold) !important;
-}
-.judge-body .evidence-tag.verified {
-  background: rgba(107, 214, 188, 0.16) !important;
-  border-color: rgba(107, 214, 188, 0.42) !important;
-  color: var(--gf-jade) !important;
-}
-
-body:has(.r-topbar) {
-  --paper: #060f11 !important;
-  --paper-2: #0b191b !important;
-  --card: #0c1d1f !important;
-  --ink: #f6f2e8 !important;
-  --ink-2: #e2dccd !important;
-  --muted: #9eb3ad !important;
-  --dim: #738983 !important;
-  --line: rgba(226, 192, 125, 0.16) !important;
-  --line-strong: rgba(226, 192, 125, 0.30) !important;
-  --teal: #6bd6bc !important;
-  --teal-2: #8ee5cf !important;
-  --teal-soft: rgba(107, 214, 188, 0.14) !important;
-  --gold: #e2c07d !important;
-  --gold-soft: rgba(226, 192, 125, 0.14) !important;
-  --red: #f08475 !important;
-  --red-soft: rgba(184, 59, 42, 0.22) !important;
-  background:
-    radial-gradient(ellipse 60% 45% at 88% 0%, rgba(107, 214, 188, 0.10), transparent 60%),
-    radial-gradient(ellipse 54% 45% at 10% 96%, rgba(226, 192, 125, 0.10), transparent 60%),
-    #060f11 !important;
-  color: var(--gf-ink) !important;
-}
-body:has(.r-topbar) :is(.r-side-card, .r-card, .q, .likert, .r-panel, .r-data-table, .r-step, .r-choice, .r-task-box) {
-  background: rgba(11, 26, 28, 0.90) !important;
-  border-color: rgba(226, 192, 125, 0.22) !important;
-  color: var(--gf-ink) !important;
-}
-body:has(.r-topbar) .likert tbody tr:hover {
-  background: rgba(226, 192, 125, 0.08) !important;
+.teacher-main,
+.judge-main { animation: lxPageIn 0.5s var(--gf-ease) both; }
+.teacher-boundary,
+.judge-hero,
+.r-side-card {
+  border-color: rgba(168, 119, 44, 0.36) !important;
+  box-shadow: inset 0 2.5px 0 #c7943e, 0 10px 26px rgba(20, 42, 37, 0.07) !important;
 }
 
 /* ==========================================================================
- * 4. 保留原有气血流速演示与舞台抬头组件（升级深空国风配色）
+ * 4. 气血流速演示与 3D 舞台抬头组件
  * ========================================================================== */
-.flow-settings { font-size: 13px; color: var(--gf-ink-2); }
-.flow-settings summary { cursor: pointer; font-weight: 650; color: var(--gf-gold); }
+.flow-settings { font-size: 13px; }
+.flow-settings summary { cursor: pointer; font-weight: 650; }
 .flow-display {
   margin-top: 8px;
   padding: 11px 12px;
-  border: 1px solid rgba(226, 192, 125, 0.28);
+  border: 1px solid rgba(168, 119, 44, 0.34);
   border-radius: 9px;
-  background: rgba(14, 34, 36, 0.88);
-  color: var(--gf-ink);
+  background: #f5f2e8;
+  color: #153d36;
   line-height: 1.5;
 }
 .flow-fields { display: flex; flex-wrap: wrap; gap: 8px 18px; }
@@ -722,36 +373,41 @@ body:has(.r-topbar) .likert tbody tr:hover {
   width: auto;
   padding: 4px 6px;
   min-height: 31px;
-  border: 1px solid rgba(226, 192, 125, 0.36);
+  border: 1px solid rgba(168, 119, 44, 0.42);
   border-radius: 5px;
-  color: var(--gf-ink);
-  background: #0b1c1e;
+  color: #142a25;
+  background: #fffdf8;
   font: inherit;
 }
 .flow-specimen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0 2px; }
 .flow-specimen span { display: flex; align-items: center; gap: 6px; font-size: 11px; white-space: nowrap; }
-.flow-specimen i { position: relative; flex: 1; margin: 0 5px 0 0; height: 2px; border-radius: 4px; background: var(--gf-jade); }
-.flow-specimen i.fast { height: 4px; background: var(--gf-gold); }
+.flow-specimen i { position: relative; flex: 1; margin: 0 5px 0 0; height: 2px; border-radius: 4px; background: #1f8470; }
+.flow-specimen i.fast { height: 5px; background: #a8772c; }
 .flow-specimen i::after {
   content: "";
   position: absolute;
   top: 50%;
-  width: 7px;
-  height: 7px;
-  background: #ffffff;
+  width: 6px;
+  height: 6px;
+  background: #166959;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   animation: flow-marker 7.2s linear infinite;
 }
-.flow-specimen i.fast::after { width: 9px; height: 9px; background: #fde68a; animation-duration: 1.8s; }
-.flow-display small { font-size: 11px; color: var(--gf-muted); }
+.flow-specimen i.fast::after { width: 9px; height: 9px; background: #8f5f16; animation-duration: 1.8s; }
+.flow-display small { font-size: 11px; color: #526b64; }
 
-.classroom-view > .flow-settings { margin: 2px 16px 10px; color: var(--gf-ink-2); }
+.classroom-view > .flow-settings { margin: 2px 16px 10px; color: #e0eede; }
 .studio-stage .view-head,
 .ds-stage-head,
 .classroom-view .view-top {
-  background: linear-gradient(108deg, #0c2425, #0a1b1d 70%, #172d28) !important;
-  border-bottom: 1px solid rgba(226, 192, 125, 0.32) !important;
-  color: var(--gf-ink) !important;
+  background: linear-gradient(108deg, #103831, #14302d 73%, #254437) !important;
+  border-bottom: 1px solid rgba(199, 148, 62, 0.45) !important;
+  color: #eaf4ef !important;
+}
+.studio-stage .view-head .view-release,
+.ds-stage-head .view-release,
+.classroom-view .view-top .view-release {
+  color: #cde6dc !important;
 }
 
 .herb-facts dd,
@@ -772,19 +428,4 @@ body:has(.r-topbar) .likert tbody tr:hover {
 @media (prefers-reduced-motion: reduce) {
   .flow-specimen i::after { animation: none; left: 60%; transform: translateY(-50%); }
   .lab-main, .clinic-main, .classroom-main, .herb-main, .teacher-main, .judge-main { animation: none !important; }
-}
-
-/* 评委页打印模式保留白底黑字，确保导出 PDF 清晰省墨 */
-@media print {
-  .judge-body,
-  .judge-body .judge-hero,
-  .judge-body .judge-section,
-  .judge-body .module-card,
-  .judge-body .task-panel,
-  .judge-body .benchmark-case {
-    background: #ffffff !important;
-    color: #111111 !important;
-    border-color: #999999 !important;
-    box-shadow: none !important;
-  }
 }
