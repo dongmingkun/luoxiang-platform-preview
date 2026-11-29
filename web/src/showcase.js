@@ -37,6 +37,29 @@ function updateScroll() {
 window.addEventListener("scroll", updateScroll, { passive: true });
 updateScroll();
 
+/* 2.5 中医经典精神箴言动态轮播 */
+const TCM_MOTTOS = [
+  { text: "阴平阳秘 · 精神乃治", src: "《素问·生气通天论》" },
+  { text: "大医精诚 · 观形循络", src: "《备急千金要方》" },
+  { text: "天人相应 · 气机圆融", src: "《灵枢·岁露论》" },
+  { text: "法于阴阳 · 和于术数", src: "《素问·上古天真论》" },
+];
+const mottoPill = document.querySelector(".cs-motto-pill");
+const mottoText = document.getElementById("cs-spirit-motto");
+const mottoSrc = document.getElementById("cs-spirit-src");
+if (mottoPill && mottoText && mottoSrc && !reduceMotion) {
+  let mIdx = 0;
+  setInterval(() => {
+    mIdx = (mIdx + 1) % TCM_MOTTOS.length;
+    mottoPill.classList.add("is-fading");
+    setTimeout(() => {
+      mottoText.textContent = TCM_MOTTOS[mIdx].text;
+      mottoSrc.textContent = TCM_MOTTOS[mIdx].src;
+      mottoPill.classList.remove("is-fading");
+    }, 340);
+  }, 4600);
+}
+
 /* ==========================================================================
  * 3. 全屏宇宙星空 × 交互式中医知识星图 Canvas 引擎
  *    - 3D 视差微星背景 + 天球经纬轨道环
