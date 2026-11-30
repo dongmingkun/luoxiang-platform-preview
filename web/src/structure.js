@@ -1,12 +1,12 @@
 import { organAnchor } from "./organ-anchor.js";
-import { viewerRelease, canLoad, verifiedAssets } from "./model-release.js";
+import { viewerRelease, canLoad, verifiedAssets } from "./model-release.js?v=20261130fix";
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mountViewNavigation, onModelTap, settleViewMotion } from './view-navigation.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createBodySurface } from './body-paths.js';
 import { createMeridianSystem } from './meridians.js?v=20261127inspect';
-import { MeridianInspector, modelInfoCard } from './model-inspector.js';
+import { MeridianInspector, modelInfoCard } from './model-inspector.js?v=20261130card';
 
 // Presentation & TCM cross-reference metadata only. No model geometry or patient data.
 // [zh, en, system, color, explodeVec, tcmElement, tcmMeridian, tcmNote]
@@ -332,7 +332,7 @@ async function loadIntegrated(sex = $('integrated-sex').value, silentIfMissing =
       await loadBuffer(pair.anatomy,name,token,sex,pair.meridians);
       return;
     }
-    const response = await fetch(`assets/${name}`);
+    const response = await fetch(`assets/${name}?v=20261130female2`);
     if (!response.ok) {
       if (silentIfMissing) {
         status('未检测到本机预置模型，请点击上方按钮载入本机 GLB 文件。');
@@ -624,7 +624,7 @@ async function updateMeridianOverlay() {
   toggle.disabled = true;
   try {
     const name = integratedSex === 'female' ? 'meridians_female.json' : 'meridians.json';
-    const data = integratedChannels || await fetch(`assets/${name}`).then(response => {
+    const data = integratedChannels || await fetch(`assets/${name}?v=20261130female2`).then(response => {
       if (!response.ok) throw new Error('本地经脉文件暂不可用。');
       return response.json();
     });
@@ -699,6 +699,7 @@ $('toggle-stage-theme').addEventListener('click', e => {
 });
 
 onModelTap(renderer.domElement, event => {
+  if (event.defaultPrevented) return;
   const rect = renderer.domElement.getBoundingClientRect();
   raycaster.setFromCamera(
     new THREE.Vector2((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1),

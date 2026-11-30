@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { bodyCurve } from "./body-paths.js";
 import { settleViewMotion } from "./view-navigation.js";
 
-const TONES = { day: 0xffbc65, night: 0x8ed4ff, rise: 0xffbd70, fall: 0x80e6c5 };
+const TONES = { day: 0xffc66d, night: 0x7fd8ff, rise: 0xffc470, fall: 0x76ebd0 };
 const UP = new THREE.Vector3(0, 1, 0);
-const ROUTE_RADIUS = 0.0042;
+const ROUTE_RADIUS = 0.0056;
 
 export class LessonRoutes {
   constructor(scene, reducedMotion) {
@@ -77,18 +77,18 @@ export class LessonRoutes {
           gl_FragColor=vec4(mix(base,vec3(0.94,1.0,0.89),trail*(0.52+0.46*facing)),0.96);
           #include <colorspace_fragment>
         }`,
-      transparent:true, depthWrite:false,
+      transparent:true, depthWrite:false, depthTest:false,
     });
     const tube = new THREE.Mesh(
       new THREE.TubeGeometry(curve, Math.max(96,Math.ceil(curve.getLength()*185)), ROUTE_RADIUS, 12),material,
     );
     const arrow = new THREE.Mesh(
-      new THREE.ConeGeometry(0.010,0.028,12),
-      new THREE.MeshBasicMaterial({color,transparent:true,depthWrite:false}),
+      new THREE.ConeGeometry(0.013,0.034,12),
+      new THREE.MeshBasicMaterial({color,transparent:true,depthWrite:false,depthTest:false}),
     );
     const end = new THREE.Mesh(
-      new THREE.SphereGeometry(0.006,12,8),
-      new THREE.MeshBasicMaterial({color,transparent:true,depthWrite:false}),
+      new THREE.SphereGeometry(0.0075,12,8),
+      new THREE.MeshBasicMaterial({color,transparent:true,depthWrite:false,depthTest:false}),
     );
     curve.getPointAt(1,end.position);
     tube.renderOrder=15;

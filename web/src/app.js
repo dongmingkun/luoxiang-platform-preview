@@ -1,4 +1,4 @@
-import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js";
+import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js?v=20261130fix";
 import {
   SYMPTOMS, PATTERNS, FORMULAS, ORGAN_META, ZANG_KEYS, MERIDIAN_NAMES,
   NORMAL_STATE, lerpState, clamp, patternSymptoms,
@@ -8,7 +8,7 @@ import {
   buildAnalysisReply, buildTreatmentReply, urgentReply, detectFormula,
   detectOrgan, detectMeridian, isCompareIntent, isResetIntent, isTreatIntent,
 } from "./agent.js?v=20261108teacher";
-import { TCMScene3D } from "./scene3d.js?v=20261130cun2";
+import { TCMScene3D } from "./scene3d.js?v=20261130fix";
 import { solveBoneCunAcupoints, evaluateAgainstExpertCsv } from "./cun-locator.js?v=20261130cun";
 
 const $ = id => document.getElementById(id);

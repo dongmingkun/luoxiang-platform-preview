@@ -1,5 +1,5 @@
 import { organAnchor } from "./organ-anchor.js";
-import { viewerRelease, canLoad, verifiedAssets, ModelUnavailableError } from "./model-release.js";
+import { viewerRelease, canLoad, verifiedAssets, ModelUnavailableError } from "./model-release.js?v=20261130fix";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { mountViewNavigation, settleViewMotion } from "./view-navigation.js";
@@ -7,7 +7,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createMeridianSystem } from "./meridians.js?v=20261130audit";
 import { createBodySurface } from "./body-paths.js";
 import { mountFlowDisplay } from "./flow-display.js";
-import { MeridianInspector } from "./model-inspector.js?v=20261130audit";
+import { MeridianInspector } from "./model-inspector.js?v=20261130card";
 import { createTaiji, createDantians, createClock, createStasis } from "./fx.js?v=20261107defense";
 import { ORGAN_META, ZANG_KEYS, NORMAL_STATE } from "./knowledge.js?v=20261107defense";
 
@@ -243,7 +243,7 @@ export class TCMScene3D {
   async _loadPair(sex, assets) {
     const token = ++this._loadToken;
     const female = sex === "female";
-    const path = female ? "assets/anatomy_female.glb?v=20261107defense" : "assets/anatomy_male.glb?v=20261107defense";
+    const path = female ? "assets/anatomy_female.glb?v=20261130female2" : "assets/anatomy_male.glb?v=20261130female2";
     const loader = new GLTFLoader();
     this._setLoading(female ? "正在载入女性教学模型…" : "正在载入男性教学模型…");
     const glb = assets ? loader.parseAsync(assets.anatomy, "") : new Promise((resolve, reject) => {
@@ -257,7 +257,7 @@ export class TCMScene3D {
         reject(err);
       });
     });
-    const channels = assets ? assets.meridians : fetch(female ? "assets/meridians_female.json" : "assets/meridians.json")
+    const channels = assets ? assets.meridians : fetch(female ? "assets/meridians_female.json?v=20261130female2" : "assets/meridians.json?v=20261130female2")
       .then(response => {
         if (!response.ok) throw new Error("经络文件加载失败");
         return response.json();
