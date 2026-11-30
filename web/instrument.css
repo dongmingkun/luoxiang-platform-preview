@@ -128,14 +128,16 @@
 }
 
 /* ==========================================================================
- * 2. 全站统一国风动感按钮体系（石青翠玉主按钮 + 古铜宣纸次按钮 + 悬停微升）
+ * 2. 全站统一高级物理微交互按钮体系
+ *    8 大高定质感：顶部内高光 · 多层环境阴影 · 立体物理按压下沉 · 弹簧物理回弹
+ *    · 分段流体滑块 · 光标聚光描边 · 弹性磁吸 · 水墨点击涟漪
  * ========================================================================== */
 :where(button, a, select, input, textarea, summary):focus-visible {
   outline: 2px solid var(--gf-gold-bright) !important;
   outline-offset: 2px;
 }
 
-/* 主功能按钮：国潮宋式石青翠玉 + 流光扫掠 + 呼吸光晕 + 鼠标磁吸跟随 */
+/* 2.1 主功能按钮：雕琢石青漆玉键帽（顶部内高光 + 底部厚度唇 + 双层投影 + 物理下压） */
 .lx-btn.primary,
 .btn.primary,
 .lab-main .primary,
@@ -146,6 +148,7 @@
 .clinic-main .open-file,
 .studio-body #stage-play,
 .studio-body .studio-inspector .btn.send,
+.studio-body .step-next-btn,
 .hud-btn-primary,
 .classroom .lesson-switch button[aria-selected="true"],
 .classroom .lesson-switch button.active,
@@ -153,22 +156,31 @@
 .r-btn-primary {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(22, 105, 89, 0.85) !important;
-  border-radius: 5px !important;
+  border: 1px solid rgba(15, 76, 64, 0.90) !important;
+  border-radius: 7px !important;
   background:
-    radial-gradient(circle 85px at var(--bx, 50%) var(--by, 50%), rgba(120, 232, 206, 0.30), transparent 65%),
-    linear-gradient(135deg, #1d7e6a 0%, #145e4f 100%) !important;
+    radial-gradient(circle 92px at var(--bx, 50%) var(--by, 50%), rgba(136, 240, 214, 0.34), transparent 64%),
+    linear-gradient(180deg, #218b76 0%, #166a59 56%, #115346 100%) !important;
   color: #fffdf8 !important;
   font-weight: 700 !important;
+  letter-spacing: 0.03em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 rgba(7, 36, 30, 0.38),
+    0 2px 4px rgba(14, 52, 44, 0.16),
+    0 8px 18px rgba(22, 105, 89, 0.24) !important;
   transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
-  animation: gfBtnBreathJade 3.8s ease-in-out infinite;
-  transition: transform 0.22s var(--gf-ease), filter 0.2s ease, box-shadow 0.22s ease !important;
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.2s ease,
+    box-shadow 0.24s ease !important;
 }
 .lx-btn.primary::after,
 .btn.primary::after,
 .lab-main .primary::after,
 .lab-main .clinic-entry::after,
 .clinic-main .open-file::after,
+.studio-body .step-next-btn::after,
 .hud-btn-primary::after,
 .r-btn.primary::after,
 .r-btn-primary::after {
@@ -178,9 +190,9 @@
   left: -65%;
   width: 42%;
   height: 180%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.44), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 236, 0.42), transparent);
   transform: skewX(-24deg);
-  animation: gfBtnSweep 4.6s ease-in-out infinite;
+  animation: gfBtnSweep 4.8s ease-in-out infinite;
   pointer-events: none;
 }
 .lx-btn.primary:hover:not(:disabled),
@@ -192,32 +204,48 @@
 .clinic-main .open-file:hover,
 .studio-body #stage-play:hover:not(:disabled),
 .studio-body .studio-inspector .btn.send:hover:not(:disabled),
+.studio-body .step-next-btn:hover:not(:disabled),
 .hud-btn-primary:hover:not(:disabled),
 .r-btn.primary:hover:not(:disabled),
 .r-btn-primary:hover:not(:disabled) {
-  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 2px), 0);
-  filter: brightness(1.08);
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 2.5px), 0);
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -2px 0 rgba(7, 36, 30, 0.34),
+    0 5px 10px rgba(14, 52, 44, 0.18),
+    0 14px 26px rgba(22, 105, 89, 0.30) !important;
 }
 .lx-btn.primary:active:not(:disabled),
 .btn.primary:active:not(:disabled),
 .lab-main .primary:active:not(:disabled),
 .lab-main .clinic-entry:active,
 .clinic-main .open-file:active,
+.studio-body #stage-play:active:not(:disabled),
+.studio-body .studio-inspector .btn.send:active:not(:disabled),
+.studio-body .step-next-btn:active:not(:disabled),
 .hud-btn-primary:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) + 1.5px), 0) scale(0.975) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(6, 30, 25, 0.36),
+    0 1px 3px rgba(14, 52, 44, 0.18) !important;
 }
 
-/* 特殊古铜鎏金强调按钮（临床带教复诊入口 / 评委打印） */
+/* 特殊古铜鎏金主键帽（复诊入口 / 评委打印） */
 .lab-main .clinic-entry,
 #btn-print {
-  border-color: rgba(168, 119, 44, 0.85) !important;
+  border-color: rgba(154, 104, 30, 0.92) !important;
   background:
-    radial-gradient(circle 85px at var(--bx, 50%) var(--by, 50%), rgba(255, 236, 180, 0.36), transparent 65%),
-    linear-gradient(135deg, #d19b3d 0%, #a57223 100%) !important;
-  animation: gfBtnBreathGold 3.8s ease-in-out 1s infinite;
+    radial-gradient(circle 92px at var(--bx, 50%) var(--by, 50%), rgba(255, 242, 198, 0.42), transparent 64%),
+    linear-gradient(180deg, #dba545 0%, #bd842a 58%, #9e6c1e 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 224, 0.48),
+    inset 0 -2px 0 rgba(96, 62, 12, 0.36),
+    0 2px 4px rgba(124, 82, 20, 0.16),
+    0 8px 18px rgba(168, 119, 44, 0.26) !important;
 }
 
-/* 次级按钮：宣纸古铜细线 + 悬停青玉水墨微光 + 按压回弹 */
+/* 2.2 次级白瓷实体键帽（告别死板 1px 平面白框：微渐变瓷面 + 顶高光 + 底微唇 + 物理按压） */
 .lx-btn:not(.primary),
 .btn:not(.primary),
 .lab-main .secondary,
@@ -228,17 +256,29 @@
 .lab-main .library-pages button,
 .clinic-main .back,
 .studio-body .studio-reset,
+.studio-body .mode-pill,
+.studio-body .sample-cases button,
 .r-btn:not(.primary):not(.r-btn-primary) {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(168, 119, 44, 0.36) !important;
-  border-radius: 5px !important;
+  border: 1px solid rgba(168, 119, 44, 0.30) !important;
+  border-radius: 7px !important;
   background:
-    radial-gradient(circle 72px at var(--bx, 50%) var(--by, 50%), rgba(22, 105, 89, 0.12), transparent 68%),
-    #fffdf8 !important;
+    radial-gradient(circle 78px at var(--bx, 50%) var(--by, 50%), rgba(22, 105, 89, 0.10), transparent 68%),
+    linear-gradient(180deg, #ffffff 0%, #faf6ec 100%) !important;
   color: var(--gf-ink) !important;
   font-weight: 600;
-  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.2s var(--gf-ease), box-shadow 0.2s ease !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 0 rgba(168, 119, 44, 0.14),
+    0 1px 2px rgba(20, 42, 37, 0.06),
+    0 3px 8px rgba(20, 42, 37, 0.05) !important;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.22s ease !important;
 }
 .lx-btn:not(.primary):hover:not(:disabled),
 .btn:not(.primary):hover:not(:disabled),
@@ -248,17 +288,205 @@
 .lab-main .library-filters button:hover:not(:disabled),
 .clinic-main .back:hover,
 .studio-body .studio-reset:hover,
+.studio-body .mode-pill:hover,
+.studio-body .sample-cases button:hover:not(:disabled),
 .r-btn:not(.primary):hover:not(:disabled) {
-  border-color: var(--gf-jade) !important;
+  border-color: rgba(22, 105, 89, 0.58) !important;
   color: var(--gf-jade) !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(22, 105, 89, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 0 rgba(22, 105, 89, 0.18),
+    0 4px 10px rgba(22, 105, 89, 0.12),
+    0 8px 18px rgba(20, 42, 37, 0.07) !important;
 }
 .lx-btn:not(.primary):active:not(:disabled),
 .btn:not(.primary):active:not(:disabled),
 .lab-main .secondary:active:not(:disabled),
-.clinic-main .back:active {
-  transform: scale(0.96);
+.clinic-main .back:active,
+.studio-body .studio-reset:active,
+.studio-body .mode-pill:active,
+.studio-body .sample-cases button:active:not(:disabled) {
+  transform: translateY(1.5px) scale(0.975) !important;
+  box-shadow:
+    inset 0 2px 3px rgba(20, 42, 37, 0.12),
+    0 1px 2px rgba(20, 42, 37, 0.05) !important;
+}
+
+/* 三维工作台案例卡选中态 & 症状多选白瓷立体胶囊 */
+.studio-body .sample-cases button.is-selected,
+.studio-body .sample-cases button[aria-pressed="true"] {
+  border-color: var(--gf-jade) !important;
+  background:
+    radial-gradient(circle 85px at var(--bx, 50%) var(--by, 50%), rgba(92, 228, 196, 0.22), transparent 68%),
+    linear-gradient(180deg, #1d7d6a 0%, #145b4d 100%) !important;
+  color: #fffdf8 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 -2px 0 rgba(7, 36, 30, 0.34),
+    0 6px 16px rgba(22, 105, 89, 0.26) !important;
+}
+
+.studio-body .chips button {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(168, 119, 44, 0.24) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f1e6 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1.5px 0 rgba(168, 119, 44, 0.14),
+    0 1px 3px rgba(20, 42, 37, 0.05) !important;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.18s ease !important;
+}
+.studio-body .chips button:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(22, 105, 89, 0.55) !important;
+  color: var(--gf-jade) !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 4px 10px rgba(22, 105, 89, 0.12) !important;
+}
+.studio-body .chips button:active {
+  transform: translateY(1px) scale(0.95) !important;
+}
+.studio-body .chips button.active,
+.studio-body .chips button.is-selected,
+.studio-body .chips button[aria-pressed="true"] {
+  border-color: var(--gf-jade) !important;
+  background: linear-gradient(180deg, #1d7d6a 0%, #145b4d 100%) !important;
+  color: #fffdf8 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 4px 12px rgba(22, 105, 89, 0.24) !important;
+}
+
+/* 三维工作台深青绿底部工具条实体暗玉键帽 */
+.studio-body .view-tools button,
+.studio-body .stage-orientation button {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(235, 198, 122, 0.24) !important;
+  background:
+    radial-gradient(circle 60px at var(--bx, 50%) var(--by, 50%), rgba(107, 228, 198, 0.22), transparent 68%),
+    linear-gradient(180deg, rgba(28, 74, 65, 0.90) 0%, rgba(16, 48, 42, 0.94) 100%) !important;
+  color: #e9f3ee !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 0 rgba(4, 18, 15, 0.45),
+    0 2px 6px rgba(4, 16, 14, 0.28) !important;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+}
+.studio-body .view-tools button:hover:not(:disabled),
+.studio-body .stage-orientation button:hover:not(:disabled) {
+  border-color: rgba(235, 198, 122, 0.58) !important;
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 214, 0.28),
+    0 6px 14px rgba(4, 16, 14, 0.36) !important;
+}
+.studio-body .view-tools button:active:not(:disabled),
+.studio-body .stage-orientation button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.95) !important;
+}
+.studio-body .view-tools button.is-on,
+.studio-body .view-tools button[aria-pressed="true"],
+.studio-body .stage-orientation button.is-on,
+.studio-body .stage-orientation button[aria-pressed="true"] {
+  border-color: rgba(110, 232, 200, 0.72) !important;
+  background: linear-gradient(180deg, #22927b 0%, #156656 100%) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 rgba(7, 36, 30, 0.38),
+    0 4px 14px rgba(34, 146, 123, 0.34) !important;
+}
+
+/* 2.3 全站通用「弹簧流体滑动分段器」(.gf-seg-host + .gf-seg-glide) */
+.gf-seg-host {
+  position: relative !important;
+  isolation: isolate;
+}
+.gf-seg-host > button,
+.gf-seg-host > a {
+  position: relative;
+  z-index: 1;
+}
+.gf-seg-glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 6px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, #218974 0%, #156252 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1.5px 0 rgba(7, 36, 30, 0.34),
+    0 3px 10px rgba(22, 105, 89, 0.28);
+  transition:
+    transform 0.36s cubic-bezier(0.34, 1.44, 0.64, 1),
+    width 0.30s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.24s ease,
+    opacity 0.2s ease;
+}
+
+/* index.html 案例/推演/图层 凹槽分段栏 */
+.studio-body .inspector-tabs.gf-seg-host {
+  padding: 4px !important;
+  border-radius: 9px !important;
+  background: rgba(20, 42, 37, 0.055) !important;
+  border: 1px solid rgba(168, 119, 44, 0.24) !important;
+  box-shadow: inset 0 1.5px 3px rgba(20, 42, 37, 0.08) !important;
+}
+.studio-body .inspector-tabs.gf-seg-host .gf-seg-glide {
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #f9f5eb 100%);
+  border: 1px solid rgba(168, 119, 44, 0.30);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 6px rgba(20, 42, 37, 0.10);
+}
+.studio-body .inspector-tabs.gf-seg-host button {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--gf-muted) !important;
+}
+.studio-body .inspector-tabs.gf-seg-host button[aria-selected="true"] {
+  color: var(--gf-jade) !important;
+  font-weight: 700 !important;
+}
+
+/* index.html 旋转/平移 深槽流体滑块 */
+.studio-body .drag-tools.gf-seg-host {
+  padding: 3px !important;
+  border-radius: 7px !important;
+  background: rgba(8, 26, 23, 0.72) !important;
+  border: 1px solid rgba(235, 198, 122, 0.24) !important;
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.36) !important;
+}
+.studio-body .drag-tools.gf-seg-host > button {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.studio-body .drag-tools.gf-seg-host .gf-seg-glide {
+  border-radius: 5px;
+}
+
+/* lab.html 男女模深槽流金流体滑块 */
+.lab-main .sex-toggle.gf-seg-host .gf-seg-glide {
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ecc574 0%, #c68e32 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 224, 0.55),
+    0 3px 10px rgba(198, 142, 50, 0.35);
+}
+.lab-main .sex-toggle.gf-seg-host > button {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
 
 /* 全站水墨金玉点击涟漪 */

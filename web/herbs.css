@@ -1,93 +1,546 @@
-/* Luoxiang Jingwei · Herb Reference Archive (Unified Rice-Paper & Pine-Jade System) */
+/* ==========================================================================
+ * 络象经纬 · 本草典籍资料库（故宫青绿重彩序厅 × 漆金数刻 × 宣纸百子柜检索阁）
+ * 深浅交错：深青绿序厅 + 深漆金三联数刻 → 浅宣纸百子柜检索与古籍药签 → 深松烟落款
+ * ========================================================================== */
+
+:root {
+  --hb-deep-0: #0c2420;
+  --hb-deep-1: #13352f;
+  --hb-deep-2: #1c4c43;
+  --hb-deep-3: #246055;
+  --hb-paper: #f3ecdc;
+  --hb-surface: #fffdf8;
+  --hb-parchment: #f8f2e4;
+  --hb-ink: #142a25;
+  --hb-ink-2: #2b4740;
+  --hb-muted: #536a63;
+  --hb-dim: #738881;
+  --hb-ivory: #fbf4e4;
+  --hb-ivory-soft: rgba(246, 238, 219, 0.80);
+  --hb-jade: #166959;
+  --hb-jade-bright: #5ce4c4;
+  --hb-gold: #a8772c;
+  --hb-gold-bright: #e8be6c;
+  --hb-gold-pale: #fae3ab;
+  --hb-cinnabar: #b83b2a;
+  --hb-line-gold: rgba(176, 128, 52, 0.32);
+  --hb-font-sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --hb-font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+  --hb-font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+  --hb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hb-spring: cubic-bezier(0.34, 1.52, 0.64, 1);
+}
 
 * { box-sizing: border-box; }
-.herb-body {
+body.herb-body {
   margin: 0;
   min-height: 100vh;
-  background: var(--lx-paper);
-  color: var(--lx-ink);
-  font-family: var(--lx-font-sans);
-  font-size: 13.5px;
+  background: var(--hb-paper) !important;
+  color: var(--hb-ink) !important;
+  font-family: var(--hb-font-sans);
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 .herb-body [hidden] { display: none !important; }
-.herb-body a { color: var(--lx-jade); }
-.herb-body :is(button, input, select, a, summary):focus-visible { outline: 2px solid var(--lx-gold); outline-offset: 2px; }
+.herb-body a { color: var(--hb-jade); }
 
-.herb-main { max-width: 1220px; padding: 34px 24px 20px; margin: 0 auto; }
-
-.herb-intro { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 36px; align-items: center; }
-.herb-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--lx-jade); }
-.herb-intro h2 {
-  font: 600 clamp(28px, 3.6vw, 42px)/1.22 var(--lx-font-serif);
-  margin: 12px 0 14px;
-  color: var(--lx-ink);
+/* ==========================================================================
+ * 1. 宋版书卷青绿漆金顶栏（与首页一脉相承）
+ * ========================================================================== */
+body.herb-body .herb-topbar.lx-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  min-height: 62px;
+  padding: 0 clamp(14px, 2.2vw, 32px) !important;
+  background: linear-gradient(180deg, rgba(13, 38, 34, 0.94), rgba(16, 46, 41, 0.88)) !important;
+  border-bottom: 1px solid rgba(232, 190, 108, 0.32) !important;
+  box-shadow: 0 8px 26px rgba(8, 26, 22, 0.24) !important;
+  backdrop-filter: blur(16px);
 }
-.herb-intro h2 span { color: var(--lx-jade); }
-.herb-intro p { color: var(--lx-muted); font-size: 13.5px; line-height: 1.85; margin: 0; }
+body.herb-body .herb-topbar .lx-brand strong {
+  font-family: var(--hb-font-serif);
+  color: var(--hb-gold-pale) !important;
+  letter-spacing: 0.12em;
+}
+body.herb-body .herb-topbar .lx-brand small {
+  color: rgba(235, 198, 122, 0.72) !important;
+}
+body.herb-body .herb-nav.lx-nav {
+  display: flex;
+  align-items: center;
+  gap: 0 !important;
+  padding: 4px 10px;
+  border-top: 1px solid rgba(235, 198, 122, 0.20);
+  border-bottom: 1px solid rgba(235, 198, 122, 0.20);
+  background: rgba(12, 36, 32, 0.24);
+}
+body.herb-body .herb-nav.lx-nav a {
+  position: relative;
+  font-family: var(--hb-font-serif) !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  color: rgba(249, 241, 224, 0.86) !important;
+  padding: 5px 10px !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: color 0.2s ease, transform 0.24s var(--hb-spring), background 0.2s ease !important;
+}
+body.herb-body .herb-nav.lx-nav a + a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 11px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, transparent, rgba(235, 198, 122, 0.40), transparent);
+}
+body.herb-body .herb-nav.lx-nav a:hover {
+  color: var(--hb-gold-pale) !important;
+  background: rgba(235, 198, 122, 0.12) !important;
+  transform: translateY(-1px);
+}
+body.herb-body .herb-nav.lx-nav a[aria-current="page"] {
+  color: var(--hb-gold-pale) !important;
+  background: radial-gradient(ellipse 85% 95% at 50% 50%, rgba(235, 198, 122, 0.20), transparent 90%) !important;
+  box-shadow: inset 0 -2px 0 var(--hb-gold-bright) !important;
+}
+body.herb-body .herb-nav.lx-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 4.5px;
+  height: 4.5px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #df4d36;
+  box-shadow: 0 0 6px rgba(223, 77, 54, 0.85);
+}
 
+.herb-verify-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 2px;
+  border: 1px solid rgba(235, 198, 122, 0.42);
+  background: rgba(11, 34, 30, 0.84);
+  box-shadow: inset 0 0 0 2px rgba(7, 24, 21, 0.52);
+  color: var(--hb-ivory);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.herb-verify-badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hb-jade-bright);
+  box-shadow: 0 0 8px var(--hb-jade-bright);
+  animation: hbPulse 2.4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+ * 2. 深·故宫青绿重彩《本草典籍》序厅 Hero
+ * ========================================================================== */
+.herb-hero-band {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(36px, 4.2vw, 56px) clamp(16px, 2.6vw, 36px) clamp(62px, 6vw, 80px);
+  background:
+    radial-gradient(ellipse 68% 72% at 26% 36%, #246055 0%, #19463e 48%, #10302a 85%, #0c2420 100%);
+  border-bottom: 2px solid rgba(232, 190, 108, 0.42);
+  color: var(--hb-ivory);
+}
+
+.herb-silk-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(250, 232, 190, 0.08) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(10, 28, 25, 0.16) 0 1px, transparent 1px 5px);
+}
+.herb-hero-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(460px 340px at 22% 38%, rgba(238, 196, 114, 0.16), transparent 72%),
+    radial-gradient(440px 320px at 84% 40%, rgba(92, 228, 196, 0.12), transparent 72%);
+}
+.herb-lattice {
+  position: absolute;
+  inset: 14px 18px auto 18px;
+  height: 28px;
+  pointer-events: none;
+}
+.herb-lattice i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: rgba(236, 198, 122, 0.40);
+  border-style: solid;
+}
+.herb-lattice .hl-tl { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+.herb-lattice .hl-tr { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+
+.herb-cloud-ridge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 112px;
+  pointer-events: none;
+}
+.hc-back { animation: hbCloudA 20s ease-in-out infinite alternate; }
+.hc-front { animation: hbCloudB 14s ease-in-out infinite alternate; }
+
+.herb-hero-inner {
+  position: relative;
+  z-index: 2;
+  width: min(1220px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.88fr);
+  gap: clamp(24px, 3.6vw, 48px);
+  align-items: center;
+}
+
+.herb-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 2px;
+  background: rgba(11, 34, 30, 0.65);
+  border: 1px solid rgba(235, 198, 122, 0.38);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hb-gold-pale);
+  margin-bottom: 14px;
+}
+.kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hb-jade-bright);
+  box-shadow: 0 0 8px var(--hb-jade-bright);
+}
+
+.herb-title-lockup {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.herb-hero-left h2 {
+  margin: 0;
+  font-family: var(--hb-font-serif);
+  font-size: clamp(32px, 3.8vw, 46px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  background: linear-gradient(102deg, #fff9ec 0%, #f9e6ba 35%, #e5b254 54%, #fff9ec 80%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(6, 20, 18, 0.44));
+  animation: hbGoldSweep 8s linear infinite;
+}
+.herb-hero-left h2 span {
+  font-size: 0.72em;
+  letter-spacing: 0.10em;
+  color: var(--hb-jade-bright);
+  -webkit-text-fill-color: var(--hb-jade-bright);
+}
+.herb-chop {
+  flex-shrink: 0;
+  margin-top: 6px;
+  writing-mode: vertical-rl;
+  width: 30px;
+  padding: 7px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #d14834, #9c291a);
+  border: 1px solid rgba(252, 224, 174, 0.72);
+  box-shadow: inset 0 0 0 1.5px rgba(72, 12, 6, 0.28), 0 8px 20px rgba(184, 59, 42, 0.42);
+  font-family: var(--hb-font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #fff8ee;
+}
+
+.herb-qi-rule {
+  position: relative;
+  width: min(320px, 84%);
+  height: 1.5px;
+  margin: 14px 0 10px;
+  background: linear-gradient(90deg, rgba(235, 198, 122, 0.72), rgba(92, 228, 196, 0.52), transparent);
+}
+.herb-qi-rule .qi-spark {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 42px;
+  height: 5px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff3cc 0%, #e8be6c 55%, transparent 100%);
+  animation: hbQiGlide 4s ease-in-out infinite;
+}
+
+.herb-tenets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  font-family: var(--hb-font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--hb-gold-pale);
+}
+.herb-tenets i { font-style: normal; font-size: 7px; color: var(--hb-jade-bright); }
+
+.herb-lead {
+  margin: 0;
+  max-width: 580px;
+  font-size: 14px;
+  line-height: 1.82;
+  color: var(--hb-ivory-soft);
+}
+
+/* 右侧：宋式双线漆金学术边界铭牌 */
 .herb-notice {
-  border: 1px solid var(--lx-gold-line);
-  border-radius: 12px;
-  background: var(--lx-gold-soft);
+  position: relative;
   padding: 20px 22px;
+  border-radius: 3px;
+  border: 1px solid rgba(235, 198, 122, 0.52);
+  background: linear-gradient(155deg, rgba(13, 40, 35, 0.84), rgba(9, 28, 25, 0.90));
+  box-shadow:
+    inset 0 0 0 3px rgba(9, 28, 25, 0.75),
+    inset 0 0 0 4px rgba(235, 198, 122, 0.22),
+    0 18px 36px rgba(5, 18, 15, 0.38);
+  backdrop-filter: blur(12px);
 }
-.herb-notice b { display: block; color: #7d5311; font-size: 14.5px; margin-bottom: 8px; }
-.herb-notice p { font-size: 12.5px; line-height: 1.75; color: #5f471c; margin: 6px 0 0; }
+.notice-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.notice-seal {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background: linear-gradient(155deg, #c93f2b, #922315);
+  border: 1px solid rgba(255, 232, 186, 0.68);
+  font-family: var(--hb-font-serif);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff8ec;
+}
+.herb-notice b {
+  font-family: var(--hb-font-serif);
+  font-size: 15.5px;
+  letter-spacing: 0.08em;
+  color: var(--hb-gold-pale);
+}
+.herb-notice p {
+  margin: 7px 0 0;
+  font-size: 12.5px;
+  line-height: 1.78;
+  color: rgba(246, 238, 219, 0.82);
+}
 
+/* ==========================================================================
+ * 3. 深·漆金雕栏三联数刻（跨界立体衔接深序厅与浅宣纸正文）
+ * ========================================================================== */
+.herb-facts-wrap {
+  position: relative;
+  z-index: 10;
+  padding: 0 clamp(16px, 2.6vw, 36px);
+  background: linear-gradient(180deg, #0c2420 0%, #0c2420 46%, var(--hb-paper) 46%, var(--hb-paper) 100%);
+}
 .herb-facts {
+  width: min(1220px, 100%);
+  margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 26px 0;
+  border-radius: 6px;
+  border: 1px solid rgba(235, 198, 122, 0.46);
+  background: linear-gradient(135deg, #163f38 0%, #0f2d28 100%);
+  box-shadow: 0 16px 38px rgba(10, 30, 26, 0.26);
+  overflow: hidden;
 }
 .herb-facts div {
   display: flex;
   flex-direction: column;
-  background: var(--lx-surface);
-  border: 1px solid var(--lx-line);
-  padding: 18px 20px;
-  border-radius: 12px;
-  box-shadow: var(--lx-shadow);
+  padding: 20px 24px;
+  border-right: 1px solid rgba(235, 198, 122, 0.20);
+  transition: background 0.24s ease, transform 0.24s var(--hb-spring);
 }
-.herb-facts dt { color: var(--lx-muted); font-size: 12px; order: 1; margin-top: 6px; }
+.herb-facts div:last-child { border-right: 0; }
+.herb-facts div:hover { background: rgba(235, 198, 122, 0.10); transform: translateY(-2px); }
+.herb-facts dt {
+  order: 1;
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(242, 232, 210, 0.78);
+}
 .herb-facts dd {
-  font: 600 32px/1.1 var(--lx-font-serif);
-  color: var(--lx-jade);
   margin: 0;
+  font-family: var(--hb-font-mono);
+  font-size: clamp(26px, 2.8vw, 34px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--hb-gold-pale);
   font-variant-numeric: tabular-nums;
 }
 
-.card {
-  background: var(--lx-surface);
-  border: 1px solid var(--lx-line);
-  border-radius: 14px;
-  box-shadow: var(--lx-shadow);
+/* ==========================================================================
+ * 4. 浅·温润宣纸《百子柜》检索台 + 实体药签按钮
+ * ========================================================================== */
+.herb-main {
+  width: min(1220px, calc(100% - clamp(24px, 4vw, 48px)));
+  margin: 0 auto;
+  padding: 28px 0 44px;
 }
 
-.herb-search { padding: 20px 22px; }
+.card {
+  background: var(--hb-surface);
+  border: 1px solid var(--hb-line-gold);
+  border-radius: 6px;
+  box-shadow: 0 12px 30px rgba(20, 42, 37, 0.07);
+}
+
+.herb-search {
+  position: relative;
+  padding: 22px 24px;
+  box-shadow:
+    inset 0 3px 0 #c7943e,
+    0 14px 32px rgba(20, 42, 37, 0.08);
+}
+
 .search-head-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(176, 128, 52, 0.20);
+}
+.search-title-group {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
 }
-.herb-search h3 { margin: 0; font: 600 18px/1.2 var(--lx-font-serif); color: var(--lx-ink); }
-.quick-herbs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--lx-dim); }
-.quick-herbs button {
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--lx-line-strong);
-  background: var(--lx-tint);
-  color: var(--lx-ink-2);
+.cabinet-badge {
+  padding: 3px 9px;
+  border-radius: 2px;
+  background: linear-gradient(155deg, #1b7260, #125043);
+  border: 1px solid rgba(235, 198, 122, 0.56);
+  font-family: var(--hb-font-serif);
   font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.14s ease;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hb-gold-pale);
 }
-.quick-herbs button:hover { border-color: var(--lx-jade); background: var(--lx-jade-soft); color: var(--lx-jade); }
+.herb-search h3 {
+  margin: 0;
+  font-family: var(--hb-font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--hb-ink);
+  letter-spacing: 0.06em;
+}
+
+/* 百子柜立体药签快捷钮（方角书脊 + 宋体字 + 3D 白瓷高光 + 展卷翡翠填充 + 物理下压） */
+.quick-herbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quick-label {
+  font-family: var(--hb-font-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--hb-muted);
+}
+.quick-herbs button {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px 5px 11px;
+  border-radius: 2px;
+  border: 1px solid rgba(176, 128, 52, 0.36);
+  background:
+    radial-gradient(circle 60px at var(--bx, 50%) var(--by, 50%), rgba(22, 105, 89, 0.12), transparent 68%),
+    linear-gradient(180deg, #ffffff 0%, #f8f2e4 100%);
+  color: var(--hb-ink);
+  font-family: var(--hb-font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 0 rgba(168, 119, 44, 0.18),
+    0 2px 5px rgba(20, 42, 37, 0.06);
+  cursor: pointer;
+  transition:
+    transform 0.26s var(--hb-spring),
+    border-color 0.2s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+.quick-herbs button i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #c7943e, #b83b2a);
+  z-index: 0;
+  transition: width 0.3s var(--hb-ease), background 0.25s ease;
+}
+.quick-herbs button span {
+  position: relative;
+  z-index: 1;
+}
+.quick-herbs button:hover {
+  transform: translateY(-2.5px);
+  border-color: var(--hb-jade);
+  color: #fffdf8;
+  box-shadow: 0 8px 18px rgba(22, 105, 89, 0.22);
+}
+.quick-herbs button:hover i {
+  width: 100%;
+  background: linear-gradient(135deg, #1d7d6a, #125648);
+}
+.quick-herbs button:active {
+  transform: translateY(1.5px) scale(0.96);
+  box-shadow: inset 0 2px 3px rgba(10, 36, 30, 0.22);
+}
 
 .herb-filters {
   display: grid;
@@ -99,40 +552,83 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: var(--lx-ink-2);
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--hb-ink-2);
+  font-family: var(--hb-font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   min-width: 0;
 }
-.herb-filters input, .herb-filters select {
+.herb-filters input,
+.herb-filters select {
   width: 100%;
   min-width: 0;
-  min-height: 40px;
-  padding: 8px 11px;
+  min-height: 42px;
+  padding: 8px 12px;
   font: inherit;
-  font-weight: 400;
-  background: var(--lx-tint);
-  color: var(--lx-ink);
-  border: 1px solid var(--lx-line-strong);
-  border-radius: 8px;
+  font-family: var(--hb-font-sans);
+  font-weight: 500;
+  background: #faf6ec;
+  color: var(--hb-ink);
+  border: 1px solid rgba(176, 128, 52, 0.36);
+  border-radius: 5px;
+  box-shadow: inset 0 1.5px 3px rgba(20, 42, 37, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
-.herb-filters input:focus, .herb-filters select:focus { border-color: var(--lx-jade); }
-.herb-filters .lx-btn { min-height: 40px; }
+.herb-filters input:focus,
+.herb-filters select:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--hb-jade);
+  box-shadow: 0 0 0 3px rgba(22, 105, 89, 0.14);
+}
+.herb-clear-btn { min-height: 42px !important; padding: 0 18px !important; font-family: var(--hb-font-serif); letter-spacing: 0.06em; }
 
-#herb-status { color: var(--lx-muted); font-size: 12.5px; line-height: 1.7; margin: 12px 0 0; }
-#herb-status.is-error { color: var(--lx-danger); font-weight: 600; }
+#herb-status { color: var(--hb-muted); font-size: 12.5px; line-height: 1.7; margin: 12px 0 0; }
+#herb-status.is-error { color: var(--hb-cinnabar); font-weight: 600; }
 #herb-retry { margin-top: 10px; }
 
+/* ==========================================================================
+ * 5. 古籍雕栏本草笺卡阵（.herb-results li）
+ * ========================================================================== */
 .results-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin: 26px 0 14px;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 30px 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--hb-ink);
 }
-.results-head h3 { margin: 0; font: 600 20px/1.2 var(--lx-font-serif); color: var(--lx-ink); }
-.results-head span { font-size: 12.5px; font-weight: 500; color: var(--lx-jade); }
+.results-kicker {
+  display: block;
+  font-family: var(--hb-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hb-cinnabar);
+  margin-bottom: 3px;
+}
+.results-head h3 {
+  margin: 0;
+  font-family: var(--hb-font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--hb-ink);
+  letter-spacing: 0.06em;
+}
+.herb-range-pill {
+  padding: 5px 13px;
+  border-radius: 2px;
+  background: #fffdf8;
+  border: 1px solid var(--hb-line-gold);
+  font-family: var(--hb-font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--hb-jade);
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgba(20, 42, 37, 0.05);
+}
 
 .herb-results {
   list-style: none;
@@ -140,122 +636,216 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 13px;
+  gap: 16px;
 }
 .herb-results li {
-  border: 1px solid var(--lx-line);
-  border-radius: 12px;
-  padding: 18px 20px;
-  background: var(--lx-surface);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(176, 128, 52, 0.34);
+  border-radius: 4px;
+  padding: 20px 20px 18px;
+  background:
+    radial-gradient(circle 160px at var(--bx, 50%) var(--by, 50%), rgba(22, 105, 89, 0.06), transparent 72%),
+    linear-gradient(180deg, #fffefb 0%, #faf5e9 100%);
   min-width: 0;
   overflow-wrap: anywhere;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 3px 0 rgba(22, 105, 89, 0.78),
+    0 4px 12px rgba(20, 42, 37, 0.06);
+  transition:
+    transform 0.28s var(--hb-spring),
+    border-color 0.22s ease,
+    box-shadow 0.26s ease;
 }
 .herb-results li:hover {
-  border-color: var(--lx-jade);
-  box-shadow: 0 10px 24px rgba(15, 42, 34, 0.08);
+  transform: translateY(-4px);
+  border-color: var(--hb-gold);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 3px 0 #c7943e,
+    0 14px 28px rgba(20, 42, 37, 0.12);
 }
-.herb-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.herb-row-id { font-size: 11px; color: var(--lx-dim); font-variant-numeric: tabular-nums; }
+
+.herb-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.herb-row-id {
+  font-family: var(--hb-font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--hb-cinnabar);
+  font-variant-numeric: tabular-nums;
+}
 .herb-same-name {
   display: inline-block;
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border: 1px solid var(--lx-gold-line);
-  border-radius: 999px;
-  background: var(--lx-gold-soft);
+  font-family: var(--hb-font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border: 1px solid rgba(176, 128, 52, 0.45);
+  border-radius: 2px;
+  background: #f9eed4;
   color: #7d5311;
 }
 .herb-results h4 {
-  margin: 8px 0 11px;
-  font: 600 20px/1.25 var(--lx-font-serif);
-  color: var(--lx-ink);
+  margin: 10px 0 12px;
+  font-family: var(--hb-font-serif);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  color: var(--hb-ink);
 }
 .herb-results dl {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
-  gap: 5px 8px;
+  gap: 6px 10px;
   margin: 0;
+  padding: 10px 12px;
+  border-radius: 3px;
+  background: rgba(243, 236, 220, 0.56);
+  border: 1px solid rgba(176, 128, 52, 0.18);
   font-size: 12.5px;
-  line-height: 1.65;
+  line-height: 1.6;
 }
-.herb-results dt { color: var(--lx-dim); font-weight: 600; }
-.herb-results dd { color: var(--lx-ink-2); margin: 0; }
+.herb-results dt {
+  font-family: var(--hb-font-serif);
+  color: var(--hb-gold);
+  font-weight: 700;
+}
+.herb-results dd { color: var(--hb-ink); font-weight: 500; margin: 0; }
+
 .herb-effect {
-  border-top: 1px solid var(--lx-line);
-  margin: 13px 0 0;
-  padding-top: 11px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--hb-jade);
+  background: rgba(255, 253, 248, 0.86);
   font-size: 12.5px;
-  line-height: 1.75;
-  color: var(--lx-muted);
+  line-height: 1.76;
+  color: var(--hb-ink-2);
 }
-.herb-effect b { display: block; font-size: 11px; color: var(--lx-jade); font-weight: 600; margin-bottom: 3px; }
+.herb-effect b {
+  display: block;
+  font-family: var(--hb-font-serif);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--hb-jade);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
 .herb-formula-ref {
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px dashed var(--lx-gold-line);
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(176, 128, 52, 0.34);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
   color: #7d5311;
 }
 .herb-formula-ref a {
   display: inline-block;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--lx-gold-soft);
-  border: 1px solid var(--lx-gold-line);
-  color: #6b4b12;
-  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f6ebd1 100%);
+  border: 1px solid rgba(176, 128, 52, 0.45);
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(125, 83, 17, 0.12);
+  color: #6b450f;
+  font-family: var(--hb-font-serif);
+  font-weight: 700;
   text-decoration: none;
+  transition: transform 0.22s var(--hb-spring), background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-.herb-formula-ref a:hover { background: #f2e4c2; }
+.herb-formula-ref a:hover {
+  transform: translateY(-1.5px);
+  background: var(--hb-jade);
+  border-color: var(--hb-jade);
+  color: #fffdf8;
+}
 
 .herb-empty {
   text-align: center;
-  color: var(--lx-muted);
-  padding: 36px 14px;
+  color: var(--hb-muted);
+  padding: 40px 16px;
   line-height: 1.85;
-  border: 1.5px dashed var(--lx-line-strong);
-  border-radius: 12px;
-  background: var(--lx-surface);
+  border: 1.5px dashed rgba(176, 128, 52, 0.42);
+  border-radius: 6px;
+  background: var(--hb-surface);
 }
 .herb-pagination {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 18px;
-  margin: 26px 0;
-  color: var(--lx-ink-2);
-  font-size: 13px;
-  font-weight: 500;
+  margin: 28px 0 32px;
+  color: var(--hb-ink-2);
+  font-family: var(--hb-font-serif);
+  font-size: 14px;
+  font-weight: 700;
 }
 
-.herb-quality { padding: 18px 22px; }
-.herb-quality summary { cursor: pointer; color: var(--lx-jade); font-size: 14px; font-weight: 600; }
-.herb-quality p { font-size: 12.5px; line-height: 1.8; color: var(--lx-muted); overflow-wrap: anywhere; margin: 10px 0 0; }
+.herb-quality {
+  padding: 18px 22px;
+  border-left: 3px solid var(--hb-gold);
+}
+.herb-quality summary {
+  cursor: pointer;
+  font-family: var(--hb-font-serif);
+  color: var(--hb-jade);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.herb-quality p { font-size: 12.5px; line-height: 1.8; color: var(--hb-muted); overflow-wrap: anywhere; margin: 10px 0 0; }
 
+/* 深松烟黛绿落款页脚 */
+.herb-footer-wrap {
+  background: #102c27;
+  border-top: 2px solid rgba(232, 190, 108, 0.36);
+  padding: 22px clamp(16px, 2.6vw, 36px) 30px;
+}
 .herb-footer {
-  text-align: center;
-  padding: 26px 0 14px;
-  color: var(--lx-dim);
-  font-size: 11.5px;
+  width: min(1220px, 100%);
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: rgba(242, 232, 210, 0.72);
+  font-size: 12.5px;
 }
 
+@keyframes hbPulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.35); opacity: 1; } }
+@keyframes hbGoldSweep { 0% { background-position: 120% center; } 100% { background-position: -120% center; } }
+@keyframes hbQiGlide { 0% { left: 0%; opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; } 100% { left: calc(100% - 42px); opacity: 0; } }
+@keyframes hbCloudA { from { transform: translateX(-22px); } to { transform: translateX(22px); } }
+@keyframes hbCloudB { from { transform: translateX(18px); } to { transform: translateX(-18px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media (max-width: 1120px) {
+  body.herb-body .herb-nav.lx-nav a { font-size: 12.5px !important; padding: 5px 7px !important; }
+}
 @media (max-width: 960px) {
-  .herb-intro { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .herb-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .herb-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .herb-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .herb-filters label:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
-  .herb-main { padding: 20px 14px; }
+  .herb-main { width: calc(100% - 24px); padding: 20px 0 34px; }
   .herb-results { grid-template-columns: minmax(0, 1fr); }
-  .herb-facts { gap: 8px; }
-  .herb-facts div { padding: 13px 10px; }
-  .herb-facts dd { font-size: 24px; }
+  .herb-facts div { padding: 14px 12px; }
+  .herb-facts dd { font-size: 22px; }
   .herb-filters button { grid-column: 1 / -1; }
+  .herb-chop { display: none; }
 }
