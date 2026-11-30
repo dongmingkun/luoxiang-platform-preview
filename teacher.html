@@ -8,20 +8,22 @@
   <title>教师端 · 教学控制台 | 络象经纬</title>
   <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
   <link rel="stylesheet" href="teacher.css?v=20261126award" />
-  <link rel="stylesheet" href="instrument.css?v=20261130tactile">
+  <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
+  <link rel="stylesheet" href="guofeng-pages.css?v=20261130gp" />
 </head>
-<body class="teacher-body">
-  <header class="lx-topbar">
+<body class="teacher-body gp-page">
+  <header class="lx-topbar gp-topbar">
     <a class="lx-brand" href="showcase.html">
       <span class="lx-mark" aria-hidden="true">络</span>
       <span><strong>络象经纬</strong><small>LUOXIANG · TEACHER CONSOLE</small></span>
     </a>
-    <nav class="lx-nav" aria-label="平台页面">
+    <nav class="lx-nav gp-nav" aria-label="平台页面">
       <a href="showcase.html">演示总览</a>
       <a href="index.html?demo=1">三维教学</a>
       <a href="structure.html">人体结构</a>
       <a href="yangqi.html">阳气运行</a>
       <a href="lab.html">临床带教</a>
+      <a href="clinic.html">复诊方药</a>
       <a href="dataset.html">数据推演</a>
       <a href="herbs.html">药材资料</a>
       <a href="teacher.html" aria-current="page">教师端</a>
@@ -29,33 +31,59 @@
       <a href="judge.html">评委速览</a>
     </nav>
     <div class="lx-top-right">
-      <span class="lx-pill"><i></i>纯静态 · 零个人信息</span>
+      <span class="gp-status-badge"><i></i>纯静态 · 零个人信息</span>
     </div>
   </header>
 
-  <main class="teacher-main">
-    <section class="teacher-hero" aria-labelledby="teacher-title">
+  <!-- 深色重彩序厅：杏坛讲席 · 教师备课与讲评端 -->
+  <section class="gp-hero-band" aria-labelledby="teacher-title">
+    <div class="gp-silk-grain" aria-hidden="true"></div>
+    <div class="gp-hero-aura" aria-hidden="true"></div>
+    <div class="gp-lattice" aria-hidden="true"><i class="gl-tl"></i><i class="gl-tr"></i></div>
+    <svg class="gp-cloud-ridge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <g class="gc-back">
+        <path d="M-60 120 L-60 66 Q170 24 410 62 T920 42 T1500 66 L1500 120 Z" fill="rgba(16, 52, 46, 0.72)" />
+        <path d="M-60 66 Q170 24 410 62 T920 42 T1500 66" fill="none" stroke="rgba(235, 198, 122, 0.42)" stroke-width="1.2" />
+      </g>
+      <g class="gc-front">
+        <path d="M-60 120 L-60 88 Q260 58 580 86 T1140 70 T1500 88 L1500 120 Z" fill="rgba(11, 34, 30, 0.88)" />
+        <path d="M-60 88 Q260 58 580 86 T1140 70 T1500 88" fill="none" stroke="rgba(107, 228, 198, 0.24)" stroke-width="1" />
+      </g>
+    </svg>
+
+    <div class="gp-hero-inner teacher-hero-grid">
       <div>
-        <div class="teacher-kicker">CLASSROOM CONSOLE · 备课与课堂演示</div>
-        <h2 id="teacher-title">备好一节课，<br /><span>看清学生落点在哪里。</span></h2>
+        <div class="gp-kicker"><i aria-hidden="true"></i><span>CLASSROOM CONSOLE · 杏坛备课与课堂讲评</span></div>
+        <div class="gp-title-lockup">
+          <h2 id="teacher-title" class="gp-hero-title">备好一节课，<br /><span>看清学生落点在哪里。</span></h2>
+          <span class="gp-chop" aria-hidden="true">杏坛</span>
+        </div>
+        <div class="gp-qi-rule" aria-hidden="true"><i></i></div>
         <p class="teacher-lede">为实习生选定一个体表参照，保存教案。课后载入学生主动导出的课堂记录，按同一示教点组织讲评。</p>
-        <nav class="teacher-shortcuts" aria-label="本页快捷导航">
-          <a class="lx-btn primary" href="lab.html">进入临床带教台 →</a>
-          <a class="lx-btn" href="clinic.html">复诊与方药复核 →</a>
-          <a class="lx-btn" href="#pilot">课堂讲评与试用记录 ↓</a>
-          <a class="lx-btn" href="#cases">标准教学案例 ↓</a>
-          <a class="lx-btn" href="yangqi.html?lesson=wei">阳气课堂与随堂自测 →</a>
-          <a class="lx-btn" href="#knowledge">方剂与药味对照 ↓</a>
-          <a class="lx-btn" href="#records">本机演示记录 ↓</a>
+        <nav aria-label="本页快捷导航">
+          <div class="teacher-primary-row">
+            <a class="gp-plaque-gold" href="lab.html"><span class="gp-plaque-chop" aria-hidden="true">教</span><span>进入临床带教台</span><span aria-hidden="true">⟶</span></a>
+            <a class="gp-plaque-jade" href="clinic.html"><span class="gp-plaque-chop" aria-hidden="true">复</span><span>复诊与方药复核</span><span aria-hidden="true">⟶</span></a>
+          </div>
+          <div class="teacher-slips-row">
+            <a class="gp-slip-dark" href="#pilot"><i></i><span>课堂讲评与试用记录 ↓</span></a>
+            <a class="gp-slip-dark" href="#cases"><i></i><span>标准教学案例 ↓</span></a>
+            <a class="gp-slip-dark" href="yangqi.html?lesson=wei"><i></i><span>阳气课堂与随堂自测 →</span></a>
+            <a class="gp-slip-dark" href="#knowledge"><i></i><span>方剂与药味对照 ↓</span></a>
+            <a class="gp-slip-dark" href="#records"><i></i><span>本机演示记录 ↓</span></a>
+          </div>
         </nav>
       </div>
-      <aside class="teacher-boundary">
-        <span class="boundary-pill"><i></i> 教学演示边界 · 非医疗系统</span>
+      <aside class="teacher-boundary gp-boundary-plaque">
+        <div class="gp-b-head"><span class="gp-b-seal" aria-hidden="true">界</span><span style="font-size:12px;color:#fae3ab;font-weight:700;letter-spacing:0.1em">教学演示边界 · 非医疗系统</span></div>
         <h3>教学演示，不是生理测量、诊断或处方</h3>
         <p>方名与功效方向沿用经典教材整理条目，不含用法剂量，待教学团队审阅确认。本页不采集个人信息，所有演示记录仅存于本地浏览器。</p>
         <p>三维模型由独立建模仓交付并本地整合；教师端控制台无需模型亦可独立备课查阅。</p>
       </aside>
-    </section>
+    </div>
+  </section>
+
+  <main class="teacher-main">
 
     <section id="pilot" class="teacher-card teacher-section" aria-labelledby="pilot-title">
       <div class="teacher-section-head"><div><h2 id="pilot-title">课堂讲评与试用记录</h2></div></div>
