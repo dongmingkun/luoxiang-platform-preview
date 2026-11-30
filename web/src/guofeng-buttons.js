@@ -26,6 +26,9 @@ const BTN_SELECTOR = [
   ".hud-btn-ghost",
   ".hud-action-btn",
   ".mode-pill",
+  ".gp-plaque-gold",
+  ".gp-plaque-jade",
+  ".gp-slip-dark",
   ".r-btn",
   ".r-btn-primary",
 ].join(", ");
@@ -35,6 +38,8 @@ const MAGNETIC_SELECTOR = [
   ".cs-btn-jade",
   ".cs-header-cta",
   ".cs-diamond-cue",
+  ".gp-plaque-gold",
+  ".gp-plaque-jade",
   ".lx-btn.primary",
   ".btn.primary",
   ".lab-main .primary",
