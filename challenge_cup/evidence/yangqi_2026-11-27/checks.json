@@ -1,0 +1,125 @@
+{
+  "base": "http://127.0.0.1:8020",
+  "pages": {
+    "/": {
+      "390": 200,
+      "1280": 200
+    },
+    "/showcase.html": {
+      "390": 200,
+      "1280": 200
+    },
+    "/structure.html": {
+      "390": 200,
+      "1280": 200
+    },
+    "/yangqi.html": {
+      "390": 200,
+      "1280": 200
+    },
+    "/dataset.html": {
+      "390": 200,
+      "1280": 200
+    },
+    "/herbs.html": {
+      "390": 200,
+      "1280": 200
+    },
+    "/research.html": {
+      "390": 200,
+      "1280": 200
+    },
+    "/teacher.html": {
+      "390": 200,
+      "1280": 200
+    },
+    "/judge.html": {
+      "390": 200,
+      "1280": 200
+    }
+  },
+  "errors": [],
+  "failedRequests": [],
+  "writes": [],
+  "external": [],
+  "classroom": [
+    {
+      "width": 1280,
+      "male": {
+        "sex": "male",
+        "phase": "night",
+        "organs": [
+          "Kidneys",
+          "Heart"
+        ],
+        "meridians": [],
+        "routeMeshes": 3
+      },
+      "female": {
+        "sex": "female",
+        "phase": "night",
+        "organs": [
+          "Kidneys",
+          "Heart"
+        ],
+        "meridians": [],
+        "routeMeshes": 3
+      },
+      "verified": [
+        "wrong and correct feedback",
+        "map and 3D sync",
+        "stomach descent",
+        "five corrected period mappings",
+        "continuous playback",
+        "no horizontal overflow"
+      ]
+    },
+    {
+      "width": 390,
+      "male": {
+        "sex": "male",
+        "phase": "night",
+        "organs": [
+          "Kidneys",
+          "Heart"
+        ],
+        "meridians": [],
+        "routeMeshes": 3
+      },
+      "female": {
+        "sex": "female",
+        "phase": "night",
+        "organs": [
+          "Kidneys",
+          "Heart"
+        ],
+        "meridians": [],
+        "routeMeshes": 3
+      },
+      "verified": [
+        "wrong and correct feedback",
+        "map and 3D sync",
+        "stomach descent",
+        "five corrected period mappings",
+        "continuous playback",
+        "no horizontal overflow"
+      ]
+    }
+  ],
+  "browser": "156.0.8078.4",
+  "degraded": "Unreadable GLB: source, relations and quiz available",
+  "femaleRelease": {
+    "files": {
+      "anatomy_female.glb": "a662f27122db497d8ba1d3c7e3d2b632aef85c6934f8218252c657a912d84dae",
+      "meridians_female.json": "503c26adca881172cc95d1d88883cb024dca16620366b2a1b704f8d3382739d6"
+    },
+    "displayed": {
+      "sex": "female",
+      "organs": [
+        "Stomach"
+      ],
+      "routes": 3
+    },
+    "method": "Isolated request routing. Live preview files were untouched."
+  }
+}

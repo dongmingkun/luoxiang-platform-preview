@@ -1,0 +1,23 @@
+{
+  "base": "http://127.0.0.1:8020",
+  "consoleErrors": [],
+  "unavailable": [],
+  "checks": [
+    "718px drawer, camera orbit, canvas line, point card, glow, pen and text, navigation dialog and PNG",
+    "atlas organ zoom card and integrated-channel overlay",
+    "distinct defense stops, internal bend and female route rebuild",
+    "four Web 3D pages without horizontal overflow at 390px and 1280px"
+  ],
+  "kidneyRoute": {
+    "samples": 81,
+    "inside": 81,
+    "footHeight": 0.01825,
+    "lowLegBend": -0.10833675786829287
+  },
+  "femaleKidneyRoute": {
+    "samples": 81,
+    "inside": 80,
+    "footHeight": 0.01692297289602551,
+    "lowLegBend": -0.1002199821554179
+  }
+}
