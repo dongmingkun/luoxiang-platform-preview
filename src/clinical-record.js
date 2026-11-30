@@ -18,10 +18,10 @@ export const chartFields = [
   ["plan", "复诊安排"],
 ];
 export const reviewFields = [
-  ["intent", "立方思路与本次调整理由"],
-  ["usage", "剂数、用法与疗程"],
-  ["review", "医师 / 药师复核意见"],
-  ["reviewAuthor", "复核意见来源与角色"],
+  ["intent", "立方思路与配伍增删教学理由"],
+  ["usage", "方义与调护讨论要点（不含剂量与疗程处方）"],
+  ["review", "带教教师讲评意见"],
+  ["reviewAuthor", "讲评来源与角色"],
 ];
 export const allergyLabels = { unknown: "尚未核实", reported: "有过敏记录", denied: "询问后否认已知过敏" };
 export const drugFields = ["name", "amount", "unit", "preparation"];
@@ -157,8 +157,7 @@ const tokens = (s) =>
 export const drugDescription = (row) =>
   [
     row.name || "未填药名",
-    row.amount ? row.amount + (row.unit || "（单位待补）") : "用量待补",
-    row.preparation,
+    row.preparation || "仅药名与配伍讨论（不含剂量）",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -231,17 +230,11 @@ export function reviewNotes(v, history = []) {
     if (medicines.has(name)) notes.push(rows[0].name + "与已填当前用药同名，请复核是否重复。");
   }
   v.rx.forEach((r, i) => {
-    if (
-      !r.name.trim() ||
-      !/^\d+(?:\.\d+)?$/.test(r.amount) ||
-      !(Number(r.amount) > 0) ||
-      !Number.isFinite(Number(r.amount)) ||
-      !r.unit.trim()
-    )
-      notes.push("第 " + (i + 1) + " 行药名、正数用量或单位待核对。");
+    if (!r.name.trim())
+      notes.push("第 " + (i + 1) + " 行药名待补充（教学演练不含剂量输入）。");
   });
-  if (v.rx.length && (!v.intent.trim() || !v.usage.trim()))
-    notes.push("方药调整理由或剂数、用法与疗程待补。");
+  if (v.rx.length && !v.intent.trim())
+    notes.push("方药配伍调整的教学理由待补。");
   if (v.rx.length && !v.review.trim()) notes.push("尚未记录人工复核意见。");
   if (v.review.trim() && !v.reviewAuthor.trim()) notes.push("请注明本次复核意见的来源与角色。");
   return notes;

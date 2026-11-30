@@ -507,16 +507,25 @@ export function createMeridianSystem(data, surface = null) {
         const depth = f.profile ? f.profile.depth : 1;
         let op;
         if (isQi) {
-          op = affected ? 0.56 + depth * 0.34 : 0.14 + depth * 0.20;
+          const focusActive = this.focusOnly !== false && (this.currentAffected.length > 0 || this.inspected);
+          const ownerFocused = affected || this.inspected === owner;
+          op = focusActive
+            ? (ownerFocused ? 0.68 + depth * 0.28 : 0.035)
+            : (affected ? 0.56 + depth * 0.34 : 0.14 + depth * 0.20);
           if (night) op *= owner.isYin ? 1.15 : 0.58;
         } else {
           op = 0.48;
         }
-        f.material.uniforms.uOpacity.value = THREE.MathUtils.clamp(op, 0.06, 0.95);
+        f.material.uniforms.uOpacity.value = THREE.MathUtils.clamp(op, 0.02, 0.95);
         f.material.uniforms.uColor.value.copy(
           blocked ? BLOCKED_FLOW : (f.kind === "blood" ? f.baseColor.clone().lerp(STASIS_FLOW, stasis * 0.35) : f.baseColor),
         );
       }
+    },
+    focusOnly: true,
+    setFocusOnly(enabled) {
+      this.focusOnly = Boolean(enabled);
+      if (this.currentState) this.update(this.currentState, this.currentAffected, this.currentDayNight);
     },
     update(state, affectedBaseIds = [], dayNight = this.currentDayNight) {
       this.currentState = state;
@@ -529,6 +538,8 @@ export function createMeridianSystem(data, surface = null) {
       const yinDef = THREE.MathUtils.clamp((0.5 - (state.yin ?? 0.5)) * 2, 0, 1);
       const stag = THREE.MathUtils.clamp(state.stagnation ?? 0, 0, 1);
       const inflame = THREE.MathUtils.clamp(state.inflammation ?? 0, 0, 1);
+      const hasTaskFocus = affectedBaseIds.length > 0;
+      const defaultRefIds = ["RN", "DU"];
 
       for (const m of meridians) {
         const blocked = state.blockedMeridian && m.baseId === state.blockedMeridian && state.stagnation > 0.05;
@@ -574,25 +585,30 @@ export function createMeridianSystem(data, surface = null) {
         urgent *= 1 - stag * 0.22;
         if (blocked) { intensity *= 0.55; speed *= 0.20; urgent *= 0.65; }
 
-        // 浮沉与聚焦对比：高亮当令/受累经脉，压暗非重点背景经脉，让十二正经循行路线清晰可辨
-        const hasFocus = affectedBaseIds.length > 0;
-        intensity *= affected || this.inspected === m ? 1.45 : (hasFocus ? 0.68 : 1.1);
+        // 默认「聚焦相关经脉」模式：仅高亮当前任务/案例相关的 1–3 条核心经脉，其余大幅淡化避免躯干红蓝色块堆叠
+        const isInspected = this.inspected === m;
+        const isPrimary = isInspected || affected || (!hasTaskFocus && defaultRefIds.includes(m.baseId));
+        if (this.focusOnly && this.style !== "points") {
+          intensity *= isPrimary ? 1.48 : 0.11;
+        } else {
+          intensity *= affected || isInspected ? 1.45 : (hasTaskFocus ? 0.42 : 0.92);
+        }
         if (this.style === "points") intensity *= 0.78;
 
         m.speed = THREE.MathUtils.clamp(speed, 0.04, 1.05);
         m.direction = blocked ? -1 : 1;
 
         if (m.acuMat) {
-          m.acuGroup.visible = true;
+          m.acuGroup.visible = this.style === "points" || !this.focusOnly || isPrimary;
         }
 
         const u = m.material.uniforms;
-        u.uIntensity.value = THREE.MathUtils.clamp(intensity, 0.03, 1.85);
+        u.uIntensity.value = THREE.MathUtils.clamp(intensity, 0.025, 1.85);
         u.uDirection.value = m.direction;
         u.uTailPower.value = 1.9 + THREE.MathUtils.clamp(urgent, 0.25, 1.4) * 0.85;
         u.uBlockage.value = blocked ? state.stagnation : 0;
         u.uBlockPos.value = 0.46;
-        u.uBaseGlow.value = blocked ? 0.42 : 0.84;
+        u.uBaseGlow.value = (this.focusOnly && this.style !== "points" && !isPrimary) ? 0.12 : (blocked ? 0.42 : 0.84);
       }
 
       for (const v of vessels) {

@@ -101,7 +101,13 @@ function buildChips() {
 }
 
 function selectSampleCase(sample) {
-  $('case-notice').hidden = true;
+  const notice = $('case-notice');
+  if (notice) notice.hidden = true;
+  document.querySelectorAll('#sample-cases button.sample').forEach(btn => {
+    const on = btn.dataset.case === sample.id;
+    btn.classList.toggle('is-selected', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
   stopPlay();
   clearSymptoms();
   processUserInput(sample.text);
@@ -529,14 +535,32 @@ async function boot() {
   addMessage("agent", DISCLAIMER);
   updateMetrics(NORMAL_STATE);
 
-  if (demoMode && params.has('case')) {
-    const sample = SAMPLE_CASES.find(c => c.id === params.get('case'));
+  const requestedCase = params.get('case');
+  if (requestedCase) {
+    const sample = SAMPLE_CASES.find(c => c.id === requestedCase);
     if (sample) selectSampleCase(sample);
     else {
       const notice = $('case-notice');
-      notice.textContent = '未找到对应的标准案例，请从下方选择。已保留答辩模式首页。';
-      notice.hidden = false;
+      if (notice) {
+        notice.textContent = '未找到对应的标准案例，请从下方选择。已保留答辩模式首页。';
+        notice.hidden = false;
+      }
     }
+  } else if (demoMode && SAMPLE_CASES.length) {
+    // 答辩模式默认自动载入首例标准案例（阳虚怕冷案），停留在 01 步，避免评委看到空状态
+    selectSampleCase(SAMPLE_CASES[0]);
+  }
+
+  let showAllMeridians = false;
+  const btnMeridianAll = $('btn-meridian-all');
+  if (btnMeridianAll) {
+    btnMeridianAll.addEventListener('click', () => {
+      showAllMeridians = !showAllMeridians;
+      btnMeridianAll.classList.toggle('is-on', showAllMeridians);
+      btnMeridianAll.setAttribute('aria-pressed', String(showAllMeridians));
+      btnMeridianAll.textContent = showAllMeridians ? '仅看相关经' : '全部十四经';
+      if (scene) scene.setMeridianFocusOnly(!showAllMeridians);
+    });
   }
 
   scene = new TCMScene3D($("canvas-wrap"), ui.labels, ui.loadingText);
@@ -550,8 +574,14 @@ async function boot() {
     await scene.init();
     scene.setLayers(layers);
     scene.setSkinOpacity(Number(ui.skinOpacity.value));
-    scene.setState(pattern ? beforeState : NORMAL_STATE, pattern?.organs || [], pattern?.meridians || []);
-    if (pattern) scene.setAffected(pattern.organs, pattern.meridians);
+    scene.setMeridianFocusOnly(!showAllMeridians);
+    const activeState = pattern ? beforeState : NORMAL_STATE;
+    scene.setState(activeState, pattern?.organs || [], pattern?.meridians || []);
+    if (pattern) {
+      scene.setAffected(pattern.organs, pattern.meridians);
+      updateMetrics(beforeState);
+      emitStudioState(beforeState);
+    }
     setVisualMode("real");
     sex = scene.sex;
     setSexButtons(sex);

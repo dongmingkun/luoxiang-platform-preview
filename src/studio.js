@@ -77,10 +77,21 @@ function initStudio() {
     modeLink.textContent = isDemo ? '切至自由教学' : '进入答辩模式';
   }
 
-  // Mobile navigation drawer + safe responsive breakpoint reset
+  // 答辩演示模式 (?demo=1) 默认收起左侧导航栏，减少三层导航视觉拥挤，可一键展开
+  if (isDemo && !window.matchMedia('(max-width: 1080px)').matches) {
+    document.body.classList.add('sidebar-collapsed');
+  }
+
+  // Mobile navigation drawer + desktop sidebar collapse toggle
   function setNav(open) {
     const narrow = window.matchMedia('(max-width: 1080px)').matches;
-    const active = Boolean(open && narrow);
+    if (!narrow) {
+      document.body.classList.toggle('sidebar-collapsed', !open);
+      $('studio-menu')?.setAttribute('aria-expanded', String(open));
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      return;
+    }
+    const active = Boolean(open);
     document.body.classList.toggle('nav-open', active);
     $('studio-menu')?.setAttribute('aria-expanded', String(active));
     const scrim = $('studio-scrim');
@@ -89,6 +100,12 @@ function initStudio() {
   }
 
   $('studio-menu')?.addEventListener('click', () => {
+    const narrow = window.matchMedia('(max-width: 1080px)').matches;
+    if (!narrow) {
+      const collapsed = document.body.classList.contains('sidebar-collapsed');
+      setNav(collapsed);
+      return;
+    }
     setNav($('studio-menu')?.getAttribute('aria-expanded') !== 'true');
   });
   $('studio-scrim')?.addEventListener('click', () => {
