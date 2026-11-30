@@ -4,10 +4,10 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { mountViewNavigation, settleViewMotion } from "./view-navigation.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { createMeridianSystem } from "./meridians.js?v=20261127inspect";
+import { createMeridianSystem } from "./meridians.js?v=20261130audit";
 import { createBodySurface } from "./body-paths.js";
 import { mountFlowDisplay } from "./flow-display.js";
-import { MeridianInspector } from "./model-inspector.js";
+import { MeridianInspector } from "./model-inspector.js?v=20261130audit";
 import { createTaiji, createDantians, createClock, createStasis } from "./fx.js?v=20261107defense";
 import { ORGAN_META, ZANG_KEYS, NORMAL_STATE } from "./knowledge.js?v=20261107defense";
 
@@ -166,11 +166,11 @@ export class TCMScene3D {
     });
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.target.set(0, 0.98, 0);
+    this.controls.target.set(0, 0.96, 0);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
-    this.controls.minDistance = 1.15;
-    this.controls.maxDistance = 6.2;
+    this.controls.minDistance = 0.85;
+    this.controls.maxDistance = 5.8;
     this.controls.maxPolarAngle = Math.PI * 0.93;
     this.controls.autoRotate = true;
     this.controls.autoRotateSpeed = 1.15;
@@ -562,8 +562,8 @@ export class TCMScene3D {
   }
 
   setCameraPreset(which = "front", animate = true) {
-    const y = this.modelHeight * 0.5;
-    const dist = this.modelHeight * 0.56 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const y = this.modelHeight * 0.50;
+    const dist = this.modelHeight * 0.515 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     const target = new THREE.Vector3(0, y, 0);
     let pos;
     if (which === "back") pos = new THREE.Vector3(0, y + 0.05, -dist);
@@ -602,6 +602,10 @@ export class TCMScene3D {
   setOrganFilter(keys) {
     this.organFilter = keys;
     this._syncOrganVisibility();
+  }
+
+  setMeridianFocusOnly(enabled) {
+    if (this.meridians?.setFocusOnly) this.meridians.setFocusOnly(enabled);
   }
 
   setAffected(organs = [], meridians = []) {

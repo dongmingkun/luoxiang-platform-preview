@@ -256,6 +256,14 @@ export class MeridianInspector {
     const notice = "模型点位供体表辨认，精确定位请参照标准原文。";
     const detail = point ? `${this.titleOf(entry)}。 ${POINT[code] || ""}${notice}` : ROUTE[entry.referenceId] || "观察教学路径的体表走向。";
     this.info.show(point ? "示范穴位" : "经脉循行", name || this.titleOf(entry), detail);
+    // 避让脏腑引线：根据穴位/经脉在视口中的左右象限自动贴靠对侧底角，绝不遮挡胃/心/脾或肺/肝/肾标签
+    const anchorPos = point ? point.position : entry.curve?.getPointAt(0.5);
+    if (anchorPos && this.camera) {
+      const proj = anchorPos.clone().project(this.camera);
+      const dockLeft = proj.x >= -0.05;
+      this.info.card.classList.toggle("dock-left", dockLeft);
+      this.info.card.classList.toggle("dock-right", !dockLeft);
+    }
     const link = element("a", "", point ? "查阅经穴定位标准 ↗" : "查阅《灵枢·经脉》↗");
     link.href = point ? STANDARD : CLASSIC;
     link.target = "_blank";

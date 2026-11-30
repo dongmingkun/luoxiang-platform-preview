@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="data:," />
-    <title>复诊与方药复核 · 络象经纬</title>
+    <title>复诊教学演练 · 络象经纬</title>
     <link rel="stylesheet" href="platform-theme.css" />
     <link rel="stylesheet" href="clinic.css" />
     <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
-    <link rel="stylesheet" href="guofeng-pages.css?v=20261130full" />
+    <link rel="stylesheet" href="guofeng-pages.css?v=20261130audit" />
   </head>
   <body class="gp-page clinic-gp">
     <header class="lx-topbar gp-topbar">
@@ -23,7 +23,7 @@
         <a href="structure.html">人体结构</a>
         <a href="yangqi.html">阳气课堂</a>
         <a href="lab.html">临床带教</a>
-        <a href="clinic.html" aria-current="page">复诊方药</a>
+        <a href="clinic.html" aria-current="page">复诊演练</a>
         <a href="dataset.html">数据推演</a>
         <a href="herbs.html">药材资料</a>
         <a href="teacher.html">教师端</a>
@@ -31,8 +31,8 @@
       </nav>
     </header>
 
-    <!-- 紧凑深青绿《复诊辨证》序厅横幅 -->
-    <section class="gp-hero-band is-compact" aria-label="复诊与方药复核概览">
+    <!-- 紧凑深青绿《复诊教学演练》序厅横幅 -->
+    <section class="gp-hero-band is-compact" aria-label="复诊教学演练概览">
       <div class="gp-silk-grain" aria-hidden="true"></div>
       <div class="gp-hero-aura" aria-hidden="true"></div>
       <svg class="gp-cloud-ridge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
@@ -44,18 +44,26 @@
       <div class="gp-hero-inner lab-hero-flex" style="max-width:1280px">
         <div class="lab-hero-left">
           <div class="gp-title-lockup" style="align-items:center">
-            <h1 class="gp-hero-title">复诊与方药复核</h1>
-            <span class="gp-chop" style="margin-top:0;width:24px;padding:4px 0;font-size:12px" aria-hidden="true">复诊</span>
+            <h1 class="gp-hero-title">复诊教学演练</h1>
+            <span class="gp-chop" style="margin-top:0;width:24px;padding:4px 0;font-size:12px" aria-hidden="true">演练</span>
           </div>
-          <p class="lab-hero-sub">对照历次四诊，记录辨证依据，核对方药加减变更与脱敏 FHIR 记录。</p>
+          <p class="lab-hero-sub">基于假设/脱敏教学病例对照四诊演变与经典方药味增删思辨，不含剂量与临床处方辅助。</p>
         </div>
         <div class="lab-hero-actions">
           <a class="gp-slip-dark" href="lab.html"><i></i><span>← 临床带教台</span></a>
-          <label class="gp-plaque-gold" style="margin:0"><span class="gp-plaque-chop" aria-hidden="true">入</span><span>导入脱敏记录</span><input id="record-file" type="file" accept=".json,application/json,application/fhir+json" hidden /></label>
-          <button id="export-case" class="gp-plaque-jade" type="button"><span class="gp-plaque-chop" aria-hidden="true">存</span><span>保存记录</span></button>
+          <label class="gp-plaque-gold" style="margin:0"><span class="gp-plaque-chop" aria-hidden="true">入</span><span>导入脱敏教学例</span><input id="record-file" type="file" accept=".json,application/json,application/fhir+json" hidden /></label>
+          <button id="export-case" class="gp-plaque-jade" type="button"><span class="gp-plaque-chop" aria-hidden="true">存</span><span>导出教学草稿</span></button>
         </div>
       </div>
     </section>
+
+    <!-- 首屏固定合规边界提示条（假设病例 · 不含剂量 · 非 EMR / 处方系统） -->
+    <div class="clinic-compliance-banner" role="note">
+      <div class="clinic-compliance-inner">
+        <span class="cc-badge">假设病例 · 不含剂量</span>
+        <span>本模块定位为<strong>中医课堂复诊教学演练</strong>（非 EMR 病历系统、非临床处方辅助）：仅演练四诊信息比对与经典方药味配伍加减讨论，草稿区已禁用剂量输入，严禁录入真实患者隐私。</span>
+      </div>
+    </div>
 
     <main class="clinic-main">
       <div class="clinic-layout">

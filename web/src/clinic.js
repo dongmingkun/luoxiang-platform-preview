@@ -187,21 +187,20 @@ function drawDrugRows() {
       lookup.href = "herbs.html?q=" + encodeURIComponent(row.name.trim());
     }
     for (const [key, title] of [
-      ["name", "药名"],
-      ["amount", "单剂用量"],
-      ["unit", "单位"],
-      ["preparation", "炮制 / 特殊煎法"],
+      ["name", "药名（仅教学讨论）"],
+      ["preparation", "配伍要点 / 炮制说明（不含剂量）"],
     ]) {
       const label = textNode("label", title),
         field = document.createElement("input");
-      field.value = row[key];
+      field.value = row[key] || "";
       field.maxLength = key === "preparation" ? 400 : 80;
       field.autocomplete = "off";
-      if (key === "amount") field.inputMode = "decimal";
       field.dataset.drug = key;
       field.setAttribute("aria-label", "第 " + (i + 1) + " 味" + title);
       field.oninput = () => {
         row[key] = field.value;
+        row.amount = "";
+        row.unit = "";
         change();
         setLink();
         drawValues();
