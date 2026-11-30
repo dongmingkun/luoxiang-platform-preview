@@ -9,20 +9,21 @@
   <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
   <link rel="stylesheet" href="judge.css?v=20261126award" />
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
+  <link rel="stylesheet" href="guofeng-pages.css?v=20261130full" />
 </head>
-<body class="judge-body">
-  <header class="lx-topbar judge-topbar">
+<body class="judge-body gp-page judge-gp">
+  <header class="lx-topbar judge-topbar gp-topbar">
     <a class="lx-brand" href="showcase.html">
       <span class="lx-mark" aria-hidden="true">络</span>
       <span><strong>络象经纬</strong><small>CHALLENGE CUP · PROJECT BRIEF</small></span>
     </a>
-    <nav class="lx-nav" aria-label="平台导航">
+    <nav class="lx-nav gp-nav" aria-label="平台导航">
       <a href="showcase.html">演示总览</a>
       <a href="index.html">三维教学</a>
       <a href="structure.html">人体结构</a>
       <a href="yangqi.html">阳气课堂</a>
       <a href="lab.html">临床带教</a>
-      <a href="clinic.html">复诊与方药</a>
+      <a href="clinic.html">复诊方药</a>
       <a href="dataset.html">数据推演</a>
       <a href="herbs.html">药材资料</a>
       <a href="teacher.html">教师端</a>
@@ -30,15 +31,33 @@
       <a href="judge.html" aria-current="page">评委速览</a>
     </nav>
     <div class="lx-top-right">
-      <button id="btn-print" class="lx-btn primary" type="button">打印 / 导出 PDF</button>
+      <button id="btn-print" class="gp-plaque-gold" type="button" style="min-height:36px;padding:0 14px 0 8px;font-size:13px"><span class="gp-plaque-chop" style="width:20px;height:20px;font-size:11px" aria-hidden="true">印</span><span>打印 / 导出 PDF</span></button>
     </div>
   </header>
 
-  <main class="judge-main">
-    <section class="judge-hero">
+  <!-- 深色重彩序厅：国赛项目总览与 30 秒摘要 -->
+  <section class="gp-hero-band" aria-label="评委速览项目摘要">
+    <div class="gp-silk-grain" aria-hidden="true"></div>
+    <div class="gp-hero-aura" aria-hidden="true"></div>
+    <div class="gp-lattice" aria-hidden="true"><i class="gl-tl"></i><i class="gl-tr"></i></div>
+    <svg class="gp-cloud-ridge" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <g class="gc-back">
+        <path d="M-60 120 L-60 66 Q170 24 410 62 T920 42 T1500 66 L1500 120 Z" fill="rgba(16, 52, 46, 0.72)" />
+        <path d="M-60 66 Q170 24 410 62 T920 42 T1500 66" fill="none" stroke="rgba(235, 198, 122, 0.42)" stroke-width="1.2" />
+      </g>
+      <g class="gc-front">
+        <path d="M-60 120 L-60 88 Q260 58 580 86 T1140 70 T1500 88 L1500 120 Z" fill="rgba(11, 34, 30, 0.88)" />
+      </g>
+    </svg>
+
+    <div class="gp-hero-inner judge-hero-grid">
       <div>
-        <div class="judge-kicker">B3 科技发明制作 · 面向中医院校的三维经穴带教与评测平台</div>
-        <h2>临床示教 + 换位复点 + 复诊方药，<br />把经络辨证教学做成可核验闭环</h2>
+        <div class="gp-kicker"><i aria-hidden="true"></i><span>B3 科技发明制作 · 面向中医院校的三维经穴带教与评测平台</span></div>
+        <div class="gp-title-lockup">
+          <h2 class="gp-hero-title" style="font-size:clamp(26px,2.9vw,38px)">临床示教 + 换位复点 + 复诊方药，<br /><span>把经络辨证教学做成可核验闭环</span></h2>
+          <span class="gp-chop" aria-hidden="true">速览</span>
+        </div>
+        <div class="gp-qi-rule" aria-hidden="true"><i></i></div>
         <p class="judge-lede">
           针对中医院校学生在经络三维空间走向、体表经穴定位与复诊四诊辨析上的学习痛点，构建纯静态 WebGL 三维带教与评测平台：
           以「390 条备课素材库 + 三维局部示教与换位复点 + 复诊四诊/方药复核 + 阳气三维课堂」为主线，零安装、浏览器即用、公网与断网离线双部署。
@@ -47,21 +66,27 @@
           <span>390 条备课素材库</span><span>换位复点距离评测</span><span>复诊与 FHIR 脱敏对照</span>
           <span>十四经 26 条体表曲线</span><span>纯 WebGL 零安装</span><span>教学边界清晰</span>
         </div>
-        <div class="judge-actions">
-          <a class="btn primary" href="lab.html">体验临床带教与换位复点 →</a>
-          <a class="btn ghost" href="clinic.html">打开复诊与方药复核</a>
-          <a class="btn ghost" href="#defense-workbench">按任务核验功能</a>
-          <a class="btn ghost" href="#boundaries">当前边界与待补实证</a>
+        <div class="teacher-primary-row">
+          <a class="gp-plaque-gold" href="lab.html"><span class="gp-plaque-chop" aria-hidden="true">教</span><span>体验临床带教与换位复点</span><span aria-hidden="true">⟶</span></a>
+          <a class="gp-plaque-jade" href="clinic.html"><span class="gp-plaque-chop" aria-hidden="true">复</span><span>打开复诊与方药复核</span><span aria-hidden="true">⟶</span></a>
+        </div>
+        <div class="teacher-slips-row">
+          <a class="gp-slip-dark" href="#defense-workbench"><i></i><span>按任务核验功能 ↓</span></a>
+          <a class="gp-slip-dark" href="#boundaries"><i></i><span>当前边界与待补实证 ↓</span></a>
         </div>
       </div>
-      <aside class="judge-summary">
-        <div class="summary-kicker">30 秒项目摘要</div>
+
+      <aside class="gp-boundary-plaque judge-summary-plaque">
+        <div class="gp-b-head"><span class="gp-b-seal" aria-hidden="true">摘</span><span style="font-size:13px;color:#fae3ab;font-weight:700;letter-spacing:0.12em">30 秒项目摘要</span></div>
         <div class="summary-item"><b>核心主线</b><span>带教医师在男女 3D 人体上局部示教并保存带指纹教案，学生换视角独立复点，系统计算三维相对偏差并支持教师端批量汇总讲评。</span></div>
         <div class="summary-item"><b>已建成规模</b><span>9 大交互教学工具、390 条备课素材（含 362 条 GB/T 12346 经穴出处）、14 个解剖脏器、十四经（双侧 26 条曲线）、复诊四诊与方药复核工作台。</span></div>
         <div class="summary-item"><b>验证方法</b><span>模型文件 SHA-256 指纹校验；教师端支持导入多份学生复点 JSON 汇总偏差，并支持记录同一课程图文 vs 平台备课用时差额。</span></div>
         <div class="summary-item"><b>学术边界</b><span>定位为中医课堂教学与实训工具；不诊断、不开具处方、不含临床剂量；专家逐穴审阅与教学对照实测正在推进。</span></div>
       </aside>
-    </section>
+    </div>
+  </section>
+
+  <main class="judge-main">
 
     <!-- 一、做成了什么（配真实工程数字） -->
     <section class="judge-section" id="built" aria-labelledby="built-title">

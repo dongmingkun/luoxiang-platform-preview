@@ -62,6 +62,7 @@ const SEGMENT_HOST_SELECTOR = [
   ".drag-tools",
   ".cs-filter-tabs",
   ".lab-main .sex-toggle",
+  ".lesson-switch",
 ].join(", ");
 
 function findActiveSegmentItem(host) {

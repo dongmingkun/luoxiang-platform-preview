@@ -9,42 +9,55 @@
     <link rel="stylesheet" href="platform-theme.css" />
     <link rel="stylesheet" href="clinic.css" />
     <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
+    <link rel="stylesheet" href="guofeng-pages.css?v=20261130full" />
   </head>
-  <body>
-    <header class="lx-topbar">
+  <body class="gp-page clinic-gp">
+    <header class="lx-topbar gp-topbar">
       <a class="lx-brand" href="showcase.html"
         ><span class="lx-mark" aria-hidden="true">络</span
         ><span><strong>络象经纬</strong><small>三维经络教学与评测</small></span></a
       >
-      <nav class="lx-nav" aria-label="平台导航">
+      <nav class="lx-nav gp-nav" aria-label="平台导航">
         <a href="showcase.html">演示总览</a>
         <a href="index.html">三维教学</a>
         <a href="structure.html">人体结构</a>
         <a href="yangqi.html">阳气课堂</a>
         <a href="lab.html">临床带教</a>
-        <a href="clinic.html" aria-current="page">复诊与方药</a>
+        <a href="clinic.html" aria-current="page">复诊方药</a>
         <a href="dataset.html">数据推演</a>
         <a href="herbs.html">药材资料</a>
         <a href="teacher.html">教师端</a>
         <a href="judge.html">评委速览</a>
       </nav>
     </header>
+
+    <!-- 紧凑深青绿《复诊辨证》序厅横幅 -->
+    <section class="gp-hero-band is-compact" aria-label="复诊与方药复核概览">
+      <div class="gp-silk-grain" aria-hidden="true"></div>
+      <div class="gp-hero-aura" aria-hidden="true"></div>
+      <svg class="gp-cloud-ridge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <g class="gc-back">
+          <path d="M-60 80 L-60 44 Q240 18 560 46 T1180 30 T1500 46 L1500 80 Z" fill="rgba(11, 34, 30, 0.72)" />
+          <path d="M-60 44 Q240 18 560 46 T1180 30 T1500 46" fill="none" stroke="rgba(235, 198, 122, 0.36)" stroke-width="1" />
+        </g>
+      </svg>
+      <div class="gp-hero-inner lab-hero-flex" style="max-width:1280px">
+        <div class="lab-hero-left">
+          <div class="gp-title-lockup" style="align-items:center">
+            <h1 class="gp-hero-title">复诊与方药复核</h1>
+            <span class="gp-chop" style="margin-top:0;width:24px;padding:4px 0;font-size:12px" aria-hidden="true">复诊</span>
+          </div>
+          <p class="lab-hero-sub">对照历次四诊，记录辨证依据，核对方药加减变更与脱敏 FHIR 记录。</p>
+        </div>
+        <div class="lab-hero-actions">
+          <a class="gp-slip-dark" href="lab.html"><i></i><span>← 临床带教台</span></a>
+          <label class="gp-plaque-gold" style="margin:0"><span class="gp-plaque-chop" aria-hidden="true">入</span><span>导入脱敏记录</span><input id="record-file" type="file" accept=".json,application/json,application/fhir+json" hidden /></label>
+          <button id="export-case" class="gp-plaque-jade" type="button"><span class="gp-plaque-chop" aria-hidden="true">存</span><span>保存记录</span></button>
+        </div>
+      </div>
+    </section>
+
     <main class="clinic-main">
-      <header class="clinic-head">
-        <div>
-          <a class="back" href="lab.html">← 临床带教台</a>
-          <h1>复诊与方药复核</h1>
-          <p>对照历次四诊，记录辨证依据，核对方药变更。</p>
-        </div>
-        <div class="file-tools">
-          <label class="open-file"
-            >导入脱敏记录<input
-              id="record-file"
-              type="file"
-              accept=".json,application/json,application/fhir+json" /></label
-          ><button id="export-case" type="button">保存记录</button>
-        </div>
-      </header>
       <div class="clinic-layout">
         <aside class="chart-rail">
           <div class="rail-cap">就诊时间线 <span id="visit-count"></span></div>

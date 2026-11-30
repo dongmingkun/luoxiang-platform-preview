@@ -21,28 +21,30 @@
     }
     window.addEventListener("error", e => window.__logs.push("window: " + e.message));
   </script>
-  <link rel="stylesheet" href="instrument.css?v=20261130tactile">
+  <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
+  <link rel="stylesheet" href="guofeng-pages.css?v=20261130full" />
 </head>
-<body class="ds-body">
+<body class="ds-body gp-page dataset-gp">
   <div class="app dataset-app">
-    <header class="lx-topbar">
+    <header class="lx-topbar gp-topbar">
       <a class="lx-brand" href="showcase.html">
         <span class="lx-mark" aria-hidden="true">络</span>
         <span><strong>络象经纬</strong><small>LUOXIANG · DATA ENGINE</small></span>
       </a>
-      <nav class="lx-nav" aria-label="平台导航">
+      <nav class="lx-nav gp-nav" aria-label="平台导航">
         <a href="showcase.html">演示总览</a>
         <a href="index.html">三维教学</a>
         <a href="structure.html">人体结构</a>
         <a href="yangqi.html">阳气运行</a>
-      <a href="lab.html">临床带教</a>
+        <a href="lab.html">临床带教</a>
+        <a href="clinic.html">复诊方药</a>
         <a href="dataset.html" aria-current="page">数据推演</a>
         <a href="herbs.html">药材资料</a>
         <a href="teacher.html">教师端</a>
         <a href="judge.html">评委速览</a>
       </nav>
       <div class="lx-top-right">
-        <span class="lx-pill"><i></i>本地解析 · 数据不上传</span>
+        <span class="gp-status-badge"><i></i>本地解析 · 数据不上传</span>
       </div>
     </header>
 
