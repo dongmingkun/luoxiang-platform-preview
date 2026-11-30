@@ -647,6 +647,31 @@ summary {
   gap: 10px;
   flex-wrap: wrap;
 }
+.rx-rule-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rx-demo-btn {
+  padding: 4px 10px;
+  min-height: 28px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid rgba(164, 114, 34, 0.45);
+  background: #fdf8ec;
+  color: #7d4f0f;
+  cursor: pointer;
+}
+.rx-demo-btn:hover {
+  background: #f5e8cc;
+}
+.rx-demo-btn.is-muted {
+  border-color: rgba(24, 70, 58, 0.25);
+  background: #f4f7f5;
+  color: #355047;
+}
 .rx-rule-head strong {
   display: block;
   font-size: 13.5px;

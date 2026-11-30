@@ -125,7 +125,10 @@ function renderSafetyCard(safety) {
   const link = $("safety-structure-link");
   if (link) {
     const qs = new URLSearchParams({ sex });
-    if (safety.organKey) qs.set("focus", safety.organKey);
+    if (safety.organKey) {
+      qs.set("focus", safety.organKey);
+      qs.set("slice", "y");
+    }
     link.href = "structure.html?" + qs.toString();
   }
   if (safety.hitPoint) surface?.showDepthProbe(safety.origin, safety.hitPoint, safety.level);

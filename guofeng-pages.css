@@ -975,6 +975,24 @@ body.studio-gp .canvas-wrap .model-info-card.meridian-info.dock-right {
   padding-top: 8px;
   border-top: 1px dashed rgba(20, 62, 52, 0.16);
 }
+.cun-expert-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+  gap: 6px;
+}
+.cun-tpl-btn {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(20, 62, 52, 0.24);
+  background: #f2f7f4;
+  color: #164438;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cun-tpl-btn:hover {
+  background: #e4f0ea;
+}
 .cun-csv-btn {
   display: inline-flex;
   align-items: center;
@@ -1423,4 +1441,54 @@ body.clinic-gp .drug-row {
   .evidence-layout {
     grid-template-columns: 1fr;
   }
+}
+.icc-panel {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px dashed rgba(186, 148, 80, 0.50);
+  background: linear-gradient(160deg, #fffdf8, #f7f1e3);
+}
+.icc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.icc-head strong {
+  display: block;
+  font-size: 14px;
+  color: #153c33;
+}
+.icc-head small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #55645e;
+}
+.icc-result {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a473c;
+  line-height: 1.55;
+}
+.judge-algo-diagram {
+  margin: 16px 0 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(186, 148, 80, 0.36);
+  background: #fffdf8;
+}
+.judge-algo-diagram figcaption {
+  font-size: 12.5px;
+  color: #2f433c;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+.judge-algo-diagram svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }

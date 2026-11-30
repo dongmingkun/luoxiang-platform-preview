@@ -433,6 +433,45 @@ $("add-herb").onclick = () => {
   drawValues();
   $("rx-rows").lastElementChild.querySelector("input").focus();
 };
+let conflictSnapshot = null;
+$("btn-rx-demo-conflict")?.addEventListener("click", () => {
+  if (!conflictSnapshot) {
+    conflictSnapshot = {
+      pattern: visit.pattern,
+      rx: visit.rx.map((r) => ({ ...r })),
+    };
+  }
+  if (!/(阳虚|虚寒|畏寒|怕冷)/.test(visit.pattern || "")) {
+    visit.pattern = (visit.pattern ? visit.pattern + "；" : "") + "肾阳虚畏寒（教学试错样例）";
+    const patternInput = inputs.get("pattern");
+    if (patternInput) patternInput.value = visit.pattern;
+  }
+  const existing = new Set(visit.rx.map((r) => r.name.trim()));
+  for (const [name, prep] of [
+    ["附子", "试错样例 · 辛甘大热（测试十八反）"],
+    ["半夏", "试错样例 · 辛温化痰（与附子反）"],
+    ["黄连", "试错样例 · 苦寒清热（与阳虚偏寒冲突）"],
+  ]) {
+    if (!existing.has(name)) visit.rx.push({ name, amount: "", unit: "", preparation: prep });
+  }
+  change();
+  drawDrugRows();
+  drawValues();
+  if ($("btn-rx-demo-restore")) $("btn-rx-demo-restore").hidden = false;
+  status("已注入教学试错样例（附子+半夏十八反、阳虚证+黄连寒热冲突），点击「还原草稿」可恢复原状。");
+});
+$("btn-rx-demo-restore")?.addEventListener("click", () => {
+  if (!conflictSnapshot) return;
+  visit.pattern = conflictSnapshot.pattern;
+  visit.rx = conflictSnapshot.rx.map((r) => ({ ...r }));
+  conflictSnapshot = null;
+  const patternInput = inputs.get("pattern");
+  if (patternInput) patternInput.value = visit.pattern;
+  $("btn-rx-demo-restore").hidden = true;
+  drawDrugRows();
+  drawValues();
+  status("已还原至注入冲突样例前的方药草稿。");
+});
 $("copy-old").onclick = () => {
   if (prior?.rx.length && !visit.rx.length) {
     visit.rx = prior.rx.map((r) => ({ ...r }));

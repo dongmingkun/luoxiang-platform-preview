@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
   <link rel="stylesheet" href="teacher.css?v=20261126award" />
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
-  <link rel="stylesheet" href="guofeng-pages.css?v=20261130grand" />
+  <link rel="stylesheet" href="guofeng-pages.css?v=20261130grand3" />
 </head>
 <body class="teacher-body gp-page">
   <header class="lx-topbar gp-topbar">
@@ -120,6 +120,7 @@
       </p>
       <div class="evidence-toolbar">
         <label class="lx-btn pilot-file">导入 08 研究模式 CSV（可多选）<input id="evidence-csv-files" type="file" accept=".csv,text/csv" multiple /></label>
+        <button type="button" id="evidence-download-tpl" class="lx-btn">下载对照实验 CSV 模板</button>
         <button type="button" id="evidence-preview-demo" class="lx-btn">预览图表格式（模拟样例，非实测数据）</button>
         <button type="button" id="evidence-reset" class="lx-btn" disabled>清空恢复待采集态</button>
       </div>
@@ -131,9 +132,25 @@
         <dl class="evidence-stats" id="evidence-stats">
           <div><dt>三维实验组 (E)</dt><dd id="ev-exp-n">n = 0（待采集）</dd><small id="ev-exp-detail">前测 — → 后测 —</small></div>
           <div><dt>传统二维对照组 (C)</dt><dd id="ev-ctrl-n">n = 0（待采集）</dd><small id="ev-ctrl-detail">前测 — → 后测 —</small></div>
-          <div><dt>组间增益差 Δ</dt><dd id="ev-gain-diff">—</dd><small>实验组增益 − 对照组增益</small></div>
+          <div><dt>组间增益差 Δ 与 Welch 检验</dt><dd id="ev-gain-diff">—</dd><small id="ev-p-detail">t = — · 双尾 p = —（待实测）</small></div>
           <div><dt>合并效应量 Cohen's d</dt><dd id="ev-cohen-d">—</dd><small>本地实时公式计算（零上传）</small></div>
         </dl>
+      </div>
+
+      <div class="icc-panel" id="icc-panel" aria-label="专家代表穴标定一致率 ICC 计算器">
+        <div class="icc-head">
+          <div>
+            <strong>专家标定一致率 ICC(2,1) 本地核验器（Phase 1 · 2–5 位针灸教师标定）</strong>
+            <small>同时选择 2–5 份专家独立标定 CSV（<code>code,x_cm,y_cm,z_cm</code>），自动计算组内相关系数 ICC(2,1) 与评定者间三维平均离散（mm）。</small>
+          </div>
+          <span id="icc-badge" class="teacher-tag">待导入 ≥ 2 份专家标定</span>
+        </div>
+        <div class="evidence-toolbar">
+          <label class="lx-btn pilot-file">批量导入专家标定 CSV（≥ 2 份）<input id="icc-csv-files" type="file" accept=".csv,text/csv" multiple /></label>
+          <button type="button" id="icc-download-tpl" class="lx-btn">下载专家标定 CSV 模板</button>
+          <button type="button" id="icc-preview-demo" class="lx-btn">预览 ICC 格式（模拟样例，非实测）</button>
+        </div>
+        <p id="icc-result" class="icc-result" role="status" aria-live="polite">尚未导入多位专家独立标定 CSV；完成 8–10 个代表穴标定后导入即可直接产出 ICC(2,1) 报告值。</p>
       </div>
     </section>
 
@@ -220,7 +237,7 @@
     </footer>
   </main>
 
-  <script type="module" src="src/teacher.js?v=20261130grand2"></script>
+  <script type="module" src="src/teacher.js?v=20261130grand3"></script>
   <script type="module" src="src/teacher-pilot.js"></script>
   <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>
 </body>

@@ -21,7 +21,7 @@
     window.addEventListener("error", e => window.__logs.push("window: " + e.message));
   </script>
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
-  <link rel="stylesheet" href="guofeng-pages.css?v=20261130cun2" />
+  <link rel="stylesheet" href="guofeng-pages.css?v=20261130grand3" />
 </head>
 <body class="studio-body gp-page studio-gp">
   <svg class="studio-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -194,6 +194,7 @@
             <div class="tool-group">
               <button id="btn-labels" class="tool is-on" type="button" aria-pressed="true" title="显示或隐藏双侧脏腑标注"><svg><use href="#icon-pin"/></svg>器官名</button>
               <button id="btn-meridian-all" class="tool" type="button" aria-pressed="false" title="默认仅高亮当前任务相关经脉，点击可展开全部十四经">全部十四经</button>
+              <button id="btn-bone-cun-shortcut" class="tool" type="button" aria-pressed="false" title="一键打开 GB/T 12346 骨度分寸动态重投影面板并投射 42 穴">骨度重投影</button>
               <button id="btn-ink" class="tool" type="button" aria-pressed="false" aria-controls="ink-tools" disabled>标注</button>
               <button id="btn-view-reset" class="tool" type="button" title="复位至标准正面视角">复位</button>
               <button id="btn-rotate" class="tool" type="button" aria-pressed="false" title="开启或暂停自动环绕">自动环绕</button>
@@ -382,7 +383,10 @@
                   <div><dt>平均位移</dt><dd id="cun-shift-mm">—</dd></div>
                 </dl>
                 <div class="cun-expert-row">
-                  <label class="cun-csv-btn" for="cun-expert-csv">导入专家标定 CSV 算 MAE/RMSE<input id="cun-expert-csv" type="file" accept=".csv,text/csv" hidden /></label>
+                  <div class="cun-expert-actions">
+                    <label class="cun-csv-btn" for="cun-expert-csv">导入专家标定 CSV 算 MAE/RMSE<input id="cun-expert-csv" type="file" accept=".csv,text/csv" hidden /></label>
+                    <button type="button" id="btn-cun-template" class="cun-tpl-btn" title="下载 10 代表穴坐标模板供针灸教师标定">下载标定模板</button>
+                  </div>
                   <span id="cun-expert-result" class="cun-expert-status">支持 code,x_cm,y_cm,z_cm 本地核验（零上传）</span>
                 </div>
               </section>
@@ -432,7 +436,7 @@
     </div>
   </dialog>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-  <script type="module" src="src/app.js?v=20261130cun2"></script>
+  <script type="module" src="src/app.js?v=20261130grand3"></script>
   <script type="module" src="src/studio.js?v=20261130audit"></script>
   <script type="module" src="src/defense-guide.js?v=20261127inspect"></script>
 <script type="module" src="src/model-release.js"></script>
