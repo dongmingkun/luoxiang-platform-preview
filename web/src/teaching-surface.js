@@ -10,7 +10,9 @@ export class TeachingSurface {
     this.positions = this.skin.geometry.attributes.position;
     this.indices = this.skin.geometry.index;
     this.count = (this.indices?.count ?? this.positions.count) / 3;
-    this.height = new THREE.Box3().setFromObject(this.skin).getSize(new THREE.Vector3()).y;
+    const skinBox = new THREE.Box3().setFromObject(this.skin);
+    this.height = skinBox.getSize(new THREE.Vector3()).y;
+    this.center = skinBox.getCenter(new THREE.Vector3());
     // Isolate the bones near the teaching point, even when the skeleton is a single mesh.
     const material=scene.skeleton?.material;
     this.boneWindow={center:{value:new THREE.Vector3()},radius:{value:0}};
@@ -55,6 +57,17 @@ export class TeachingSurface {
     this.line.renderOrder = 28;
     this.line.visible = false;
     this.pins.add(this.line);
+    this.depthLineMat = new THREE.LineBasicMaterial({ color: 0xe05252, depthTest: false, depthWrite: false, transparent: true, opacity: 0.95 });
+    this.depthLine = new THREE.Line(new THREE.BufferGeometry(), this.depthLineMat);
+    this.depthLine.renderOrder = 32;
+    this.depthLine.visible = false;
+    this.pins.add(this.depthLine);
+    this.depthHitMat = new THREE.MeshBasicMaterial({ color: 0xe05252, depthTest: false, depthWrite: false });
+    this.depthHitGeo = new THREE.SphereGeometry(this.height * 0.0052, 16, 12);
+    this.depthHitMarker = new THREE.Mesh(this.depthHitGeo, this.depthHitMat);
+    this.depthHitMarker.renderOrder = 33;
+    this.depthHitMarker.visible = false;
+    this.pins.add(this.depthHitMarker);
   }
 
   face(index) {
@@ -74,6 +87,30 @@ export class TeachingSurface {
     const t = this.face(ref.face);
     return new THREE.Vector3().addScaledVector(t.a, ref.weights[0])
       .addScaledVector(t.b, ref.weights[1]).addScaledVector(t.c, ref.weights[2]);
+  }
+
+  normal(ref) {
+    const p = this.position(ref);
+    const n = this.face(ref.face).getNormal(new THREE.Vector3()).normalize();
+    const outwardHint = new THREE.Vector3(p.x - this.center.x, 0, p.z - this.center.z);
+    if (outwardHint.lengthSq() > 1e-6 && n.dot(outwardHint) < 0) n.negate();
+    return n;
+  }
+
+  showDepthProbe(origin, hitPoint, riskLevel = "warn") {
+    const color = riskLevel === "danger" ? 0xe05252 : riskLevel === "warn" ? 0xd99b38 : 0x3eb489;
+    this.depthLineMat.color.setHex(color);
+    this.depthHitMat.color.setHex(color);
+    this.depthLine.geometry.dispose();
+    this.depthLine.geometry = new THREE.BufferGeometry().setFromPoints([origin.clone(), hitPoint.clone()]);
+    this.depthLine.visible = true;
+    this.depthHitMarker.position.copy(hitPoint);
+    this.depthHitMarker.visible = true;
+  }
+
+  clearDepthProbe() {
+    this.depthLine.visible = false;
+    this.depthHitMarker.visible = false;
   }
 
   reference(face, point) {
@@ -134,5 +171,9 @@ export class TeachingSurface {
     this.materials.forEach(material => material.dispose());
     this.line.geometry.dispose();
     this.line.material.dispose();
+    this.depthLine.geometry.dispose();
+    this.depthLineMat.dispose();
+    this.depthHitGeo.dispose();
+    this.depthHitMat.dispose();
   }
 }

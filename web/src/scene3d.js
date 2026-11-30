@@ -848,6 +848,57 @@ export class TCMScene3D {
     layoutColumn(right, "right");
   }
 
+  setBoneCunOverlay(result, visible = true) {
+    if (!this.boneCunGroup) {
+      this.boneCunGroup = new THREE.Group();
+      this.boneCunGroup.name = "BoneCunOverlay";
+      this.scene.add(this.boneCunGroup);
+    }
+    while (this.boneCunGroup.children.length) {
+      const child = this.boneCunGroup.children.pop();
+      child.geometry?.dispose?.();
+      child.material?.dispose?.();
+    }
+    if (!visible || !result?.points?.length) {
+      this.boneCunGroup.visible = false;
+      return;
+    }
+    this.boneCunGroup.visible = true;
+    const snappedMat = new THREE.MeshBasicMaterial({ color: 0xf4c76b, depthTest: false, depthWrite: false });
+    const fallbackMat = new THREE.MeshBasicMaterial({ color: 0x58d4b7, depthTest: false, depthWrite: false });
+    const landmarkMat = new THREE.MeshBasicMaterial({ color: 0xa4e2d8, transparent: true, opacity: 0.72, depthTest: false, depthWrite: false });
+    const vecMat = new THREE.LineBasicMaterial({ color: 0xf4c76b, transparent: true, opacity: 0.52, depthTest: false, depthWrite: false });
+    const ptGeo = new THREE.SphereGeometry(0.011, 14, 10);
+    const lmGeo = new THREE.RingGeometry(0.012, 0.016, 18);
+
+    const linePts = [];
+    for (const pt of result.points) {
+      const sphere = new THREE.Mesh(ptGeo, pt.surfaceSnapped ? snappedMat : fallbackMat);
+      sphere.position.copy(pt.pos);
+      sphere.renderOrder = 25;
+      sphere.userData = { boneCunId: pt.id, boneCunName: pt.name };
+      this.boneCunGroup.add(sphere);
+      if (pt.meridianPt && pt.pos.distanceToSquared(pt.meridianPt) > 1e-6) {
+        linePts.push(pt.meridianPt.clone(), pt.pos.clone());
+      }
+    }
+    if (linePts.length) {
+      const segGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+      const segs = new THREE.LineSegments(segGeo, vecMat);
+      segs.renderOrder = 24;
+      this.boneCunGroup.add(segs);
+    }
+    if (Array.isArray(result.landmarks)) {
+      for (const lm of result.landmarks) {
+        if (!lm?.pos) continue;
+        const ring = new THREE.Mesh(lmGeo, landmarkMat);
+        ring.position.copy(lm.pos);
+        ring.renderOrder = 23;
+        this.boneCunGroup.add(ring);
+      }
+    }
+  }
+
   _animate() {
     requestAnimationFrame(() => this._animate());
     const dt = Math.min(this.clock.getDelta(), 0.05);

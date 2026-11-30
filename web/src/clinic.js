@@ -15,6 +15,7 @@ import {
 } from "./clinical-record.js";
 import { readFhir } from "./clinical-fhir.js";
 import { download } from "./teaching-record.js";
+import { evaluateRxTeachingRules } from "./tcm-rule-checker.js?v=20261130rules";
 
 const $ = (id) => document.getElementById(id);
 let record,
@@ -270,6 +271,69 @@ function summary() {
     "待核对　" + (notes.join("\n　") || "请结合原始病历进行人工复核。"),
   ].join("\n");
 }
+function renderRuleChecks() {
+  const host = $("rx-rule-list");
+  const badge = $("rx-rule-badge");
+  const summaryEl = $("rx-rule-summary");
+  const panel = $("rx-conflict-panel");
+  if (!host || !badge || !summaryEl || !panel) return null;
+
+  const evalRes = evaluateRxTeachingRules(visit);
+  const { checkedCount, patternHint, findings } = evalRes;
+  const hasDanger = findings.some((f) => f.level === "danger");
+  const hasWarn = findings.some((f) => f.level === "warn");
+
+  panel.classList.remove("is-danger", "is-warn", "is-ok");
+  badge.classList.remove("is-danger", "is-warn", "is-ok");
+  const state = hasDanger ? "danger" : hasWarn ? "warn" : "ok";
+  panel.classList.add("is-" + state);
+  badge.classList.add("is-" + state);
+
+  badge.textContent = hasDanger
+    ? `检出 ${findings.length} 项禁忌/冲突`
+    : hasWarn
+      ? `检出 ${findings.length} 项偏性提醒`
+      : checkedCount
+        ? "配伍与辨证一致"
+        : "待录入药味";
+  summaryEl.textContent = `已检 ${checkedCount} 味 · 辨证偏性识别：${patternHint}`;
+
+  if (!findings.length) {
+    host.replaceChildren(
+      textNode(
+        "p",
+        checkedCount
+          ? "未检出传统十八反/十九畏配伍冲突，亦未检出明显与当前辨证寒热相悖的苦寒或辛热单味药。"
+          : "在下方添加药味后，将自动对照传统十八反/十九畏歌诀及《素问》寒热原则实时校验。",
+      ),
+    );
+    return evalRes;
+  }
+
+  host.replaceChildren(
+    ...findings.map((f) => {
+      const item = document.createElement("article");
+      item.className = "rx-rule-item is-" + f.level;
+      const top = document.createElement("div");
+      top.className = "rx-rule-item-top";
+      top.append(textNode("span", f.category), textNode("strong", f.title));
+      const desc = textNode("p", f.detail);
+      const cite = document.createElement("div");
+      cite.className = "rx-rule-cite";
+      cite.append(textNode("span", "依据：" + f.source));
+      for (const h of f.herbs) {
+        const a = textNode("a", `核查「${h}」原行号 ↗`);
+        a.href = "herbs.html?q=" + encodeURIComponent(h);
+        a.target = "_blank";
+        a.rel = "noopener";
+        cite.append(a);
+      }
+      item.append(top, desc, cite);
+      return item;
+    }),
+  );
+  return evalRes;
+}
 function drawValues() {
   $("visit-source").textContent = visit.source || "本次就诊";
   $("visit-title").textContent = visit.date + " 就诊";
@@ -279,12 +343,16 @@ function drawValues() {
     $("drug-context").textContent = prior
       ? "对照 " + prior.date + " 的记录。可将旧方带入空草稿，再逐项核对。"
       : "先填写本次药味。有较早就诊记录时可进行逐味比较。";
+    renderRuleChecks();
     diffView();
   }
   if (pane === "handover") {
     const notes = reviewNotes(visit, earlier());
+    const evalRes = evaluateRxTeachingRules(visit);
+    const ruleNotes = evalRes.findings.map((f) => `【${f.category}】${f.title}（${f.source}）`);
+    const allNotes = [...ruleNotes, ...notes];
     $("review-items").replaceChildren(
-      ...(notes.length ? notes : ["未发现上述缺项或同名条目，请结合原始病历进行人工复核。"]).map((s) =>
+      ...(allNotes.length ? allNotes : ["未发现上述缺项、配伍冲突或同名条目，请结合原始病历进行人工复核。"]).map((s) =>
         textNode("li", s),
       ),
     );

@@ -893,6 +893,109 @@ body.studio-gp .canvas-wrap .model-info-card.meridian-info.dock-right {
   right: 14px !important;
   left: auto !important;
 }
+/* 骨度分寸动态重投影卡 (index.html #panel-layers) */
+.bone-cun-card .cun-desc {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #4f5e58;
+}
+.cun-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cun-toggle-btn {
+  flex: 1;
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(20, 62, 52, 0.24);
+  background: linear-gradient(180deg, #faf6ec, #efe6d4);
+  color: #163b32;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.cun-toggle-btn.is-on {
+  background: linear-gradient(180deg, #1b5c4d, #123f35);
+  color: #f8e7be;
+  border-color: rgba(212, 165, 83, 0.65);
+}
+.cun-snap-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(21, 70, 58, 0.08);
+  color: #1b5244;
+  white-space: nowrap;
+}
+.cun-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.cun-sliders .skin-row b {
+  white-space: nowrap;
+  min-width: 52px;
+  text-align: right;
+}
+.cun-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.cun-metrics > div {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(246, 240, 226, 0.72);
+  border: 1px solid rgba(186, 148, 80, 0.22);
+}
+.cun-metrics dt {
+  font-size: 10.5px;
+  color: #636f69;
+  margin: 0 0 2px;
+}
+.cun-metrics dd {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #14362e;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cun-expert-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(20, 62, 52, 0.16);
+}
+.cun-csv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(186, 148, 80, 0.45);
+  background: #fbf7ee;
+  color: #1a473c;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cun-csv-btn:hover {
+  background: #f2e8d4;
+}
+.cun-expert-status {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #5e6a64;
+}
 
 /* ==========================================================================
  * 7. 人体结构三维图谱 (structure.html · .structure-gp · 深青绿顶栏 + 修复旋转钮对比度)
@@ -1236,4 +1339,88 @@ body.clinic-gp .drug-row {
 }
 @media (max-width: 560px) {
   .gp-chop { display: none; }
+}
+
+/* ==========================================================================
+ * 教师端 · 零上传循证教研闭环与对照组前后测统计看板 (#evidence-board)
+ * ========================================================================== */
+.evidence-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0 10px;
+}
+.evidence-banner {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  background: #f5f1e6;
+  border: 1px solid rgba(186, 148, 80, 0.36);
+  color: #36453f;
+}
+.evidence-banner.is-demo {
+  background: #fdf4f2;
+  border-color: rgba(168, 44, 36, 0.42);
+  color: #7c221b;
+  font-weight: 600;
+}
+.evidence-banner.is-live {
+  background: #eef8f4;
+  border-color: rgba(23, 102, 82, 0.42);
+  color: #134a3c;
+  font-weight: 600;
+}
+.evidence-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.evidence-chart-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.evidence-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.evidence-stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 0;
+}
+.evidence-stats > div {
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #fffdf8, #f5efe2);
+  border: 1px solid rgba(186, 148, 80, 0.32);
+  display: grid;
+  gap: 2px;
+}
+.evidence-stats dt {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5b6a64;
+}
+.evidence-stats dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #143a31;
+  font-variant-numeric: tabular-nums;
+}
+.evidence-stats small {
+  font-size: 11.5px;
+  color: #66736d;
+}
+@media (max-width: 860px) {
+  .evidence-layout {
+    grid-template-columns: 1fr;
+  }
 }

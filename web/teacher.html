@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
   <link rel="stylesheet" href="teacher.css?v=20261126award" />
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
-  <link rel="stylesheet" href="guofeng-pages.css?v=20261130gp" />
+  <link rel="stylesheet" href="guofeng-pages.css?v=20261130grand" />
 </head>
 <body class="teacher-body gp-page">
   <header class="lx-topbar gp-topbar">
@@ -66,6 +66,7 @@
             <a class="gp-plaque-jade" href="clinic.html"><span class="gp-plaque-chop" aria-hidden="true">复</span><span>复诊与方药复核</span><span aria-hidden="true">⟶</span></a>
           </div>
           <div class="teacher-slips-row">
+            <a class="gp-slip-dark" href="#evidence-board"><i></i><span>零上传循证统计看板 ↓</span></a>
             <a class="gp-slip-dark" href="#pilot"><i></i><span>课堂讲评与试用记录 ↓</span></a>
             <a class="gp-slip-dark" href="#cases"><i></i><span>标准教学案例 ↓</span></a>
             <a class="gp-slip-dark" href="yangqi.html?lesson=wei"><i></i><span>阳气课堂与随堂自测 →</span></a>
@@ -105,6 +106,37 @@
       </section></div>
       <p class="teacher-note">本页的导入与比较在当前标签页内进行。课堂练习与备课用时分别记录，学校试点和采购需另行核实。</p>
     </section>
+
+    <section id="evidence-board" class="teacher-card teacher-section" aria-labelledby="evidence-title">
+      <div class="teacher-section-head">
+        <div>
+          <div class="teacher-kicker">08 × 09 · ZERO-UPLOAD EVIDENCE LOOP</div>
+          <h2 id="evidence-title">零上传循证教研闭环 · 对照组前后测统计看板</h2>
+        </div>
+        <span id="evidence-badge" class="teacher-tag">待采集真实对照 CSV</span>
+      </div>
+      <p class="teacher-note">
+        与「<a href="research.html">08 教学研究评测模式</a>」101 列本地 CSV 契约直连：批量导入实验组（三维模型组）与对照组（传统二维图谱组）匿名答卷 CSV，纯浏览器本地计算前后测均值、标准差、增益与组间 Cohen's d 效应量，并自动绘制分组对比柱状图。
+      </p>
+      <div class="evidence-toolbar">
+        <label class="lx-btn pilot-file">导入 08 研究模式 CSV（可多选）<input id="evidence-csv-files" type="file" accept=".csv,text/csv" multiple /></label>
+        <button type="button" id="evidence-preview-demo" class="lx-btn">预览图表格式（模拟样例，非实测数据）</button>
+        <button type="button" id="evidence-reset" class="lx-btn" disabled>清空恢复待采集态</button>
+      </div>
+      <p id="evidence-banner" class="evidence-banner" role="status" aria-live="polite">
+        当前处于待采集状态：尚未导入真实班级对照实验数据。请完成 08 教研模式匿名施测后导入 CSV，或点击「预览图表格式」查验统计图引擎。
+      </p>
+      <div class="evidence-layout">
+        <div class="evidence-chart-wrap" id="evidence-chart-wrap" aria-label="对照组前后测对比柱状图"></div>
+        <dl class="evidence-stats" id="evidence-stats">
+          <div><dt>三维实验组 (E)</dt><dd id="ev-exp-n">n = 0（待采集）</dd><small id="ev-exp-detail">前测 — → 后测 —</small></div>
+          <div><dt>传统二维对照组 (C)</dt><dd id="ev-ctrl-n">n = 0（待采集）</dd><small id="ev-ctrl-detail">前测 — → 后测 —</small></div>
+          <div><dt>组间增益差 Δ</dt><dd id="ev-gain-diff">—</dd><small>实验组增益 − 对照组增益</small></div>
+          <div><dt>合并效应量 Cohen's d</dt><dd id="ev-cohen-d">—</dd><small>本地实时公式计算（零上传）</small></div>
+        </dl>
+      </div>
+    </section>
+
     <section aria-labelledby="facts-title">
       <div class="teacher-section-head">
         <div>
@@ -188,7 +220,7 @@
     </footer>
   </main>
 
-  <script type="module" src="src/teacher.js?v=20261126award"></script>
+  <script type="module" src="src/teacher.js?v=20261130grand2"></script>
   <script type="module" src="src/teacher-pilot.js"></script>
   <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>
 </body>

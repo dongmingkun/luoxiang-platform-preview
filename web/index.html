@@ -21,7 +21,7 @@
     window.addEventListener("error", e => window.__logs.push("window: " + e.message));
   </script>
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
-  <link rel="stylesheet" href="guofeng-pages.css?v=20261130audit" />
+  <link rel="stylesheet" href="guofeng-pages.css?v=20261130cun2" />
 </head>
 <body class="studio-body gp-page studio-gp">
   <svg class="studio-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -353,6 +353,40 @@
                 </div>
               </div>
 
+              <section class="card bone-cun-card" id="bone-cun-card" aria-label="体型比例与骨度分寸动态重投影">
+                <div class="card-title">
+                  <span>体型比例 · 骨度分寸重投影</span>
+                  <span class="tag" id="bone-cun-tag">GB/T 12346</span>
+                </div>
+                <p class="cun-desc">基于 11 处骨性标志与 4 段同身寸实时解算 42 个国标要穴三维坐标，并经 Raycaster 自动贴合体表网格。</p>
+                <div class="cun-toggle-row">
+                  <button type="button" id="btn-bone-cun-toggle" class="cun-toggle-btn" aria-pressed="false">开启 42 穴骨度重投影</button>
+                  <span id="bone-cun-snap" class="cun-snap-pill">未启用</span>
+                </div>
+                <div class="cun-sliders">
+                  <div class="skin-row">
+                    <label for="cun-height">目标身高</label>
+                    <input id="cun-height" class="range small" type="range" min="150" max="195" step="1" value="172" />
+                    <b id="cun-height-val">172 cm</b>
+                  </div>
+                  <div class="skin-row">
+                    <label for="cun-build">体型宽窄比</label>
+                    <input id="cun-build" class="range small" type="range" min="0.85" max="1.25" step="0.01" value="1.00" />
+                    <b id="cun-build-val">1.00×</b>
+                  </div>
+                </div>
+                <dl class="cun-metrics" id="cun-metrics">
+                  <div><dt>躯干纵寸</dt><dd id="cun-torso-v">—</dd></div>
+                  <div><dt>躯干横寸</dt><dd id="cun-torso-h">—</dd></div>
+                  <div><dt>前臂寸</dt><dd id="cun-forearm">—</dd></div>
+                  <div><dt>平均位移</dt><dd id="cun-shift-mm">—</dd></div>
+                </dl>
+                <div class="cun-expert-row">
+                  <label class="cun-csv-btn" for="cun-expert-csv">导入专家标定 CSV 算 MAE/RMSE<input id="cun-expert-csv" type="file" accept=".csv,text/csv" hidden /></label>
+                  <span id="cun-expert-result" class="cun-expert-status">支持 code,x_cm,y_cm,z_cm 本地核验（零上传）</span>
+                </div>
+              </section>
+
               <section class="card layers-card">
                 <div class="card-title"><span>解剖与经络透视图层</span><span class="tag">6 LAYERS</span></div>
                 <div class="skin-row">
@@ -398,7 +432,7 @@
     </div>
   </dialog>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-  <script type="module" src="src/app.js?v=20261130audit"></script>
+  <script type="module" src="src/app.js?v=20261130cun2"></script>
   <script type="module" src="src/studio.js?v=20261130audit"></script>
   <script type="module" src="src/defense-guide.js?v=20261127inspect"></script>
 <script type="module" src="src/model-release.js"></script>
