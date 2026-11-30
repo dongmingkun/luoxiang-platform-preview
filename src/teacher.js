@@ -200,3 +200,201 @@ window.addEventListener('storage', event => {
   if (event.key === STORAGE_KEY || event.key === null) renderRecords(readRecords());
 });
 window.addEventListener('pageshow', () => renderRecords(readRecords()));
+
+// ============================================================================
+// 零上传循证教研闭环：08 研究模式 101 列 CSV 解析 + 分组前后测 SVG 柱状图与 Cohen's d
+// ============================================================================
+(function initEvidenceBoard() {
+  const chartWrap = $('evidence-chart-wrap');
+  const csvInput = $('evidence-csv-files');
+  const demoBtn = $('evidence-preview-demo');
+  const resetBtn = $('evidence-reset');
+  const badge = $('evidence-badge');
+  const banner = $('evidence-banner');
+  if (!chartWrap) return;
+
+  const mean = arr => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+  const sd = arr => {
+    if (arr.length < 2) return 0;
+    const m = mean(arr);
+    return Math.sqrt(arr.reduce((a, b) => a + (b - m) ** 2, 0) / (arr.length - 1));
+  };
+
+  function parseCsvRow(line) {
+    const out = [];
+    let cur = '';
+    let inQ = false;
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (inQ) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i += 1; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else if (ch === '"') inQ = true;
+      else if (ch === ',') { out.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function parseEvidenceCsv(text) {
+    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) return [];
+    const headers = parseCsvRow(lines[0]).map(h => h.toLowerCase());
+    const idxGroup = headers.findIndex(h => h === 'group' || h === 'arm' || h === '组别');
+    const idxPre = headers.findIndex(h => ['pre_score', 'pre_total', 'pre_pct', 'pre_correct', '前测得分'].includes(h));
+    const idxPost = headers.findIndex(h => ['post_score', 'post_total', 'post_pct', 'post_correct', '后测得分'].includes(h));
+    const preCols = headers.map((h, i) => (/^pre_q\d+(_correct)?$/.test(h) ? i : -1)).filter(i => i >= 0);
+    const postCols = headers.map((h, i) => (/^post_q\d+(_correct)?$/.test(h) ? i : -1)).filter(i => i >= 0);
+
+    const rows = [];
+    for (let i = 1; i < lines.length; i += 1) {
+      const cols = parseCsvRow(lines[i]);
+      const gRaw = (idxGroup >= 0 ? cols[idxGroup] : '').toLowerCase();
+      const group = /^(e|exp|experimental|3d|三维|实验)/.test(gRaw)
+        ? 'exp'
+        : /^(c|ctrl|control|2d|对照|传统)/.test(gRaw)
+          ? 'ctrl'
+          : null;
+      if (!group) continue;
+      let pre = idxPre >= 0 ? Number(cols[idxPre]) : NaN;
+      let post = idxPost >= 0 ? Number(cols[idxPost]) : NaN;
+      if (!Number.isFinite(pre) && preCols.length) {
+        const vals = preCols.map(c => Number(cols[c])).filter(Number.isFinite);
+        if (vals.length) pre = (vals.reduce((a, b) => a + b, 0) / vals.length) * 100;
+      }
+      if (!Number.isFinite(post) && postCols.length) {
+        const vals = postCols.map(c => Number(cols[c])).filter(Number.isFinite);
+        if (vals.length) post = (vals.reduce((a, b) => a + b, 0) / vals.length) * 100;
+      }
+      if (Number.isFinite(pre) && Number.isFinite(post)) rows.push({ group, pre, post });
+    }
+    return rows;
+  }
+
+  function renderEvidence(rows, mode = 'empty') {
+    const exp = rows.filter(r => r.group === 'exp');
+    const ctrl = rows.filter(r => r.group === 'ctrl');
+    const expPre = mean(exp.map(r => r.pre));
+    const expPost = mean(exp.map(r => r.post));
+    const ctrlPre = mean(ctrl.map(r => r.pre));
+    const ctrlPost = mean(ctrl.map(r => r.post));
+    const expGains = exp.map(r => r.post - r.pre);
+    const ctrlGains = ctrl.map(r => r.post - r.pre);
+    const expGain = mean(expGains);
+    const ctrlGain = mean(ctrlGains);
+    const gainDiff = expGain - ctrlGain;
+
+    let cohenD = null;
+    if (expGains.length >= 2 && ctrlGains.length >= 2) {
+      const s1 = sd(expGains);
+      const s2 = sd(ctrlGains);
+      const pooled = Math.sqrt((((expGains.length - 1) * s1 * s1) + ((ctrlGains.length - 1) * s2 * s2)) / (expGains.length + ctrlGains.length - 2));
+      if (pooled > 0) cohenD = gainDiff / pooled;
+    }
+
+    const isDemo = mode === 'demo';
+    const hasData = exp.length > 0 || ctrl.length > 0;
+    if (resetBtn) resetBtn.disabled = !hasData;
+
+    if (!hasData) {
+      if (badge) badge.textContent = '待采集真实对照 CSV';
+      if (banner) {
+        banner.className = 'evidence-banner';
+        banner.textContent = '当前处于待采集状态：尚未导入真实班级对照实验数据。请完成 08 教研模式匿名施测后导入 CSV，或点击「预览图表格式」查验统计图引擎。';
+      }
+      $('ev-exp-n').textContent = 'n = 0（待采集）';
+      $('ev-exp-detail').textContent = '前测 — → 后测 —';
+      $('ev-ctrl-n').textContent = 'n = 0（待采集）';
+      $('ev-ctrl-detail').textContent = '前测 — → 后测 —';
+      $('ev-gain-diff').textContent = '—';
+      $('ev-cohen-d').textContent = '—';
+    } else {
+      if (badge) badge.textContent = isDemo ? '格式预览样例 · 非实测数据' : `已汇总真实样本 n = ${exp.length + ctrl.length}`;
+      if (banner) {
+        banner.className = isDemo ? 'evidence-banner is-demo' : 'evidence-banner is-live';
+        banner.textContent = isDemo
+          ? '【格式预览样例 · 非实测数据】以下图形仅用于向评委演示本地分组统计与 SVG 绘图引擎格式，不代表已完成的对照实验结论；导入真实 CSV 后自动替换为实测结果。'
+          : `已纯本地解析 ${exp.length + ctrl.length} 条匿名研究记录（三维实验组 n=${exp.length}，传统二维对照组 n=${ctrl.length}），全过程零数据上传。`;
+      }
+      $('ev-exp-n').textContent = `n = ${exp.length}${isDemo ? '（样例）' : ''}`;
+      $('ev-exp-detail').textContent = exp.length ? `前测 ${expPre.toFixed(1)} → 后测 ${expPost.toFixed(1)}（+${expGain.toFixed(1)}）` : '暂无实验组记录';
+      $('ev-ctrl-n').textContent = `n = ${ctrl.length}${isDemo ? '（样例）' : ''}`;
+      $('ev-ctrl-detail').textContent = ctrl.length ? `前测 ${ctrlPre.toFixed(1)} → 后测 ${ctrlPost.toFixed(1)}（+${ctrlGain.toFixed(1)}）` : '暂无对照组记录';
+      $('ev-gain-diff').textContent = exp.length && ctrl.length ? `${gainDiff >= 0 ? '+' : ''}${gainDiff.toFixed(1)} 分` : '—';
+      $('ev-cohen-d').textContent = cohenD !== null ? `d = ${cohenD.toFixed(2)}${isDemo ? '（样例）' : ''}` : '需每组 ≥ 2 人';
+    }
+
+    const maxScore = Math.max(100, expPre, expPost, ctrlPre, ctrlPost);
+    const barH = v => (hasData ? Math.max(4, Math.round((v / maxScore) * 140)) : 0);
+    const yPos = v => 180 - barH(v);
+
+    chartWrap.innerHTML = `
+      <svg viewBox="0 0 540 232" class="evidence-svg" role="img" aria-label="三维实验组与传统二维对照组前后测得分对比柱状图">
+        <rect x="0" y="0" width="540" height="232" rx="10" fill="#fbf8f0" stroke="rgba(186,148,80,0.34)" />
+        ${[0, 25, 50, 75, 100].map(tick => {
+          const y = 180 - Math.round((tick / 100) * 140);
+          return `<line x1="54" y1="${y}" x2="508" y2="${y}" stroke="rgba(22,64,54,0.10)" stroke-dasharray="3 4" />
+                  <text x="44" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#5e6b65">${tick}</text>`;
+        }).join('')}
+        <line x1="54" y1="180" x2="508" y2="180" stroke="#18473c" stroke-width="1.2" />
+        ${hasData ? `
+          <g>
+            <rect x="108" y="${yPos(expPre)}" width="46" height="${barH(expPre)}" rx="4" fill="#89b5a6" />
+            <text x="131" y="${yPos(expPre) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#2c5347">${expPre.toFixed(1)}</text>
+            <rect x="164" y="${yPos(expPost)}" width="46" height="${barH(expPost)}" rx="4" fill="#17614f" />
+            <text x="187" y="${yPos(expPost) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#114639">${expPost.toFixed(1)}</text>
+            <text x="159" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#163b32">三维实验组 (E)</text>
+          </g>
+          <g>
+            <rect x="316" y="${yPos(ctrlPre)}" width="46" height="${barH(ctrlPre)}" rx="4" fill="#cfc3ab" />
+            <text x="339" y="${yPos(ctrlPre) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#6b5c43">${ctrlPre.toFixed(1)}</text>
+            <rect x="372" y="${yPos(ctrlPost)}" width="46" height="${barH(ctrlPost)}" rx="4" fill="#b38338" />
+            <text x="395" y="${yPos(ctrlPost) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#7d5619">${ctrlPost.toFixed(1)}</text>
+            <text x="367" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#4f4331">传统二维对照组 (C)</text>
+          </g>
+          ${isDemo ? `<text x="270" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a82c24">格式预览样例（非实测统计）· 仅演示图表与 Cohen's d 计算引擎</text>` : ''}
+        ` : `
+          <text x="281" y="106" text-anchor="middle" font-size="13.5" font-weight="700" fill="#264b41">待导入 08 教研模式匿名对照 CSV</text>
+          <text x="281" y="128" text-anchor="middle" font-size="11.5" fill="#68746e">导入后自动绘制「实验组 vs 对照组」前后测对比柱状图并计算 Cohen's d</text>
+        `}
+        <g transform="translate(152,212)">
+          <rect x="0" y="0" width="10" height="10" rx="2" fill="#89b5a6" /><text x="15" y="9" font-size="10.5" fill="#45544e">实验前测</text>
+          <rect x="78" y="0" width="10" height="10" rx="2" fill="#17614f" /><text x="93" y="9" font-size="10.5" fill="#45544e">实验后测</text>
+          <rect x="156" y="0" width="10" height="10" rx="2" fill="#cfc3ab" /><text x="171" y="9" font-size="10.5" fill="#45544e">对照前测</text>
+          <rect x="234" y="0" width="10" height="10" rx="2" fill="#b38338" /><text x="249" y="9" font-size="10.5" fill="#45544e">对照后测</text>
+        </g>
+      </svg>`;
+  }
+
+  // 仅用于展示图表结构的模拟样例（界面明确标注“非实测数据”）
+  const FORMAT_PREVIEW_SAMPLE = [
+    { group: 'exp', pre: 48, post: 82 }, { group: 'exp', pre: 61, post: 88 }, { group: 'exp', pre: 52, post: 74 },
+    { group: 'exp', pre: 65, post: 91 }, { group: 'exp', pre: 55, post: 79 }, { group: 'exp', pre: 49, post: 85 },
+    { group: 'ctrl', pre: 50, post: 64 }, { group: 'ctrl', pre: 62, post: 71 }, { group: 'ctrl', pre: 54, post: 60 },
+    { group: 'ctrl', pre: 64, post: 78 }, { group: 'ctrl', pre: 53, post: 69 }, { group: 'ctrl', pre: 47, post: 62 },
+  ];
+
+  renderEvidence([], 'empty');
+
+  demoBtn?.addEventListener('click', () => renderEvidence(FORMAT_PREVIEW_SAMPLE, 'demo'));
+  resetBtn?.addEventListener('click', () => renderEvidence([], 'empty'));
+  csvInput?.addEventListener('change', async e => {
+    const files = [...(e.target.files || [])];
+    e.target.value = '';
+    if (!files.length) return;
+    const allRows = [];
+    for (const file of files) {
+      allRows.push(...parseEvidenceCsv(await file.text()));
+    }
+    if (!allRows.length) {
+      if (banner) {
+        banner.className = 'evidence-banner is-demo';
+        banner.textContent = '未在所选 CSV 中识别到有效组别与前后测得分列（支持 08 研究模式导出的 group / pre_score / post_score 或 pre_q* / post_q* 列）。';
+      }
+      return;
+    }
+    renderEvidence(allRows, 'live');
+  });
+})();

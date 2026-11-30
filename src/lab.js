@@ -3,7 +3,7 @@ import { TCMScene3D } from "./scene3d.js";
 import { LessonRoutes } from "./yangqi-routes.js";
 import { LESSONS } from "./yangqi-lessons.js";
 import { readRelease, canLoad, statusText, fingerprint, verifiedAssets } from "./model-release.js";
-import { TeachingSurface } from "./teaching-surface.js";
+import { TeachingSurface } from "./teaching-surface.js?v=20261130depth";
 import { makeBodyLocator } from "./body-locator.js";
 import { mountMaterialDeck } from "./material-deck.js";
 import { onModelTap, settleViewMotion } from "./view-navigation.js";
@@ -28,6 +28,109 @@ const leaders=["source","region","answer","peer"].map(name=>({
 }));
 const screenPoint=new THREE.Vector3();
 const sexName = value => value === "female" ? "女模" : "男模";
+const ORGAN_SAFETY_PROFILES = {
+  Lungs: { zh: "肺 · 胸膜腔高危区", risk: "high", caution: "胸背体表下紧邻肺与胸膜腔，教学强调斜刺或平刺，严防直刺过深引起气胸。" },
+  Heart: { zh: "心 · 心包与大血管高危区", risk: "high", caution: "心前区深层紧邻心包与大血管，属高危解剖纵深区，教学须重点强调浅刺避让。" },
+  Liver: { zh: "肝 · 右季肋实质脏器区", risk: "high", caution: "右肋缘下及季肋区深层邻近肝实质，须注意体表解剖标志与进针方向。" },
+  Spleen: { zh: "脾 · 左季肋实质脏器区", risk: "high", caution: "左季肋深层为脾实质脏器，属教学重点避让区，须结合肋弓体表标志。" },
+  Kidneys: { zh: "肾 · 腹膜后实质脏器区", risk: "high", caution: "腰脊两侧深层邻近肾脏，教学时须区分浅层竖脊肌与深层肾区纵深。" },
+  Brain: { zh: "脑 · 颅腔禁区", risk: "high", caution: "头项部深层为颅脑与延髓区，头针教学仅限帽状腱膜层平刺。" },
+  Trachea: { zh: "气管 · 颈前气道区", risk: "high", caution: "颈前正中深层为气管及颈部大血管，属高危解剖区。" },
+  Airways: { zh: "支气管 · 纵隔深层区", risk: "high", caution: "胸骨及上背深层邻近主支气管与纵隔，须防范深刺。" },
+  Stomach: { zh: "胃 · 上腹空腔脏器区", risk: "mid", caution: "上腹部体表下为腹壁肌层与胃壁，教学须结合体胖瘦差异评估纵深。" },
+  Pancreas: { zh: "胰 · 腹膜后深层区", risk: "mid", caution: "上腹深层投影邻近胰腺，属腹腔深层脏器参照区。" },
+  Gallbladder: { zh: "胆 · 右上腹脏器区", risk: "mid", caution: "右上腹深层邻近胆囊与肝下缘，需结合肋缘体表标志教学。" },
+  SmallIntestine: { zh: "小肠 · 脐周腹腔区", risk: "mid", caution: "脐周腹壁下方为肠管与腹膜腔，教学须区分腹壁筋膜与腹腔深度。" },
+  LargeIntestine: { zh: "大肠 · 侧腹腔区", risk: "mid", caution: "侧腹与下腹深层投影邻近结肠，需关注腹壁厚度个体差异。" },
+  "Small intestine": { zh: "小肠 · 脐周腹腔区", risk: "mid", caution: "脐周腹壁下方为肠管与腹膜腔，教学须区分腹壁筋膜与腹腔深度。" },
+  "Large intestine": { zh: "大肠 · 侧腹腔区", risk: "mid", caution: "侧腹与下腹深层投影邻近结肠，需关注腹壁厚度个体差异。" },
+  Bladder: { zh: "膀胱 · 下腹耻骨上区", risk: "mid", caution: "下腹耻骨联合上方深层邻近膀胱，教学强调充盈状态下的解剖安全。" },
+};
+function analyzeAnatomicalDepth(pickRef) {
+  if (!surface || !scene?.organs?.size || !pickRef) return null;
+  const origin = surface.position(pickRef);
+  const outward = surface.normal(pickRef);
+  const inward = outward.clone().negate().normalize();
+  const helper = Math.abs(inward.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  const t1 = new THREE.Vector3().crossVectors(inward, helper).normalize();
+  const t2 = new THREE.Vector3().crossVectors(inward, t1).normalize();
+  const tilt = 0.16;
+  const dirs = [
+    inward,
+    inward.clone().addScaledVector(t1, tilt).normalize(),
+    inward.clone().addScaledVector(t1, -tilt).normalize(),
+    inward.clone().addScaledVector(t2, tilt).normalize(),
+    inward.clone().addScaledVector(t2, -tilt).normalize(),
+  ];
+  const ray = new THREE.Raycaster();
+  ray.near = 0.002;
+  ray.far = surface.height * 0.22;
+  const organEntries = [...scene.organs.entries()].filter(([, obj]) => obj?.mesh);
+  for (const [, obj] of organEntries) obj.mesh.updateMatrixWorld(true);
+  let best = null;
+  for (const dir of dirs) {
+    ray.set(origin, dir);
+    for (const [key, obj] of organEntries) {
+      const hits = ray.intersectObject(obj.mesh, true);
+      if (hits.length && (!best || hits[0].distance < best.distance)) {
+        best = { key, distance: hits[0].distance, point: hits[0].point.clone() };
+      }
+    }
+  }
+  const heightMm = sex === "female" ? 1620 : 1720;
+  if (!best) {
+    return {
+      level: "safe",
+      badge: "浅层/四肢肌骨区",
+      organKey: null,
+      organLabel: "未探测到直达高危胸腹脏器",
+      depthText: "> 120 mm（无脏器碰撞）",
+      depthMm: null,
+      note: "沿当前体表落点法向向内探测，未命中心、肺、肝、肾等躯干深层脏器网格（常见于四肢远端或体表浅层区域）。教学仍须注意避开局部神经干与浅表血管。",
+      origin,
+      hitPoint: null,
+    };
+  }
+  const depthMm = Number(((best.distance / surface.height) * heightMm).toFixed(1));
+  const profile = ORGAN_SAFETY_PROFILES[best.key] || { zh: best.key, risk: "mid", caution: "该落点沿法向深层邻近脏器网格，教学时应结合三维断层理解解剖层次。" };
+  const level = profile.risk === "high" && depthMm <= 55 ? "danger" : depthMm <= 95 ? "warn" : "safe";
+  const badge = level === "danger" ? "高危脏器纵深预警" : level === "warn" ? "深层脏器邻近提醒" : "深层远距参照";
+  return {
+    level,
+    badge,
+    organKey: best.key,
+    organLabel: profile.zh,
+    depthText: `${depthMm} mm`,
+    depthMm,
+    note: profile.caution,
+    origin,
+    hitPoint: best.point,
+  };
+}
+function renderSafetyCard(safety) {
+  const card = $("review-safety");
+  if (!card) return;
+  if (!safety) {
+    card.hidden = true;
+    surface?.clearDepthProbe();
+    return;
+  }
+  card.hidden = false;
+  card.classList.remove("is-danger", "is-warn", "is-safe");
+  card.classList.add("is-" + safety.level);
+  $("safety-badge").textContent = safety.badge;
+  $("safety-organ").textContent = safety.organLabel;
+  $("safety-depth").textContent = safety.depthText;
+  $("safety-note").textContent = safety.note;
+  const link = $("safety-structure-link");
+  if (link) {
+    const qs = new URLSearchParams({ sex });
+    if (safety.organKey) qs.set("focus", safety.organKey);
+    link.href = "structure.html?" + qs.toString();
+  }
+  if (safety.hitPoint) surface?.showDepthProbe(safety.origin, safety.hitPoint, safety.level);
+  else surface?.clearDepthProbe();
+}
 const originName = () => origin === "teacher" ? "教师选定的体表位置" : "教学投影的体表参照";
 
 function message(value="") { $("lab-message").textContent=value; }
@@ -184,6 +287,7 @@ function showPhase(next, focus=true) {
     $("stage-key").hidden=true;
   }
   showFrame();
+  if (next !== "review") renderSafetyCard(null);
   surface?.show(next==="practice" ? null : reference, next==="teach" ? null : answer);
   if(surface) projectLabels();
   updateControls();
@@ -375,9 +479,11 @@ $("submit-practice").onclick=()=>{
   const spatial=task.id==="wei"?document.querySelector("input[name=spatial]:checked")?.value:null;
   if(task.id==="wei" && (!direction || !spatial)) return;
   const uid = () => globalThis.crypto?.randomUUID?.() || "r-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  const safety = analyzeAnatomicalDepth(answer);
   result={...plan(),schema:REVIEW,id:uid(),submittedAt:new Date().toISOString(),answer,
     referenceWorld:surface.position(reference).toArray(),answerWorld:surface.position(answer).toArray(),bodyHeight:surface.height,direction,
-    spatial:spatial ? {question:"locate-kidney",selected:spatial,kidney:kidneyLetter} : null};
+    spatial:spatial ? {question:"locate-kidney",selected:spatial,kidney:kidneyLetter} : null,
+    depthSafety: safety ? { level: safety.level, organ: safety.organKey, organLabel: safety.organLabel, depthMm: safety.depthMm, basis: "teaching-mesh-geometric-raycast-only" } : null};
   const distance=readDistance(result);
   $("review-distance").textContent=distance.toFixed(2)+"%";
   $("review-explanation").textContent="金色是示教点，青色是学生落点。数值为两点三维直线距离除以本模型皮肤网格的体高。请结合视角与体表参照讲评。";
@@ -386,6 +492,7 @@ $("submit-practice").onclick=()=>{
   $("direction-feedback").textContent=direction===null ? "本题仅记录同模型复点。" : direction==="foot-kidney" ?
     "次序答对。请学生指出哪些来自经文，哪些属于模型的教学连线。" : "再看《卫气行》的起笔“常从足少阴注于肾”。心注于肺、脾复注于肾都出现在后文。";
   message(); showPhase("review");
+  renderSafetyCard(safety);
 };
 $("export-review").onclick=()=>{ if(result) download("络象经纬_复点_"+result.id+".json",JSON.stringify(result,null,2)); };
 $("review-organs").onclick=()=>{

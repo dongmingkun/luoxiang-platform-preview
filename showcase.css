@@ -1659,3 +1659,213 @@ summary:focus-visible {
   .row-go { grid-row: 1; grid-column: 3; }
   .loop-steps { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+ * 壹 · 1 个三维骨度底座 + 3 大核心闭环 + 折叠全模块索引 & 实证背书预留区
+ * ========================================================================== */
+.arch-showcase {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.arch-base-card {
+  display: grid;
+  gap: 10px;
+  padding: 24px 26px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #10352e 0%, #16483e 55%, #1d574a 100%);
+  border: 1px solid rgba(235, 198, 122, 0.45);
+  box-shadow: 0 14px 32px rgba(10, 32, 28, 0.16), inset 0 1px 0 rgba(255, 245, 214, 0.18);
+  color: #f7f1e1;
+  text-decoration: none;
+  transition: transform 0.22s var(--cs-ease), box-shadow 0.22s var(--cs-ease), border-color 0.22s ease;
+}
+.arch-base-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(245, 212, 136, 0.85);
+  box-shadow: 0 20px 42px rgba(10, 32, 28, 0.24);
+}
+.arch-base-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.arch-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #f0cd80;
+}
+.arch-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(240, 205, 128, 0.18);
+  border: 1px solid rgba(240, 205, 128, 0.5);
+  color: #fae3ab;
+}
+.arch-base-card h3 {
+  margin: 0;
+  font-family: var(--cs-font-serif);
+  font-size: clamp(20px, 2.2vw, 25px);
+  letter-spacing: 0.04em;
+  color: #fff9eb;
+}
+.arch-base-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.72;
+  color: rgba(244, 238, 224, 0.88);
+  max-width: 78ch;
+}
+.arch-base-links {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f5d488;
+  margin-top: 2px;
+}
+.arch-base-links span:last-child {
+  font-weight: 500;
+  color: rgba(164, 232, 212, 0.86);
+}
+.arch-loops-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.arch-loop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 20px 18px;
+  border-radius: 10px;
+  background: linear-gradient(175deg, #fffdf7 0%, #f5efe2 100%);
+  border: 1px solid var(--cs-line-gold);
+  box-shadow: 0 8px 22px rgba(20, 42, 37, 0.06);
+  text-decoration: none;
+  color: var(--cs-ink);
+  transition: transform 0.22s var(--cs-ease), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.arch-loop-card:hover {
+  transform: translateY(-3px);
+  border-color: #186252;
+  box-shadow: 0 14px 28px rgba(18, 56, 48, 0.12);
+}
+.arch-loop-no {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #9e6b1d;
+}
+.arch-loop-card h3 {
+  margin: 0;
+  font-family: var(--cs-font-serif);
+  font-size: 18px;
+  color: #14372f;
+}
+.arch-loop-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.66;
+  color: #3d4d47;
+  flex: 1;
+}
+.arch-loop-go {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #165d4b;
+}
+.cs-all-modules {
+  border: 1px solid var(--cs-line-gold);
+  border-radius: 10px;
+  background: rgba(255, 252, 245, 0.72);
+  overflow: hidden;
+}
+.cs-all-modules > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 15px 20px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  color: #153c33;
+  background: linear-gradient(90deg, rgba(246, 239, 224, 0.85), rgba(255, 252, 245, 0.85));
+}
+.cs-all-modules > summary::-webkit-details-marker { display: none; }
+.cs-all-modules > summary small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7d6233;
+}
+.cs-all-modules[open] > summary {
+  border-bottom: 1px solid var(--cs-line-gold);
+}
+.cs-all-modules-body {
+  padding: 16px 20px 8px;
+}
+.cs-all-modules-body .cs-filter-tabs {
+  margin-bottom: 12px;
+}
+.cs-endorse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 18px;
+}
+.cs-endorse-card {
+  padding: 18px 20px;
+  border-radius: 10px;
+  border: 1px dashed rgba(164, 126, 62, 0.52);
+  background: rgba(255, 252, 244, 0.78);
+  display: grid;
+  gap: 7px;
+}
+.endorse-tag {
+  display: inline-flex;
+  width: fit-content;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(164, 114, 34, 0.13);
+  color: #845410;
+}
+.cs-endorse-card h4 {
+  margin: 0;
+  font-family: var(--cs-font-serif);
+  font-size: 16px;
+  color: #153930;
+}
+.cs-endorse-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: #46554f;
+}
+.cs-endorse-card a {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #165d4b;
+  text-decoration: none;
+  width: fit-content;
+}
+.cs-endorse-card a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 960px) {
+  .arch-loops-grid,
+  .cs-endorse-grid {
+    grid-template-columns: 1fr;
+  }
+}

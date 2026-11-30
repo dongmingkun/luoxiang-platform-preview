@@ -8,7 +8,8 @@ import {
   buildAnalysisReply, buildTreatmentReply, urgentReply, detectFormula,
   detectOrgan, detectMeridian, isCompareIntent, isResetIntent, isTreatIntent,
 } from "./agent.js?v=20261108teacher";
-import { TCMScene3D } from "./scene3d.js?v=20261127inspect";
+import { TCMScene3D } from "./scene3d.js?v=20261130cun2";
+import { solveBoneCunAcupoints, evaluateAgainstExpertCsv } from "./cun-locator.js?v=20261130cun";
 
 const $ = id => document.getElementById(id);
 const ui = {
@@ -671,6 +672,109 @@ async function boot() {
     stopPlay();
     applyDay(currentDay > 14 ? 0 : 28);
   });
+
+  // GB/T 12346-2021 体型比例 / 骨度分寸动态重投影引擎
+  let boneCunEnabled = false;
+  let lastBoneCunResult = null;
+  const cunToggle = $("btn-bone-cun-toggle");
+  const cunHeightInput = $("cun-height");
+  const cunBuildInput = $("cun-build");
+  const cunCsvInput = $("cun-expert-csv");
+
+  function recomputeBoneCun() {
+    if (!cunHeightInput || !cunBuildInput) return;
+    const heightCm = Number(cunHeightInput.value) || (sex === "female" ? 162 : 172);
+    const buildRatio = Number(cunBuildInput.value) || 1.0;
+    const hVal = $("cun-height-val");
+    const bVal = $("cun-build-val");
+    if (hVal) hVal.textContent = `${heightCm} cm`;
+    if (bVal) bVal.textContent = `${buildRatio.toFixed(2)}×`;
+    if (!scene?.skin) return;
+
+    const baseHeight = sex === "female" ? 162 : 172;
+    const baseSolved = solveBoneCunAcupoints({
+      bodyMesh: scene.skin,
+      meridianSystem: scene.meridians,
+      sex,
+      heightCm: baseHeight,
+      buildRatio: 1.0,
+    });
+    const solved = solveBoneCunAcupoints({
+      bodyMesh: scene.skin,
+      meridianSystem: scene.meridians,
+      sex,
+      heightCm,
+      buildRatio,
+    });
+    lastBoneCunResult = solved;
+
+    let shiftSum = 0;
+    let shiftN = 0;
+    const baseById = new Map(baseSolved.points.map(p => [p.id, p]));
+    for (const pt of solved.points) {
+      const refPt = baseById.get(pt.id);
+      if (!refPt) continue;
+      const dx = (pt.coordCm.x - refPt.coordCm.x) * 10;
+      const dy = (pt.coordCm.y - refPt.coordCm.y) * 10;
+      const dz = (pt.coordCm.z - refPt.coordCm.z) * 10;
+      shiftSum += Math.hypot(dx, dy, dz);
+      shiftN += 1;
+    }
+    const meanShiftMm = shiftN ? (shiftSum / shiftN).toFixed(1) : "0.0";
+
+    const m = solved.cunMetrics;
+    if ($("cun-torso-v")) $("cun-torso-v").textContent = `${m.trunkVertCm} cm/寸`;
+    if ($("cun-torso-h")) $("cun-torso-h").textContent = `${m.trunkHorizCm} cm/寸`;
+    if ($("cun-forearm")) $("cun-forearm").textContent = `${m.forearmCm} cm/寸`;
+    if ($("cun-shift-mm")) $("cun-shift-mm").textContent = `${meanShiftMm} mm`;
+    if ($("bone-cun-snap")) {
+      $("bone-cun-snap").textContent = boneCunEnabled
+        ? `已贴合 ${solved.snappedCount}/${solved.points.length} 穴`
+        : "未启用";
+    }
+    scene.setBoneCunOverlay(solved, boneCunEnabled);
+  }
+
+  if (cunToggle) {
+    cunToggle.addEventListener("click", () => {
+      boneCunEnabled = !boneCunEnabled;
+      cunToggle.classList.toggle("is-on", boneCunEnabled);
+      cunToggle.setAttribute("aria-pressed", String(boneCunEnabled));
+      cunToggle.textContent = boneCunEnabled ? "隐藏 42 穴骨度重投影" : "开启 42 穴骨度重投影";
+      recomputeBoneCun();
+    });
+  }
+  cunHeightInput?.addEventListener("input", () => {
+    if (!boneCunEnabled && cunToggle) {
+      boneCunEnabled = true;
+      cunToggle.classList.add("is-on");
+      cunToggle.setAttribute("aria-pressed", "true");
+      cunToggle.textContent = "隐藏 42 穴骨度重投影";
+    }
+    recomputeBoneCun();
+  });
+  cunBuildInput?.addEventListener("input", () => {
+    if (!boneCunEnabled && cunToggle) {
+      boneCunEnabled = true;
+      cunToggle.classList.add("is-on");
+      cunToggle.setAttribute("aria-pressed", "true");
+      cunToggle.textContent = "隐藏 42 穴骨度重投影";
+    }
+    recomputeBoneCun();
+  });
+  cunCsvInput?.addEventListener("change", async e => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!lastBoneCunResult) recomputeBoneCun();
+    const out = $("cun-expert-result");
+    if (!lastBoneCunResult || !out) return;
+    const res = evaluateAgainstExpertCsv(lastBoneCunResult.points, await file.text());
+    out.textContent = res.ok
+      ? `匹配 ${res.matched} 穴 · MAE ${res.maeMm} mm / RMSE ${res.rmseMm} mm / Max ${res.maxMm} mm`
+      : res.message;
+  });
+  if (scene?.skin) recomputeBoneCun();
   window.__tcmAppActions = {
     applyDay: d => { stopPlay(); applyDay(d); },
     stopPlay,

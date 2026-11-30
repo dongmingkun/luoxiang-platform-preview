@@ -7,7 +7,7 @@
   <title>临床带教台 · 络象经纬</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="platform-theme.css">
-  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="lab.css?v=20261130depth">
   <link rel="stylesheet" href="model-tools.css">
   <link rel="stylesheet" href="instrument.css?v=20261130tactile">
   <link rel="stylesheet" href="guofeng-pages.css?v=20261130gp">
@@ -133,7 +133,21 @@
       </div>
       <div id="review-body" hidden>
         <dl class="review-metric"><dt>两点距离占模型体高</dt><dd id="review-distance">—</dd></dl>
-        <p id="review-explanation"></p><p id="spatial-feedback" class="origin" hidden></p>
+        <p id="review-explanation"></p>
+        <section id="review-safety" class="safety-card" hidden aria-label="深层解剖纵深安全预警">
+          <div class="safety-head">
+            <span class="safety-title">解剖纵深安全联动（01 × 04 图谱）</span>
+            <span id="safety-badge" class="safety-badge">—</span>
+          </div>
+          <dl class="safety-metrics">
+            <div><dt>沿法向最近深层结构</dt><dd id="safety-organ">—</dd></div>
+            <div><dt>体表至网格纵深</dt><dd id="safety-depth">—</dd></div>
+          </dl>
+          <p id="safety-note" class="safety-note"></p>
+          <a id="safety-structure-link" class="safety-link" href="structure.html">打开「04 人体结构三维图谱」断层核验 ↗</a>
+          <p class="safety-disclaimer">教学网格几何测距参考，非临床进针深度指导；实际操作须遵循执业教材与体格检查。</p>
+        </section>
+        <p id="spatial-feedback" class="origin" hidden></p>
         <button type="button" id="review-organs" class="secondary" aria-pressed="false" hidden>回看本题的两个脏器</button>
         <p id="direction-feedback" class="origin"></p>
         <button id="export-review" class="primary">下载本次课堂记录 <span>↓</span></button>
@@ -145,7 +159,7 @@
   <footer>实线表示体表走向，虚线表示理论接续。体表参照供课堂复习，定位和人体尺寸待专业复核。人体资产含 BodyParts3D · DBCLS · CC BY-SA 2.1 Japan。</footer>
 </main>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="src/lab.js"></script>
+<script type="module" src="src/lab.js?v=20261130depth2"></script>
 <script type="module" src="src/defense-guide.js?v=20261127clinical"></script>
   <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>
 </body></html>
