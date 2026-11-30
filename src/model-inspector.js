@@ -54,10 +54,11 @@ export class MeridianInspector {
     this.camera = camera;
     this.canvas = canvas;
     this.ray = new THREE.Raycaster();
-    this.ray.params.Line.threshold = 0.012;
+    this.ray.params.Line.threshold = 0.032;
     this.reduced = matchMedia("(prefers-reduced-motion: reduce)");
     this.info = modelInfoCard(host, () => this.clear());
     this.info.card.classList.add("meridian-info");
+    this.info.card.style.zIndex = "18";
     this.index = element("button", "meridian-index-toggle", "经脉索引");
     this.index.type = "button";
     this.index.hidden = true;
@@ -68,15 +69,38 @@ export class MeridianInspector {
     host.append(this.hover);
     canvas.addEventListener("pointermove", event => {
       this.hover.hidden = true;
-      if (event.pointerType !== "mouse" || event.buttons || !this.system?.group.visible || this.host.classList.contains("ink-active")) return;
+      if (event.pointerType !== "mouse" || event.buttons || !this.system?.group.visible || this.host.classList.contains("ink-active")) {
+        canvas.style.cursor = "";
+        return;
+      }
       const matches = this.nearby(event, canvas);
-      if (!matches.length) return;
-      const {entry,point,distance} = matches[0];
-      this.hover.textContent = matches[1]?.distance <= distance + 5 ? "相邻穴位 · 点击选择" : this.pointTitle(entry,point);
-      this.hover.hidden = false;
-      const bounds = host.getBoundingClientRect();
-      this.hover.style.left = Math.max(4,Math.min(event.clientX-bounds.left+12,host.clientWidth-this.hover.offsetWidth-4))+"px";
-      this.hover.style.top = Math.max(4,event.clientY-bounds.top-30)+"px";
+      if (matches.length) {
+        canvas.style.cursor = "pointer";
+        const {entry,point,distance} = matches[0];
+        this.hover.textContent = matches[1]?.distance <= distance + 5 ? "相邻穴位 · 点击选择" : this.pointTitle(entry,point);
+        this.hover.hidden = false;
+        const bounds = host.getBoundingClientRect();
+        this.hover.style.left = Math.max(4,Math.min(event.clientX-bounds.left+12,host.clientWidth-this.hover.offsetWidth-4))+"px";
+        this.hover.style.top = Math.max(4,event.clientY-bounds.top-30)+"px";
+        return;
+      }
+      if (this.system.style !== "points") {
+        const box = canvas.getBoundingClientRect();
+        this.ray.setFromCamera(new THREE.Vector2((event.clientX - box.left) / box.width * 2 - 1,
+          1 - (event.clientY - box.top) / box.height * 2), this.camera);
+        const entries = this.system.meridians.filter(entry => entry.mesh.visible && entry.hitLine);
+        const hits = this.ray.intersectObjects(entries.map(entry => entry.hitLine), false);
+        if (hits.length) {
+          canvas.style.cursor = "pointer";
+          this.hover.textContent = `${this.titleOf(hits[0].object.userData.entry)} · 点击查看经脉卡片`;
+          this.hover.hidden = false;
+          const bounds = host.getBoundingClientRect();
+          this.hover.style.left = Math.max(4,Math.min(event.clientX-bounds.left+12,host.clientWidth-this.hover.offsetWidth-4))+"px";
+          this.hover.style.top = Math.max(4,event.clientY-bounds.top-30)+"px";
+          return;
+        }
+      }
+      canvas.style.cursor = "";
     });
     for (const type of ["pointerleave","pointerdown"]) canvas.addEventListener(type, () => {this.hover.hidden=true;});
     onModelTap(canvas, event => {
@@ -133,7 +157,7 @@ export class MeridianInspector {
     const box = canvas.getBoundingClientRect();
     this.updateVisibility();
     const candidates = [];
-    const reach = event.pointerType === "touch" ? 22 : 10;
+    const reach = event.pointerType === "touch" ? 26 : 15;
     for (const entry of this.system.meridians) for (const point of entry.acuGroup.children) {
       if (!entry.mesh.visible || !entry.acuGroup.visible || !point.visible) continue;
       const p = point.position.clone().project(this.camera);
@@ -164,9 +188,9 @@ export class MeridianInspector {
     const box = canvas.getBoundingClientRect();
     this.ray.setFromCamera(new THREE.Vector2((event.clientX - box.left) / box.width * 2 - 1,
       1 - (event.clientY - box.top) / box.height * 2), this.camera);
-    const entries = this.system.meridians.filter(entry => entry.mesh.visible);
+    const entries = this.system.meridians.filter(entry => entry.mesh.visible && entry.hitLine);
     const intersections = this.ray.intersectObjects(entries.map(entry => entry.hitLine), false);
-    const hit = intersections.find(h => !this.system.surface?.occludes(this.ray.ray.origin, h.point))?.object;
+    const hit = intersections.find(h => !this.system.surface?.occludes(this.ray.ray.origin, h.point))?.object || intersections[0]?.object;
     if (!hit) return false;
     this.select(hit.userData.entry);
     return true;

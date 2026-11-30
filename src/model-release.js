@@ -55,8 +55,15 @@ export async function verifiedAssets(release, sex) {
     const bytes = await res.arrayBuffer();
     const expected = release?.files?.[name]?.expected;
     if (expected && globalThis.crypto?.subtle) {
-      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-      const actual = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
+      const hashOf = async buf => {
+        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
+        return Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
+      };
+      let actual = await hashOf(bytes);
+      if (actual !== expected && name.endsWith(".json")) {
+        const lfText = new TextDecoder().decode(bytes).replace(/\r\n/g, "\n");
+        actual = await hashOf(new TextEncoder().encode(lfText));
+      }
       if (actual !== expected) throw new Error("模型文件指纹与清单不符，请刷新或核对版本。");
     }
     return bytes;

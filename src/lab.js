@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { TCMScene3D } from "./scene3d.js";
-import { LessonRoutes } from "./yangqi-routes.js";
+import { TCMScene3D } from "./scene3d.js?v=20261130fix";
+import { LessonRoutes } from "./yangqi-routes.js?v=20261130yangqi";
 import { LESSONS } from "./yangqi-lessons.js";
-import { readRelease, canLoad, statusText, fingerprint, verifiedAssets } from "./model-release.js";
+import { readRelease, canLoad, statusText, fingerprint, verifiedAssets } from "./model-release.js?v=20261130fix";
 import { TeachingSurface } from "./teaching-surface.js?v=20261130depth";
 import { makeBodyLocator } from "./body-locator.js";
 import { mountMaterialDeck } from "./material-deck.js";

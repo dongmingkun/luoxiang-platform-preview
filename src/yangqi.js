@@ -1,7 +1,7 @@
-import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js";
-import { TCMScene3D } from "./scene3d.js?v=20261127inspect";
+import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js?v=20261130fix";
+import { TCMScene3D } from "./scene3d.js?v=20261130fix";
 import { LESSONS } from "./yangqi-lessons.js?v=20261127inspect";
-import { LessonRoutes } from "./yangqi-routes.js?v=20261127inspect";
+import { LessonRoutes } from "./yangqi-routes.js?v=20261130yangqi";
 
 const $ = id => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -66,7 +66,8 @@ function showStep(newIndex, frame=true) {
   const showMeridians = showReference;
   scene.selectedOrgan = null;
   scene.setDayNight(step.phase);
-  scene.setVisualMode(surfaceStep ? "points" : "real");
+  scene.setVisualMode("real");
+  scene.setSkinOpacity(surfaceStep ? 0.18 : Number($("skin-opacity").value));
   scene.setLayers({
     skin: true, organs: true, skeleton: false, meridians: showMeridians,
     vessels: false, flow: showMeridians, clock: false, taiji: false,
