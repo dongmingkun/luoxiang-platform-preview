@@ -741,6 +741,411 @@ body.lab-gp .lab-main .sex-switch.gf-seg-host > button[aria-pressed="true"] {
   color: #132c27 !important;
 }
 
+/* ==========================================================================
+ * 6. 三维教学工作台 (index.html · .studio-gp · 深青绿漆金侧栏 + 顶栏 + 宣纸辨证台)
+ * ========================================================================== */
+body.studio-gp .studio-sidebar {
+  background: linear-gradient(180deg, #164038 0%, #0e2c27 100%) !important;
+  border-right: 1px solid rgba(235, 198, 122, 0.34) !important;
+  color: var(--gp-ivory) !important;
+  box-shadow: 6px 0 24px rgba(8, 24, 21, 0.22) !important;
+}
+body.studio-gp .studio-sidebar .brand-mark,
+body.studio-gp .studio-sidebar .lx-mark {
+  background: linear-gradient(155deg, #d14834, #9c2a1b) !important;
+  border: 1px solid rgba(250, 224, 172, 0.72) !important;
+  color: #fff8ee !important;
+}
+body.studio-gp .studio-sidebar .brand-title,
+body.studio-gp .studio-sidebar strong {
+  font-family: var(--gp-font-serif);
+  color: var(--gp-gold-pale) !important;
+  letter-spacing: 0.10em;
+}
+body.studio-gp .studio-sidebar .brand-sub,
+body.studio-gp .studio-sidebar .nav-group-label,
+body.studio-gp .studio-sidebar small {
+  color: rgba(235, 198, 122, 0.68) !important;
+}
+body.studio-gp .studio-sidebar .studio-nav-links a {
+  color: rgba(246, 238, 219, 0.86) !important;
+  font-family: var(--gp-font-serif) !important;
+  letter-spacing: 0.06em;
+  border-radius: 4px !important;
+  transition: transform 0.22s var(--gp-spring), background 0.2s ease, color 0.2s ease !important;
+}
+body.studio-gp .studio-sidebar .studio-nav-links a:hover {
+  background: rgba(235, 198, 122, 0.14) !important;
+  color: var(--gp-gold-pale) !important;
+  transform: translateX(3px);
+}
+body.studio-gp .studio-sidebar .studio-nav-links a[aria-current="page"],
+body.studio-gp .studio-sidebar .studio-nav-links a.is-active {
+  background: linear-gradient(90deg, rgba(235, 198, 122, 0.24), rgba(92, 228, 196, 0.10)) !important;
+  color: var(--gp-gold-pale) !important;
+  box-shadow: inset 3px 0 0 #e8be6c !important;
+}
+body.studio-gp .studio-sidebar .sidebar-note {
+  border-top: 1px solid rgba(235, 198, 122, 0.22) !important;
+  background: rgba(9, 28, 24, 0.42) !important;
+  color: var(--gp-ivory-soft) !important;
+}
+body.studio-gp .studio-sidebar .sidebar-privacy {
+  color: var(--gp-jade-bright) !important;
+}
+body.studio-gp .studio-header {
+  background: linear-gradient(180deg, rgba(13, 38, 34, 0.96), rgba(17, 48, 42, 0.92)) !important;
+  border-bottom: 1px solid rgba(235, 198, 122, 0.34) !important;
+  color: var(--gp-ivory) !important;
+  box-shadow: 0 6px 20px rgba(8, 24, 21, 0.18) !important;
+}
+body.studio-gp .studio-header .crumb-parent,
+body.studio-gp .studio-header .breadcrumb-slash,
+body.studio-gp .studio-header .header-tagline,
+body.studio-gp .studio-header .scope-label,
+body.studio-gp .studio-header .header-doc-link {
+  color: rgba(242, 232, 210, 0.78) !important;
+}
+body.studio-gp .studio-header b {
+  font-family: var(--gp-font-serif);
+  color: var(--gp-gold-pale) !important;
+  letter-spacing: 0.08em;
+}
+body.studio-gp .studio-workflow .workflow-step {
+  color: rgba(242, 232, 210, 0.84) !important;
+  background: rgba(11, 34, 30, 0.56) !important;
+  border: 1px solid rgba(235, 198, 122, 0.24) !important;
+}
+body.studio-gp .studio-workflow .workflow-step:not(.is-current) b {
+  background: rgba(235, 198, 122, 0.22) !important;
+  color: var(--gp-gold-pale) !important;
+}
+body.studio-gp .studio-workflow .workflow-step.is-current {
+  background: linear-gradient(135deg, #ecc574, #c48e32) !important;
+  border-color: var(--gp-gold-pale) !important;
+  color: #132c27 !important;
+  box-shadow: 0 4px 14px rgba(232, 190, 108, 0.36) !important;
+}
+body.studio-gp .studio-workflow .workflow-step.is-current b {
+  background: #132c27 !important;
+  color: #fae3ab !important;
+}
+body.studio-gp .studio-header .mode-pill {
+  border-color: rgba(235, 198, 122, 0.56) !important;
+  background: linear-gradient(180deg, #ecc574 0%, #c68e32 100%) !important;
+  color: #132c27 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 232, 0.65), 0 4px 12px rgba(8, 24, 21, 0.30) !important;
+}
+body.studio-gp .studio-header .studio-reset {
+  border-color: rgba(235, 198, 122, 0.38) !important;
+  background: rgba(11, 34, 30, 0.78) !important;
+  color: var(--gp-ivory) !important;
+  box-shadow: none !important;
+}
+body.studio-gp .studio-header .studio-reset:hover {
+  border-color: var(--gp-gold-pale) !important;
+  color: var(--gp-gold-pale) !important;
+}
+body.studio-gp .studio-inspector {
+  border: 1px solid var(--gp-line-gold) !important;
+  box-shadow: inset 0 3px 0 #c7943e, 0 12px 28px rgba(20, 42, 37, 0.08) !important;
+}
+body.studio-gp .studio-inspector .inspector-heading h2 {
+  font-family: var(--gp-font-serif) !important;
+  letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+ * 7. 人体结构三维图谱 (structure.html · .structure-gp · 深青绿顶栏 + 修复旋转钮对比度)
+ * ========================================================================== */
+body.structure-gp .atlas-topbar {
+  background: linear-gradient(180deg, rgba(13, 38, 34, 0.95), rgba(17, 48, 42, 0.90)) !important;
+  border-bottom: 1px solid rgba(235, 198, 122, 0.34) !important;
+  box-shadow: 0 8px 24px rgba(8, 24, 21, 0.22) !important;
+}
+body.structure-gp .atlas-brand-text strong {
+  font-family: var(--gp-font-serif);
+  color: var(--gp-gold-pale) !important;
+  letter-spacing: 0.10em;
+}
+body.structure-gp .atlas-brand-text small {
+  color: rgba(235, 198, 122, 0.72) !important;
+}
+body.structure-gp .topbar-divider {
+  background: rgba(235, 198, 122, 0.32) !important;
+}
+body.structure-gp .atlas-nav {
+  padding: 3px 8px;
+  border-top: 1px solid rgba(235, 198, 122, 0.20);
+  border-bottom: 1px solid rgba(235, 198, 122, 0.20);
+  background: rgba(10, 32, 28, 0.28);
+}
+body.structure-gp .atlas-nav a {
+  position: relative;
+  font-family: var(--gp-font-serif) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  color: rgba(246, 238, 219, 0.86) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.structure-gp .atlas-nav a:hover {
+  color: var(--gp-gold-pale) !important;
+  background: rgba(235, 198, 122, 0.14) !important;
+}
+body.structure-gp .atlas-nav a[aria-current="page"] {
+  color: var(--gp-gold-pale) !important;
+  background: radial-gradient(ellipse 85% 95% at 50% 50%, rgba(235, 198, 122, 0.22), transparent 90%) !important;
+  box-shadow: inset 0 -2px 0 var(--gp-gold-bright) !important;
+}
+body.structure-gp .atlas-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #df4d36;
+}
+body.structure-gp .atlas-topbar .status-chip {
+  background: rgba(11, 34, 30, 0.82) !important;
+  border-color: rgba(235, 198, 122, 0.42) !important;
+  color: var(--gp-ivory) !important;
+  border-radius: 3px !important;
+}
+body.structure-gp .atlas-topbar .hud-action-btn {
+  border-color: rgba(235, 198, 122, 0.42) !important;
+  background: linear-gradient(180deg, rgba(24, 68, 60, 0.90), rgba(14, 42, 37, 0.94)) !important;
+  color: var(--gp-ivory) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.20), 0 4px 12px rgba(6, 20, 18, 0.30) !important;
+}
+body.structure-gp .atlas-topbar .hud-action-btn.accent {
+  border-color: rgba(255, 236, 186, 0.72) !important;
+  background: linear-gradient(180deg, #ecc574 0%, #c48e32 100%) !important;
+  color: #132c27 !important;
+}
+body.structure-gp.atlas-light .hud-dock {
+  border-color: var(--gp-line-gold) !important;
+  box-shadow: inset 0 3px 0 #c7943e, 0 12px 28px rgba(20, 42, 37, 0.08) !important;
+}
+/* 修复底部浮动岛「旋转 / 平移」激活态文字高对比显示 */
+body.structure-gp.atlas-light .stage-floating-island .drag-tools.gf-seg-host {
+  padding: 3px !important;
+  border-radius: 7px !important;
+  background: rgba(20, 42, 37, 0.07) !important;
+  border: 1px solid rgba(168, 119, 44, 0.24) !important;
+}
+body.structure-gp.atlas-light .stage-floating-island .drag-tools.gf-seg-host > button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #2b4740 !important;
+  font-weight: 700 !important;
+}
+body.structure-gp.atlas-light .stage-floating-island .drag-tools.gf-seg-host > button[aria-pressed="true"],
+body.structure-gp.atlas-light .stage-floating-island button.is-on,
+body.structure-gp.atlas-light .stage-floating-island button[aria-pressed="true"] {
+  color: #fffdf8 !important;
+}
+
+/* ==========================================================================
+ * 8. 阳气三维课堂 (yangqi.html · .yangqi-gp · 灵枢气机紧凑青绿序厅)
+ * ========================================================================== */
+.yangqi-hero-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.yangqi-hero-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+body.yangqi-gp .classroom-main {
+  max-width: 1280px !important;
+  padding: 18px clamp(14px, 2.2vw, 24px) 22px !important;
+}
+body.yangqi-gp .lesson-switch.gf-seg-host {
+  display: inline-flex;
+  padding: 4px !important;
+  border-radius: 4px !important;
+  background: rgba(9, 28, 25, 0.84) !important;
+  border: 1px solid rgba(235, 198, 122, 0.44) !important;
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.40) !important;
+}
+body.yangqi-gp .lesson-switch.gf-seg-host .gf-seg-glide {
+  border-radius: 2px !important;
+  background: linear-gradient(180deg, #ecc574 0%, #c68e32 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.56), 0 4px 12px rgba(198, 142, 50, 0.34) !important;
+}
+body.yangqi-gp .lesson-switch.gf-seg-host > button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: rgba(246, 238, 219, 0.88) !important;
+  font-family: var(--gp-font-serif) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  padding: 6px 14px !important;
+}
+body.yangqi-gp .lesson-switch.gf-seg-host > button[aria-selected="true"],
+body.yangqi-gp .lesson-switch.gf-seg-host > button[aria-pressed="true"],
+body.yangqi-gp .lesson-switch.gf-seg-host > button.active {
+  color: #132c27 !important;
+}
+body.yangqi-gp .lesson-panel {
+  border: 1px solid var(--gp-line-gold) !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 3px 0 #c7943e, 0 12px 28px rgba(20, 42, 37, 0.08) !important;
+}
+body.yangqi-gp .lesson-panel h2,
+body.yangqi-gp .lesson-panel h3 {
+  font-family: var(--gp-font-serif) !important;
+}
+body.yangqi-gp .relation-map button,
+body.yangqi-gp .quiz-choices button {
+  border: 1px solid rgba(176, 128, 52, 0.30) !important;
+  border-radius: 4px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #faf5e9 100%) !important;
+  box-shadow: inset 0 1px 0 #ffffff, inset 0 -1.5px 0 rgba(168, 119, 44, 0.14), 0 2px 5px rgba(20, 42, 37, 0.05) !important;
+  transition: transform 0.24s var(--gp-spring), border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+body.yangqi-gp .relation-map button:hover,
+body.yangqi-gp .quiz-choices button:hover {
+  transform: translateY(-2px);
+  border-color: var(--gp-jade) !important;
+}
+body.yangqi-gp .relation-map button[aria-pressed="true"],
+body.yangqi-gp .relation-map button.active,
+body.yangqi-gp .relation-map button.is-active {
+  background: linear-gradient(180deg, #1f8672 0%, #146051 100%) !important;
+  border-color: #146051 !important;
+  color: #fffdf8 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 14px rgba(22, 105, 89, 0.26) !important;
+}
+
+/* ==========================================================================
+ * 9. 时序数据推演 (dataset.html · .dataset-gp · 宋版顶栏 + 宣纸金饰卡片)
+ * ========================================================================== */
+body.dataset-gp .dataset-side .card,
+body.dataset-gp .timeline-card {
+  background: var(--gp-surface) !important;
+  border: 1px solid var(--gp-line-gold) !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 3px 0 #c7943e, 0 10px 26px rgba(20, 42, 37, 0.07) !important;
+}
+body.dataset-gp .card-title > span:first-child {
+  font-family: var(--gp-font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+body.dataset-gp .card-title .tag {
+  border-radius: 2px !important;
+  border: 1px solid var(--gp-line-gold) !important;
+  background: #f8f0dc !important;
+  color: #7d5311 !important;
+}
+
+/* ==========================================================================
+ * 10. 评委速览 (judge.html · .judge-gp · 国赛总览青绿重彩序厅 + 漆金摘要匾)
+ * ========================================================================== */
+.judge-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.88fr);
+  gap: clamp(24px, 3.6vw, 44px);
+  align-items: center;
+}
+body.judge-gp .judge-lede {
+  margin: 0 0 14px !important;
+  font-size: 14px;
+  line-height: 1.82;
+  color: var(--gp-ivory-soft) !important;
+}
+body.judge-gp .judge-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+body.judge-gp .judge-badges span {
+  padding: 4px 10px;
+  border-radius: 2px;
+  border: 1px solid rgba(235, 198, 122, 0.36);
+  background: rgba(11, 34, 30, 0.68);
+  color: var(--gp-gold-pale);
+  font-size: 12px;
+  font-weight: 600;
+}
+body.judge-gp .judge-summary-plaque .summary-item {
+  border-top: 1px solid rgba(235, 198, 122, 0.18);
+  padding: 9px 0;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.68;
+}
+body.judge-gp .judge-summary-plaque .summary-item b {
+  font-family: var(--gp-font-serif);
+  color: var(--gp-gold-pale);
+}
+body.judge-gp .judge-summary-plaque .summary-item span {
+  color: rgba(246, 238, 219, 0.86);
+}
+body.judge-gp .judge-main {
+  width: min(1220px, calc(100% - clamp(24px, 4vw, 48px))) !important;
+  max-width: none !important;
+  padding: 28px 0 16px !important;
+  margin: 0 auto !important;
+}
+body.judge-gp .judge-section {
+  background: var(--gp-surface) !important;
+  border: 1px solid var(--gp-line-gold) !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 3px 0 #c7943e, 0 12px 28px rgba(20, 42, 37, 0.07) !important;
+}
+body.judge-gp .judge-section h3 {
+  font-family: var(--gp-font-serif) !important;
+  letter-spacing: 0.04em;
+}
+body.judge-gp .evidence-item,
+body.judge-gp .module-card {
+  border: 1px solid rgba(176, 128, 52, 0.30) !important;
+  border-radius: 4px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #faf5e9 100%) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px rgba(20, 42, 37, 0.05) !important;
+  transition: transform 0.26s var(--gp-spring), border-color 0.2s ease, box-shadow 0.24s ease !important;
+}
+body.judge-gp .evidence-item:hover,
+body.judge-gp .module-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gp-jade) !important;
+  box-shadow: 0 12px 24px rgba(20, 42, 37, 0.10) !important;
+}
+
+/* ==========================================================================
+ * 11. 复诊与方药复核 (clinic.html · .clinic-gp · 紧凑青绿序厅)
+ * ========================================================================== */
+body.clinic-gp .clinic-main {
+  max-width: 1280px !important;
+  padding: 18px clamp(14px, 2.2vw, 24px) 22px !important;
+}
+body.clinic-gp .chart-rail,
+body.clinic-gp .chart-work {
+  border: 1px solid var(--gp-line-gold) !important;
+  box-shadow: inset 0 3px 0 #c7943e, 0 12px 26px rgba(20, 42, 37, 0.07) !important;
+}
+
+@media (max-width: 960px) {
+  .judge-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
 @keyframes gpPulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.35); opacity: 1; } }
 @keyframes gpGoldSweep { 0% { background-position: 120% center; } 100% { background-position: -120% center; } }
 @keyframes gpQiGlide { 0% { left: 0%; opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; } 100% { left: calc(100% - 40px); opacity: 0; } }
