@@ -72,14 +72,16 @@ function moveLensSlider(activeBtn) {
   slider.style.width = `${activeBtn.offsetWidth}px`;
   slider.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
 }
-window.addEventListener("resize", () => {
+function syncLensSlider() {
   const active = document.querySelector(".cs-lens.is-active");
   if (active) moveLensSlider(active);
-});
-requestAnimationFrame(() => {
-  const active = document.querySelector(".cs-lens.is-active");
-  if (active) moveLensSlider(active);
-});
+}
+window.addEventListener("resize", () => requestAnimationFrame(syncLensSlider));
+const lensTabsEl = document.getElementById("cs-lens-tabs");
+if (lensTabsEl && "ResizeObserver" in window) {
+  new ResizeObserver(() => syncLensSlider()).observe(lensTabsEl);
+}
+requestAnimationFrame(syncLensSlider);
 
 /* 2.4 实时子午流注 · 按本机时钟计算当前时辰与当令经脉 */
 const SHICHEN_DUTY = [

@@ -6,12 +6,12 @@
   <link rel="icon" href="data:," />
   <meta name="description" content="络象经纬：国风青绿重彩浑天星图与中医知识图谱三维教学平台入口，联通临床带教、复诊方药、三维解剖与阳气课堂。" />
   <title>络象经纬 · 中医三维经络与浑天知识星图</title>
-  <link rel="stylesheet" href="showcase.css?v=20261130heavy" />
+  <link rel="stylesheet" href="showcase.css?v=20261130craft" />
 </head>
 <body class="cs-body">
   <div id="scroll-progress" class="cs-progress" aria-hidden="true"></div>
 
-  <!-- 悬浮国风青绿漆金顶栏（丝滑流金游标导航 + 朱砂动态印钮） -->
+  <!-- 悬浮宋韵书卷顶栏（宋版签条游标 + 落印朱点 + 朱砂漆印匾） -->
   <header class="cs-header" id="cs-header">
     <a class="cs-brand" href="showcase.html">
       <span class="cs-seal" aria-hidden="true">络</span>
@@ -19,7 +19,12 @@
     </a>
 
     <nav class="cs-nav" id="cs-nav" aria-label="平台导航">
-      <span class="cs-nav-glide" id="cs-nav-glide" aria-hidden="true"></span>
+      <span class="cs-nav-glide" id="cs-nav-glide" aria-hidden="true">
+        <i class="glide-seal-dot"></i>
+        <svg class="glide-brush" viewBox="0 0 80 6" preserveAspectRatio="none">
+          <path d="M2 4.2 Q22 1.2 44 3.2 T78 2.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </span>
       <a href="index.html">三维教学</a>
       <a href="structure.html">人体结构</a>
       <a href="yangqi.html">阳气课堂</a>
@@ -32,12 +37,8 @@
     </nav>
 
     <a class="cs-header-cta" href="structure.html?defense=1">
-      <svg class="btn-orbit-border" viewBox="0 0 132 36" preserveAspectRatio="none" aria-hidden="true">
-        <polygon class="orbit-track" points="6,1 126,1 131,6 131,30 126,35 6,35 1,30 1,6" />
-        <polygon class="orbit-spark" points="6,1 126,1 131,6 131,30 126,35 6,35 1,30 1,6" />
-      </svg>
-      <span class="cta-dot" aria-hidden="true"></span>
-      <span>5 分钟答辩</span>
+      <span class="cta-chop" aria-hidden="true">演</span>
+      <span class="cta-label">5 分钟答辩</span>
       <i aria-hidden="true">↗</i>
     </a>
   </header>
@@ -168,58 +169,42 @@
         以浑天星图贯通脏腑、十四经、361 国标经穴与经典方药；悬停或拖动任意星点探寻脉络，一键步入三维课堂。
       </p>
 
-      <!-- 活态东方工艺动态按钮组：流光走边令牌 + 气机浮游四玉签 -->
+      <!-- 宋式器物动态按钮组：漆金雕栏双匾额 + 线装书脊四玉签 -->
       <div class="cs-action-stack">
         <div class="cs-portal-actions">
           <a class="cs-btn-gold" href="lab.html">
-            <svg class="btn-orbit-border" viewBox="0 0 210 52" preserveAspectRatio="none" aria-hidden="true">
-              <polygon class="orbit-track" points="10,1.5 200,1.5 208.5,10 208.5,42 200,50.5 10,50.5 1.5,42 1.5,10" />
-              <polygon class="orbit-spark" points="10,1.5 200,1.5 208.5,10 208.5,42 200,50.5 10,50.5 1.5,42 1.5,10" />
-            </svg>
-            <span class="btn-beacon" aria-hidden="true"></span>
-            <span>进入临床带教台</span>
-            <i aria-hidden="true">→</i>
+            <span class="plaque-frame" aria-hidden="true"></span>
+            <span class="plaque-chop is-cinnabar" aria-hidden="true">教</span>
+            <span class="plaque-text">进入临床带教台</span>
+            <i aria-hidden="true">⟶</i>
           </a>
           <a class="cs-btn-jade" href="index.html?demo=1">
-            <svg class="btn-orbit-border" viewBox="0 0 210 52" preserveAspectRatio="none" aria-hidden="true">
-              <polygon class="orbit-track" points="10,1.5 200,1.5 208.5,10 208.5,42 200,50.5 10,50.5 1.5,42 1.5,10" />
-              <polygon class="orbit-spark" points="10,1.5 200,1.5 208.5,10 208.5,42 200,50.5 10,50.5 1.5,42 1.5,10" />
-            </svg>
-            <span class="btn-beacon is-jade" aria-hidden="true"></span>
-            <span>打开三维工作台</span>
-            <i aria-hidden="true">→</i>
+            <span class="plaque-frame" aria-hidden="true"></span>
+            <span class="plaque-chop is-gold" aria-hidden="true">经</span>
+            <span class="plaque-text">打开三维工作台</span>
+            <i aria-hidden="true">⟶</i>
           </a>
         </div>
 
         <div class="cs-quick-dock" aria-label="答辩与教学快捷入口">
           <a class="cs-quick-btn" href="structure.html?defense=1" style="--q-idx: 0">
-            <svg class="q-ico q-ico-pulse" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2" />
-              <path d="M7.4 6.2L12.2 9L7.4 11.8V6.2Z" fill="currentColor" />
-            </svg>
+            <span class="slip-spine" aria-hidden="true"></span>
+            <span class="slip-num" aria-hidden="true">壹</span>
             <span class="q-label">5 分钟答辩接力</span>
           </a>
           <a class="cs-quick-btn" href="structure.html" style="--q-idx: 1">
-            <svg class="q-ico q-ico-spin" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.2" />
-              <circle cx="9" cy="9" r="3.4" stroke="currentColor" stroke-width="1.2" />
-              <path d="M9 1.5V4M9 14V16.5M1.5 9H4M14 9H16.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
-            </svg>
+            <span class="slip-spine" aria-hidden="true"></span>
+            <span class="slip-num" aria-hidden="true">贰</span>
             <span class="q-label">人体断层图谱</span>
           </a>
           <a class="cs-quick-btn" href="clinic.html" style="--q-idx: 2">
-            <svg class="q-ico q-ico-sway" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path d="M9 15.5V7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
-              <path d="M9 9.5C5.2 9.5 3.4 6.8 3.6 3.6C6.8 3.6 9 5.5 9 9.5Z" stroke="currentColor" stroke-width="1.2" />
-              <path d="M9 7.8C12.4 7.8 14.4 5.5 14.2 2.8C11.2 2.8 9 4.5 9 7.8Z" stroke="currentColor" stroke-width="1.2" />
-            </svg>
+            <span class="slip-spine" aria-hidden="true"></span>
+            <span class="slip-num" aria-hidden="true">叁</span>
             <span class="q-label">复诊方药核查</span>
           </a>
           <a class="cs-quick-btn" href="judge.html#defense-workbench" style="--q-idx: 3">
-            <svg class="q-ico q-ico-tilt" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <rect x="3" y="3" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.2" />
-              <path d="M6 7H12M6 10.5H10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
-            </svg>
+            <span class="slip-spine" aria-hidden="true"></span>
+            <span class="slip-num" aria-hidden="true">肆</span>
             <span class="q-label">评委速览 ↗</span>
           </a>
         </div>
@@ -425,12 +410,10 @@
                 <span id="loop-metric-label">条结构化三维备课素材</span>
               </div>
               <a class="cs-btn-gold" id="loop-cta" href="lab.html">
-                <svg class="btn-orbit-border" viewBox="0 0 210 52" preserveAspectRatio="none" aria-hidden="true">
-                  <polygon class="orbit-track" points="10,1.5 200,1.5 208.5,10 208.5,42 200,50.5 10,50.5 1.5,42 1.5,10" />
-                  <polygon class="orbit-spark" points="10,1.5 200,1.5 208.5,10 208.5,42 200,50.5 10,50.5 1.5,42 1.5,10" />
-                </svg>
-                <span id="loop-cta-text">进入临床带教台</span>
-                <i aria-hidden="true">→</i>
+                <span class="plaque-frame" aria-hidden="true"></span>
+                <span class="plaque-chop is-cinnabar" aria-hidden="true">入</span>
+                <span class="plaque-text" id="loop-cta-text">进入临床带教台</span>
+                <i aria-hidden="true">⟶</i>
               </a>
             </div>
           </div>
@@ -485,8 +468,8 @@
     </div>
   </footer>
 
-  <script type="module" src="src/showcase.js?v=20261130heavy"></script>
-  <script type="module" src="src/guofeng-buttons.js?v=20261130heavy"></script>
-  <script type="module" src="src/defense-guide.js?v=20261130heavy"></script>
+  <script type="module" src="src/showcase.js?v=20261130craft"></script>
+  <script type="module" src="src/guofeng-buttons.js?v=20261130craft"></script>
+  <script type="module" src="src/defense-guide.js?v=20261130craft"></script>
 </body>
 </html>
