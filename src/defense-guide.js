@@ -62,12 +62,16 @@ function getCurrentPageName() {
   return seg.toLowerCase();
 }
 
-function buildStationHref(rawUrl, elapsedSec) {
+function buildStationHref(rawUrl, elapsedSec, dragPos = null) {
   const [baseAndQuery, hash] = rawUrl.split("#");
   const [page, query = ""] = baseAndQuery.split("?");
   const params = new URLSearchParams(query);
   params.set("defense", "1");
   params.set("t", String(Math.max(0, Math.floor(elapsedSec))));
+  if (dragPos && Number.isFinite(dragPos.x) && Number.isFinite(dragPos.y)) {
+    params.set("dx", String(Math.round(dragPos.x)));
+    params.set("dy", String(Math.round(dragPos.y)));
+  }
   return `${page}?${params.toString()}${hash ? `#${hash}` : ""}`;
 }
 
@@ -75,6 +79,8 @@ function buildExitHref() {
   const url = new URL(window.location.href);
   url.searchParams.delete("defense");
   url.searchParams.delete("t");
+  url.searchParams.delete("dx");
+  url.searchParams.delete("dy");
   return url.toString();
 }
 
@@ -110,6 +116,39 @@ function injectStyles() {
       line-height: 1.2;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .defense-relay-bar.is-positioned {
+      bottom: auto;
+      transform: none;
+    }
+    .defense-relay-bar.is-dragging {
+      cursor: grabbing;
+      border-color: rgba(235, 198, 122, 0.78);
+      box-shadow: 0 18px 40px rgba(6, 18, 15, 0.62), 0 0 0 1px rgba(235, 198, 122, 0.25) inset;
+    }
+    .dr-drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 24px;
+      margin-left: -2px;
+      border-radius: 6px;
+      color: rgba(235, 198, 122, 0.78);
+      cursor: grab;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .dr-drag-handle:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fae3ab;
+    }
+    .defense-relay-bar.is-dragging .dr-drag-handle {
+      cursor: grabbing;
     }
     .defense-relay-bar.is-collapsed {
       padding: 5px 9px;
@@ -135,6 +174,12 @@ function injectStyles() {
       color: #e6f2ed;
       font-size: 12px;
       line-height: 1.5;
+      cursor: default;
+      user-select: text;
+    }
+    .defense-relay-bar.is-cue-below .dr-cue-pop {
+      bottom: auto;
+      top: calc(100% + 8px);
     }
     .dr-cue-pop b {
       color: #6ee7b7;
@@ -306,11 +351,27 @@ function initDefenseGuide() {
   let paused = false;
   let collapsed = false;
   let cueOpen = false;
+  let dragPos = null;
+  const initDx = params.get("dx");
+  const initDy = params.get("dy");
+  if (initDx !== null && initDy !== null && Number.isFinite(Number(initDx)) && Number.isFinite(Number(initDy))) {
+    dragPos = { x: Number(initDx), y: Number(initDy) };
+  }
 
   const bar = document.createElement("aside");
   bar.id = "defense-relay-bar";
   bar.className = "defense-relay-bar";
-  bar.setAttribute("aria-label", "5 分钟国赛答辩接力导览");
+  bar.setAttribute("aria-label", "5 分钟国赛答辩接力导览（可拖动）");
+
+  const dragHandle = document.createElement("span");
+  dragHandle.className = "dr-drag-handle";
+  dragHandle.title = "按住拖移答辩接力条，双击恢复默认居中";
+  dragHandle.setAttribute("aria-label", "拖动答辩接力条");
+  dragHandle.innerHTML =
+    '<svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor" aria-hidden="true">' +
+    '<circle cx="2.5" cy="2.5" r="1.25"/><circle cx="7.5" cy="2.5" r="1.25"/>' +
+    '<circle cx="2.5" cy="7" r="1.25"/><circle cx="7.5" cy="7" r="1.25"/>' +
+    '<circle cx="2.5" cy="11.5" r="1.25"/><circle cx="7.5" cy="11.5" r="1.25"/></svg>';
 
   const cuePop = document.createElement("div");
   cuePop.className = "dr-cue-pop";
@@ -348,7 +409,7 @@ function initDefenseGuide() {
     btn.textContent = String(idx + 1);
     btn.title = `第 ${idx + 1} 站：${st.title}（建议 ${st.budgetSec}s）`;
     btn.addEventListener("click", () => {
-      navigate(buildStationHref(st.url, elapsedSec));
+      navigate(buildStationHref(st.url, elapsedSec, dragPos));
     });
     dots.appendChild(btn);
   });
@@ -378,7 +439,7 @@ function initDefenseGuide() {
   prevBtn.disabled = currentIndex === 0;
   prevBtn.addEventListener("click", () => {
     if (currentIndex > 0) {
-      navigate(buildStationHref(STATIONS[currentIndex - 1].url, elapsedSec));
+      navigate(buildStationHref(STATIONS[currentIndex - 1].url, elapsedSec, dragPos));
     }
   });
 
@@ -389,7 +450,7 @@ function initDefenseGuide() {
   nextBtn.textContent = hasNext ? `下一站：${STATIONS[currentIndex + 1].title} →` : "答辩收束 ✓";
   nextBtn.addEventListener("click", () => {
     if (hasNext) {
-      navigate(buildStationHref(STATIONS[currentIndex + 1].url, elapsedSec));
+      navigate(buildStationHref(STATIONS[currentIndex + 1].url, elapsedSec, dragPos));
     } else {
       navigate(buildExitHref());
     }
@@ -417,6 +478,7 @@ function initDefenseGuide() {
     collapsed = !collapsed;
     bar.classList.toggle("is-collapsed", collapsed);
     collapseBtn.textContent = collapsed ? "展开" : "收起";
+    if (dragPos) clampAndApplyPos(dragPos.x, dragPos.y);
   });
 
   const exitBtn = document.createElement("button");
@@ -429,8 +491,79 @@ function initDefenseGuide() {
   });
   utils.append(cueBtn, collapseBtn, exitBtn);
 
-  bar.append(cuePop, badge, head, dots, timerWrap, nav, utils);
+  bar.append(cuePop, dragHandle, badge, head, dots, timerWrap, nav, utils);
   document.body.appendChild(bar);
+
+  function clampAndApplyPos(x, y) {
+    const pad = 8;
+    const rect = bar.getBoundingClientRect();
+    const maxX = Math.max(pad, window.innerWidth - rect.width - pad);
+    const maxY = Math.max(pad, window.innerHeight - rect.height - pad);
+    const cx = Math.min(Math.max(pad, x), maxX);
+    const cy = Math.min(Math.max(pad, y), maxY);
+    dragPos = { x: cx, y: cy };
+    bar.classList.add("is-positioned");
+    bar.style.left = `${cx}px`;
+    bar.style.top = `${cy}px`;
+    bar.classList.toggle("is-cue-below", cy < 150);
+  }
+
+  function resetPos() {
+    dragPos = null;
+    bar.classList.remove("is-positioned", "is-cue-below");
+    bar.style.left = "";
+    bar.style.top = "";
+  }
+
+  if (dragPos) {
+    clampAndApplyPos(dragPos.x, dragPos.y);
+  }
+
+  let dragState = null;
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest("button, a, input, select, textarea, .dr-cue-pop")) return;
+    const rect = bar.getBoundingClientRect();
+    dragState = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      moved: false,
+    };
+    try {
+      bar.setPointerCapture(e.pointerId);
+    } catch {}
+  });
+
+  bar.addEventListener("pointermove", (e) => {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    if (!dragState.moved && Math.hypot(dx, dy) < 3) return;
+    if (!dragState.moved) {
+      dragState.moved = true;
+      bar.classList.add("is-dragging");
+    }
+    clampAndApplyPos(dragState.originX + dx, dragState.originY + dy);
+  });
+
+  function endDrag(e) {
+    if (!dragState || (e.pointerId !== undefined && e.pointerId !== dragState.pointerId)) return;
+    bar.classList.remove("is-dragging");
+    try {
+      if (bar.hasPointerCapture(dragState.pointerId)) bar.releasePointerCapture(dragState.pointerId);
+    } catch {}
+    dragState = null;
+  }
+
+  bar.addEventListener("pointerup", endDrag);
+  bar.addEventListener("pointercancel", endDrag);
+  dragHandle.addEventListener("dblclick", resetPos);
+  window.addEventListener("resize", () => {
+    if (dragPos) clampAndApplyPos(dragPos.x, dragPos.y);
+  });
 
   function renderTimer() {
     timeEl.textContent = `${formatTime(elapsedSec)} / ${formatTime(TOTAL_BUDGET_SEC)}`;
