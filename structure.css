@@ -1274,6 +1274,141 @@ body.atlas-light .stage-hint-pill {
 }
 
 /* ==========================================================================
+ * 高定物理微交互与立体实体键帽升级（流体滑块 · 顶部内高光 · 物理按压下沉 · 弹性开关）
+ * ========================================================================== */
+
+/* 1. 分段控制器凹槽 + 弹簧流体滑块 (.sex-switch / .preset-segmented / .slicer-modes) */
+.sex-switch.gf-seg-host,
+.preset-segmented.gf-seg-host,
+.slicer-modes.gf-seg-host {
+  padding: 4px;
+  border-radius: 9px;
+  background: rgba(20, 42, 37, 0.06);
+  border: 1px solid rgba(168, 119, 44, 0.24);
+  box-shadow: inset 0 1.5px 3px rgba(20, 42, 37, 0.09);
+}
+.atlas-body:not(.atlas-light) .sex-switch.gf-seg-host,
+.atlas-body:not(.atlas-light) .preset-segmented.gf-seg-host,
+.atlas-body:not(.atlas-light) .slicer-modes.gf-seg-host {
+  background: rgba(4, 14, 16, 0.56);
+  border-color: rgba(148, 210, 198, 0.16);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.36);
+}
+.sex-switch.gf-seg-host > button,
+.preset-segmented.gf-seg-host > button,
+.slicer-modes.gf-seg-host > button {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transition: color 0.24s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.sex-switch.gf-seg-host > button.is-active,
+.preset-segmented.gf-seg-host > button.is-on,
+.slicer-modes.gf-seg-host > button.is-on {
+  color: #fffdf8 !important;
+  font-weight: 700;
+}
+.sex-switch.gf-seg-host .gf-seg-glide,
+.preset-segmented.gf-seg-host .gf-seg-glide,
+.slicer-modes.gf-seg-host .gf-seg-glide {
+  border-radius: 6px;
+  background: linear-gradient(180deg, #218b76 0%, #146353 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1.5px 0 rgba(7, 36, 30, 0.36),
+    0 3px 10px rgba(22, 105, 89, 0.30);
+}
+
+/* 2. 实体宋瓷立体键帽（解剖系统格 / 顶栏功能钮 / 载入按钮 / 底部浮动岛按钮） */
+.atlas-light .system-grid button,
+.atlas-light .hud-btn-ghost,
+.atlas-light .hud-action-btn,
+.atlas-light .stage-floating-island button,
+.atlas-light .sel-crosslink {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(168, 119, 44, 0.28);
+  background:
+    radial-gradient(circle 72px at var(--bx, 50%) var(--by, 50%), rgba(22, 105, 89, 0.11), transparent 68%),
+    linear-gradient(180deg, #ffffff 0%, #f9f5eb 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 0 rgba(168, 119, 44, 0.14),
+    0 1px 2px rgba(20, 42, 37, 0.06),
+    0 3px 8px rgba(20, 42, 37, 0.05);
+  transition:
+    transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.22s ease,
+    background 0.2s ease;
+}
+.atlas-light .system-grid button:hover,
+.atlas-light .hud-btn-ghost:hover,
+.atlas-light .hud-action-btn:hover,
+.atlas-light .stage-floating-island button:hover,
+.atlas-light .sel-crosslink:hover {
+  border-color: rgba(22, 105, 89, 0.56);
+  color: #166959;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 0 rgba(22, 105, 89, 0.18),
+    0 5px 12px rgba(22, 105, 89, 0.14);
+}
+.atlas-light .system-grid button:active,
+.atlas-light .hud-btn-ghost:active,
+.atlas-light .hud-action-btn:active,
+.atlas-light .stage-floating-island button:active,
+.atlas-light .sel-crosslink:active {
+  transform: translateY(1.5px) scale(0.97);
+  box-shadow: inset 0 2px 3px rgba(20, 42, 37, 0.14);
+}
+.atlas-light .system-grid button.active,
+.atlas-light .stage-floating-island button.is-on,
+.atlas-light .stage-floating-island button[aria-pressed="true"] {
+  border-color: #166959;
+  background: linear-gradient(180deg, #1f8672 0%, #146152 100%);
+  color: #fffdf8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 rgba(7, 36, 30, 0.34),
+    0 5px 14px rgba(22, 105, 89, 0.28);
+}
+.atlas-light .system-grid button.active span {
+  color: #d6f5ec;
+}
+
+/* 右侧脏器目录项微交互 */
+.organ-item {
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.organ-item:hover {
+  transform: translateX(3px);
+}
+.organ-item:active {
+  transform: scale(0.98);
+}
+
+/* 3. iOS 风格果冻拉伸弹性开关 (.hud-switch .switch-track) */
+.hud-switch .switch-track {
+  box-shadow: inset 0 1.5px 3px rgba(15, 36, 32, 0.18);
+  transition: background 0.26s ease, box-shadow 0.26s ease;
+}
+.hud-switch .switch-track::after {
+  box-shadow: 0 2px 5px rgba(12, 30, 26, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.18s ease;
+}
+.hud-switch:active input:not(:disabled) + .switch-track::after {
+  width: 18px;
+}
+.hud-switch input:checked + .switch-track {
+  box-shadow: inset 0 1px 2px rgba(7, 36, 30, 0.28), 0 0 10px rgba(22, 105, 89, 0.24);
+}
+
+/* ==========================================================================
  * 关键帧动画与动效降级
  * ========================================================================== */
 @keyframes pulseDot {

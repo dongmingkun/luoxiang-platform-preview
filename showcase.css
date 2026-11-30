@@ -173,39 +173,42 @@ summary:focus-visible {
 
 .cs-nav-glide {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
+  top: 3px;
+  bottom: 3px;
   left: 0;
   width: 0;
+  border-radius: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(180deg, rgba(235, 198, 122, 0.14), rgba(235, 198, 122, 0.04));
+  background: radial-gradient(ellipse 85% 95% at 50% 50%, rgba(235, 198, 122, 0.18), rgba(92, 228, 196, 0.04) 72%, transparent 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.28);
   color: var(--cs-gold-bright);
   opacity: 0;
   pointer-events: none;
   transition:
-    transform 0.34s var(--cs-spring),
-    width 0.28s var(--cs-ease),
+    transform 0.36s var(--cs-spring),
+    width 0.30s var(--cs-ease),
     opacity 0.22s ease;
   z-index: 0;
 }
 .cs-nav-glide .glide-seal-dot {
-  width: 5px;
-  height: 5px;
+  width: 4.5px;
+  height: 4.5px;
   border-radius: 1px;
-  transform: rotate(45deg);
-  background: #d84b36;
-  box-shadow: 0 0 6px rgba(216, 75, 54, 0.85);
+  transform: translateY(-1px) rotate(45deg);
+  background: #df4d36;
+  box-shadow: 0 0 8px rgba(223, 77, 54, 0.85);
 }
 .cs-nav-glide .glide-brush {
-  width: 84%;
-  height: 6px;
+  width: 78%;
+  height: 5px;
   display: block;
 }
 .cs-header.is-scrolled .cs-nav-glide {
-  background: rgba(22, 105, 89, 0.08);
+  background: radial-gradient(ellipse 85% 95% at 50% 50%, rgba(22, 105, 89, 0.12), transparent 85%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   color: var(--cs-jade);
 }
 
@@ -722,27 +725,31 @@ summary:focus-visible {
 
 /* 主匾一：赤金宣纸漆金匾（配朱砂「教」印） */
 .cs-btn-gold {
-  border: 1px solid rgba(255, 236, 186, 0.78);
+  border: 1px solid rgba(255, 236, 186, 0.80);
   background:
-    radial-gradient(circle 110px at var(--bx, 50%) var(--by, 50%), rgba(255, 250, 230, 0.50), transparent 62%),
-    linear-gradient(145deg, #ebd090 0%, #d4a44b 54%, #b68029 100%);
+    radial-gradient(circle 110px at var(--bx, 50%) var(--by, 50%), rgba(255, 250, 230, 0.52), transparent 62%),
+    linear-gradient(180deg, #f0d696 0%, #d5a54d 54%, #b37c24 100%);
   color: #152e29;
   box-shadow:
-    0 12px 28px rgba(6, 20, 18, 0.44),
-    inset 0 1px 0 rgba(255, 250, 232, 0.65);
+    inset 0 1px 0 rgba(255, 252, 236, 0.78),
+    inset 0 -3px 0 rgba(108, 68, 12, 0.42),
+    0 4px 8px rgba(6, 20, 18, 0.32),
+    0 14px 30px rgba(6, 20, 18, 0.42);
   animation: heroBtnFloatA 4.2s ease-in-out infinite;
 }
 
 /* 主匾二：石青黛玉描金匾（配赤金「经」印） */
 .cs-btn-jade {
-  border: 1px solid rgba(235, 198, 122, 0.58);
+  border: 1px solid rgba(235, 198, 122, 0.62);
   background:
-    radial-gradient(circle 110px at var(--bx, 50%) var(--by, 50%), rgba(235, 198, 122, 0.26), transparent 64%),
-    linear-gradient(145deg, #1b5c4f 0%, #12433a 58%, #0d322b 100%);
+    radial-gradient(circle 110px at var(--bx, 50%) var(--by, 50%), rgba(235, 198, 122, 0.28), transparent 64%),
+    linear-gradient(180deg, #1f6859 0%, #14493f 56%, #0d322b 100%);
   color: #fbf3df;
   box-shadow:
-    0 12px 28px rgba(6, 20, 18, 0.46),
-    inset 0 1px 0 rgba(242, 212, 148, 0.24);
+    inset 0 1px 0 rgba(248, 224, 166, 0.34),
+    inset 0 -3px 0 rgba(4, 18, 15, 0.54),
+    0 4px 8px rgba(6, 20, 18, 0.34),
+    0 14px 30px rgba(6, 20, 18, 0.44);
   animation: heroBtnFloatB 4.2s ease-in-out 1.6s infinite;
 }
 
