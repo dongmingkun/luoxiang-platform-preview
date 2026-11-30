@@ -738,17 +738,42 @@ function animate() {
 resize();
 standardView('front', false, false);
 animate();
-// Automatically load local integrated male model if available on the preview server; silently fallback if absent.
-viewerRelease.then(release => {
+// Automatically load local integrated model (honoring ?sex=, ?focus=, ?slice= deep links from lab.html).
+const urlParams = new URLSearchParams(location.search);
+const urlSex = urlParams.get('sex');
+const urlFocus = urlParams.get('focus');
+const urlSlice = urlParams.get('slice');
+
+function applyDeepLinkFocus() {
+  if (!urlFocus || !organs.size) return;
+  const matchedKey = [...organs.keys()].find(k => k.toLowerCase() === urlFocus.toLowerCase());
+  if (!matchedKey) return;
+  selectOrgan(matchedKey, false);
+  const organ = organs.get(matchedKey);
+  if (organ && (urlSlice === 'y' || urlSlice === 'x')) {
+    clipMode = urlSlice;
+    document.querySelectorAll('[data-clip]').forEach(b => b.classList.toggle('is-on', b.dataset.clip === clipMode));
+    if (clipMode === 'y' && height > 0) {
+      organ.mesh.localToWorld(organ.center.copy(organ.anchor));
+      clipRatio = THREE.MathUtils.clamp(((organ.center.y - modelBounds.min.y) / height) + 0.05, 0.12, 0.92);
+      if ($('clip-slider')) $('clip-slider').value = String(Math.round(clipRatio * 100));
+    }
+    refresh();
+  }
+}
+
+viewerRelease.then(async release => {
   const choices = Array.from($('integrated-sex').options);
   choices.forEach(option => { option.disabled = !canLoad(release, option.value); });
-  const initial = choices.find(option => !option.disabled);
+  const requested = urlSex && choices.find(o => o.value === urlSex && !o.disabled);
+  const initial = requested || choices.find(option => !option.disabled);
   if (!initial) {
     $('load-integrated').disabled = true;
     status('可自行选择本机 GLB 查看结构，或由队长接入已核验的教学模型。');
   } else if (!loadToken) {
     $('integrated-sex').value = initial.value;
-    loadIntegrated(initial.value, true);
+    await loadIntegrated(initial.value, true);
+    applyDeepLinkFocus();
   }
 });
 

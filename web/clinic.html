@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>复诊教学演练 · 络象经纬</title>
     <link rel="stylesheet" href="platform-theme.css" />
-    <link rel="stylesheet" href="clinic.css?v=20261130rules" />
+    <link rel="stylesheet" href="clinic.css?v=20261130rules2" />
     <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
     <link rel="stylesheet" href="guofeng-pages.css?v=20261130audit" />
   </head>
@@ -146,7 +146,11 @@
                   <strong>辨证—方药配伍知识图谱校验（02 × 07 联动）</strong>
                   <small id="rx-rule-summary">正在校验当前辨证记录与方药草稿…</small>
                 </div>
-                <span id="rx-rule-badge" class="rx-rule-badge is-ok">校验通过</span>
+                <div class="rx-rule-head-actions">
+                  <button type="button" id="btn-rx-demo-conflict" class="rx-demo-btn">一键注入冲突样例</button>
+                  <button type="button" id="btn-rx-demo-restore" class="rx-demo-btn is-muted" hidden>还原草稿</button>
+                  <span id="rx-rule-badge" class="rx-rule-badge is-ok">校验通过</span>
+                </div>
               </div>
               <div id="rx-rule-list" class="rx-rule-list"></div>
               <p class="rx-rule-foot">仅依据《素问》寒热原则及传统十八反/十九畏教学歌诀作课堂纠偏提示，不构成临床审方或处方指导。</p>
@@ -210,7 +214,7 @@
         </div>
       </details>
     </main>
-    <script type="module" src="src/clinic.js?v=20261130rules"></script>
+    <script type="module" src="src/clinic.js?v=20261130rules2"></script>
     <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>
 </body>
 </html>

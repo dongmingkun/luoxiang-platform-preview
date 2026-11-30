@@ -381,6 +381,7 @@ async function changeSex(next) {
     setSexButtons(sex);
     sexLoading = false;
     setVisualMode(visualMode, false);
+    if (window.__syncBoneCunSex) window.__syncBoneCunSex(sex);
     addMessage("agent", next === "female"
       ? "已切换为女性教学模型：比例重建教学网格，模型版本可在总览核对。"
       : "已切换为男性教学模型：骨盆外表面已做隐私处理。");
@@ -741,9 +742,57 @@ async function boot() {
       cunToggle.classList.toggle("is-on", boneCunEnabled);
       cunToggle.setAttribute("aria-pressed", String(boneCunEnabled));
       cunToggle.textContent = boneCunEnabled ? "隐藏 42 穴骨度重投影" : "开启 42 穴骨度重投影";
+      const shortcut = $("btn-bone-cun-shortcut");
+      if (shortcut) {
+        shortcut.classList.toggle("is-on", boneCunEnabled);
+        shortcut.setAttribute("aria-pressed", String(boneCunEnabled));
+      }
       recomputeBoneCun();
     });
   }
+  const cunShortcut = $("btn-bone-cun-shortcut");
+  if (cunShortcut) {
+    cunShortcut.addEventListener("click", () => {
+      const layersTab = $("tab-layers");
+      if (layersTab && layersTab.getAttribute("aria-selected") !== "true") layersTab.click();
+      if (!boneCunEnabled) {
+        boneCunEnabled = true;
+        cunToggle?.classList.add("is-on");
+        cunToggle?.setAttribute("aria-pressed", "true");
+        if (cunToggle) cunToggle.textContent = "隐藏 42 穴骨度重投影";
+      } else {
+        boneCunEnabled = false;
+        cunToggle?.classList.remove("is-on");
+        cunToggle?.setAttribute("aria-pressed", "false");
+        if (cunToggle) cunToggle.textContent = "开启 42 穴骨度重投影";
+      }
+      cunShortcut.classList.toggle("is-on", boneCunEnabled);
+      cunShortcut.setAttribute("aria-pressed", String(boneCunEnabled));
+      recomputeBoneCun();
+      $("bone-cun-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }
+  $("btn-cun-template")?.addEventListener("click", () => {
+    if (!lastBoneCunResult) recomputeBoneCun();
+    const samplePts = (lastBoneCunResult?.points || []).slice(0, 10);
+    const header = "code,name,meridian,x_cm,y_cm,z_cm,reviewer_note";
+    const rows = samplePts.length
+      ? samplePts.map(p => `${p.id},${p.name},${p.meridian},${p.coordCm.x},${p.coordCm.y},${p.coordCm.z},请替换为针灸教师审定坐标`)
+      : ["ST36,足三里,ST,11.2,48.5,5.1,示例行", "SP6,三阴交,SP,7.8,24.2,0.8,示例行"];
+    const blob = new Blob(["\uFEFF" + [header, ...rows].join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `络象经纬_专家标定代表穴模板_${sex}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  window.__syncBoneCunSex = nextSex => {
+    if (cunHeightInput) cunHeightInput.value = nextSex === "female" ? "162" : "172";
+    recomputeBoneCun();
+  };
   cunHeightInput?.addEventListener("input", () => {
     if (!boneCunEnabled && cunToggle) {
       boneCunEnabled = true;

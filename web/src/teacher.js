@@ -219,6 +219,68 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
     const m = mean(arr);
     return Math.sqrt(arr.reduce((a, b) => a + (b - m) ** 2, 0) / (arr.length - 1));
   };
+  function logGamma(z) {
+    const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.001208650973866179, -0.000005395239384953];
+    let x = z;
+    let y = z;
+    let tmp = x + 5.5;
+    tmp -= (x + 0.5) * Math.log(tmp);
+    let ser = 1.000000000190015;
+    for (let j = 0; j < c.length; j += 1) { y += 1; ser += c[j] / y; }
+    return -tmp + Math.log(2.5066282746310005 * ser / x);
+  }
+  function betacf(a, b, x) {
+    const fpmin = 1e-30;
+    let qab = a + b, qap = a + 1, qam = a - 1;
+    let c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < fpmin) d = fpmin;
+    d = 1 / d;
+    let h = d;
+    for (let m = 1; m <= 120; m += 1) {
+      const m2 = 2 * m;
+      let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < fpmin) d = fpmin;
+      c = 1 + aa / c; if (Math.abs(c) < fpmin) c = fpmin;
+      d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < fpmin) d = fpmin;
+      c = 1 + aa / c; if (Math.abs(c) < fpmin) c = fpmin;
+      d = 1 / d;
+      const del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < 1e-8) break;
+    }
+    return h;
+  }
+  function betai(a, b, x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+    if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+    return 1 - bt * betacf(b, a, 1 - x) / b;
+  }
+  function welchTest(a, b) {
+    if (a.length < 2 || b.length < 2) return null;
+    const m1 = mean(a), m2 = mean(b);
+    const v1 = sd(a) ** 2, v2 = sd(b) ** 2;
+    const se2 = v1 / a.length + v2 / b.length;
+    if (se2 <= 0) return null;
+    const t = (m1 - m2) / Math.sqrt(se2);
+    const df = (se2 ** 2) / (((v1 / a.length) ** 2) / (a.length - 1) + ((v2 / b.length) ** 2) / (b.length - 1));
+    const p = betai(df / 2, 0.5, df / (df + t * t));
+    return { t, df, p };
+  }
+  function downloadTextCsv(filename, text) {
+    const blob = new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   function parseCsvRow(line) {
     const out = [];
@@ -287,11 +349,13 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
     const gainDiff = expGain - ctrlGain;
 
     let cohenD = null;
+    let welch = null;
     if (expGains.length >= 2 && ctrlGains.length >= 2) {
       const s1 = sd(expGains);
       const s2 = sd(ctrlGains);
       const pooled = Math.sqrt((((expGains.length - 1) * s1 * s1) + ((ctrlGains.length - 1) * s2 * s2)) / (expGains.length + ctrlGains.length - 2));
       if (pooled > 0) cohenD = gainDiff / pooled;
+      welch = welchTest(expGains, ctrlGains);
     }
 
     const isDemo = mode === 'demo';
@@ -309,6 +373,7 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
       $('ev-ctrl-n').textContent = 'n = 0（待采集）';
       $('ev-ctrl-detail').textContent = '前测 — → 后测 —';
       $('ev-gain-diff').textContent = '—';
+      if ($('ev-p-detail')) $('ev-p-detail').textContent = 't = — · 双尾 p = —（待实测）';
       $('ev-cohen-d').textContent = '—';
     } else {
       if (badge) badge.textContent = isDemo ? '格式预览样例 · 非实测数据' : `已汇总真实样本 n = ${exp.length + ctrl.length}`;
@@ -323,6 +388,14 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
       $('ev-ctrl-n').textContent = `n = ${ctrl.length}${isDemo ? '（样例）' : ''}`;
       $('ev-ctrl-detail').textContent = ctrl.length ? `前测 ${ctrlPre.toFixed(1)} → 后测 ${ctrlPost.toFixed(1)}（+${ctrlGain.toFixed(1)}）` : '暂无对照组记录';
       $('ev-gain-diff').textContent = exp.length && ctrl.length ? `${gainDiff >= 0 ? '+' : ''}${gainDiff.toFixed(1)} 分` : '—';
+      if ($('ev-p-detail')) {
+        if (welch) {
+          const pTxt = welch.p < 0.001 ? '< 0.001' : welch.p.toFixed(4);
+          $('ev-p-detail').textContent = `Welch t = ${welch.t.toFixed(2)} · p = ${pTxt}${isDemo ? '（样例）' : ''}`;
+        } else {
+          $('ev-p-detail').textContent = '需每组 ≥ 2 人计算 t 与 p 值';
+        }
+      }
       $('ev-cohen-d').textContent = cohenD !== null ? `d = ${cohenD.toFixed(2)}${isDemo ? '（样例）' : ''}` : '需每组 ≥ 2 人';
     }
 
@@ -380,6 +453,14 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
 
   demoBtn?.addEventListener('click', () => renderEvidence(FORMAT_PREVIEW_SAMPLE, 'demo'));
   resetBtn?.addEventListener('click', () => renderEvidence([], 'empty'));
+  $('evidence-download-tpl')?.addEventListener('click', () => {
+    const csv = [
+      'participant_id,group,pre_score,post_score,note',
+      'E-001,experimental,,,请填写三维实验组实测前测与后测百分制得分',
+      'C-001,control,,,请填写传统二维对照组实测前测与后测百分制得分',
+    ].join('\r\n') + '\r\n';
+    downloadTextCsv('络象经纬_08对照实验汇总模板.csv', csv);
+  });
   csvInput?.addEventListener('change', async e => {
     const files = [...(e.target.files || [])];
     e.target.value = '';
@@ -396,5 +477,104 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
       return;
     }
     renderEvidence(allRows, 'live');
+  });
+
+  // 专家代表穴标定一致率 ICC(2,1) 计算器（二维随机绝对一致性，沿三维坐标向量合成）
+  function computeIcc21(matrix) {
+    // matrix: n targets x k raters
+    const n = matrix.length;
+    const k = matrix[0]?.length || 0;
+    if (n < 2 || k < 2) return null;
+    const grand = mean(matrix.flat());
+    const rowMeans = matrix.map(r => mean(r));
+    const colMeans = Array.from({ length: k }, (_, j) => mean(matrix.map(r => r[j])));
+    const ssR = k * rowMeans.reduce((acc, rm) => acc + (rm - grand) ** 2, 0);
+    const ssC = n * colMeans.reduce((acc, cm) => acc + (cm - grand) ** 2, 0);
+    let ssT = 0;
+    for (let i = 0; i < n; i += 1) {
+      for (let j = 0; j < k; j += 1) ssT += (matrix[i][j] - grand) ** 2;
+    }
+    const ssE = Math.max(0, ssT - ssR - ssC);
+    const msR = ssR / (n - 1);
+    const msC = ssC / (k - 1);
+    const msE = ssE / ((n - 1) * (k - 1));
+    const denom = msR + (k - 1) * msE + (k * (msC - msE)) / n;
+    return denom > 0 ? (msR - msE) / denom : 0;
+  }
+
+  function parseExpertCoordCsv(text) {
+    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) return new Map();
+    const h = parseCsvRow(lines[0]).map(x => x.toLowerCase());
+    const ic = h.indexOf('code'), ix = h.indexOf('x_cm'), iy = h.indexOf('y_cm'), iz = h.indexOf('z_cm');
+    if (ic < 0 || ix < 0 || iy < 0 || iz < 0) return new Map();
+    const map = new Map();
+    for (let i = 1; i < lines.length; i += 1) {
+      const c = parseCsvRow(lines[i]);
+      const code = (c[ic] || '').toUpperCase();
+      const x = Number(c[ix]), y = Number(c[iy]), z = Number(c[iz]);
+      if (code && Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) map.set(code, [x, y, z]);
+    }
+    return map;
+  }
+
+  function evaluateExpertMaps(maps, isDemo = false) {
+    const out = $('icc-result');
+    const iccBadge = $('icc-badge');
+    if (!out || maps.length < 2) return;
+    const commonCodes = [...maps[0].keys()].filter(code => maps.every(m => m.has(code)));
+    if (commonCodes.length < 2) {
+      out.textContent = '各专家文件共同匹配的穴位编码不足 2 个，请确认均包含 code,x_cm,y_cm,z_cm 列。';
+      return;
+    }
+    const matX = commonCodes.map(c => maps.map(m => m.get(c)[0]));
+    const matY = commonCodes.map(c => maps.map(m => m.get(c)[1]));
+    const matZ = commonCodes.map(c => maps.map(m => m.get(c)[2]));
+    const iccMean = mean([computeIcc21(matX), computeIcc21(matY), computeIcc21(matZ)]);
+    let spreadSum = 0;
+    for (const c of commonCodes) {
+      const pts = maps.map(m => m.get(c));
+      const cx = mean(pts.map(p => p[0])), cy = mean(pts.map(p => p[1])), cz = mean(pts.map(p => p[2]));
+      spreadSum += mean(pts.map(p => Math.hypot((p[0] - cx) * 10, (p[1] - cy) * 10, (p[2] - cz) * 10)));
+    }
+    const meanSpreadMm = spreadSum / commonCodes.length;
+    if (iccBadge) iccBadge.textContent = isDemo ? '格式预览样例 · 非实测标定' : `${maps.length} 位专家 · ${commonCodes.length} 穴已核验`;
+    out.textContent = `${isDemo ? '【格式预览样例 · 非实测数据】' : ''}共匹配 ${maps.length} 位评定者 × ${commonCodes.length} 个代表穴：三维均值 ICC(2,1) = ${iccMean.toFixed(3)}，专家间平均三维离散半径 = ${meanSpreadMm.toFixed(1)} mm。`;
+  }
+
+  $('icc-download-tpl')?.addEventListener('click', () => {
+    const csv = [
+      'code,x_cm,y_cm,z_cm,notes',
+      'LU9,-24.2,92.1,3.4,太渊（请由针灸教师按实测三维坐标填写）',
+      'LI4,-27.5,86.4,2.8,合谷',
+      'ST36,11.2,48.5,5.1,足三里',
+      'SP6,7.8,24.2,0.8,三阴交',
+      'KI3,6.9,9.6,-2.4,太溪',
+      'GV4,0.0,104.2,-10.8,命门',
+      'ST25,4.6,102.5,11.2,天枢',
+      'CV12,0.0,111.6,11.8,中脘',
+    ].join('\r\n') + '\r\n';
+    downloadTextCsv('络象经纬_专家标定一致率ICC模板.csv', csv);
+  });
+  $('icc-preview-demo')?.addEventListener('click', () => {
+    const base = [
+      ['LU9', -24.2, 92.1, 3.4], ['LI4', -27.5, 86.4, 2.8], ['ST36', 11.2, 48.5, 5.1], ['SP6', 7.8, 24.2, 0.8],
+      ['KI3', 6.9, 9.6, -2.4], ['GV4', 0.0, 104.2, -10.8], ['ST25', 4.6, 102.5, 11.2], ['CV12', 0.0, 111.6, 11.8],
+    ];
+    const m1 = new Map(base.map(([c, x, y, z]) => [c, [x, y, z]]));
+    const m2 = new Map(base.map(([c, x, y, z], i) => [c, [x + (i % 2 ? 0.35 : -0.30), y + 0.40, z - 0.25]]));
+    const m3 = new Map(base.map(([c, x, y, z], i) => [c, [x - 0.20, y + (i % 2 ? -0.35 : 0.30), z + 0.30]]));
+    evaluateExpertMaps([m1, m2, m3], true);
+  });
+  $('icc-csv-files')?.addEventListener('change', async e => {
+    const files = [...(e.target.files || [])];
+    e.target.value = '';
+    if (files.length < 2) {
+      if ($('icc-result')) $('icc-result').textContent = '计算 ICC(2,1) 至少需要同时选择 2 份不同专家的标定 CSV 文件。';
+      return;
+    }
+    const maps = [];
+    for (const f of files) maps.push(parseExpertCoordCsv(await f.text()));
+    evaluateExpertMaps(maps, false);
   });
 })();
