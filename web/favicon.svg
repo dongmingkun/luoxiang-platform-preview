@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E7B6A"/>
+      <stop offset="55%" stop-color="#0E4D42"/>
+      <stop offset="100%" stop-color="#072D26"/>
+    </linearGradient>
+    <radialGradient id="topGlow" cx="28%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#60DFC6" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#0E4D42" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="yangGrad" x1="15%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFF2C6"/>
+      <stop offset="50%" stop-color="#F1C36A"/>
+      <stop offset="100%" stop-color="#C98A2B"/>
+    </linearGradient>
+    <linearGradient id="yinGrad" x1="15%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#E4F5F0"/>
+      <stop offset="100%" stop-color="#BADFD4"/>
+    </linearGradient>
+    <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE5A8"/>
+      <stop offset="50%" stop-color="#D4A14C"/>
+      <stop offset="100%" stop-color="#FDE5A8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 故宫深松青绿圆角底板 -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#topGlow)"/>
+  <rect x="36" y="36" width="440" height="440" rx="94" fill="none" stroke="url(#goldRing)" stroke-width="6" stroke-opacity="0.68"/>
+
+  <!-- 经纬络象轨道（呼应三维经脉） -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#9EE0D1" stroke-width="4.5" stroke-dasharray="14 14" stroke-opacity="0.46"/>
+  <ellipse cx="256" cy="256" rx="196" ry="72" transform="rotate(-32 256 256)" fill="none" stroke="#F5D38A" stroke-width="5" stroke-opacity="0.44"/>
+  <ellipse cx="256" cy="256" rx="196" ry="72" transform="rotate(32 256 256)" fill="none" stroke="#9FE0D1" stroke-width="5" stroke-opacity="0.38"/>
+
+  <!-- 四向经穴节点 -->
+  <circle cx="256" cy="60" r="12" fill="#FAE19E"/>
+  <circle cx="256" cy="452" r="12" fill="#FAE19E"/>
+  <circle cx="60" cy="256" r="12" fill="#B5EDE2"/>
+  <circle cx="452" cy="256" r="12" fill="#B5EDE2"/>
+
+  <!-- 中医太极阴阳鱼：左阴清润玉白 × 右阳温润赤金 -->
+  <circle cx="256" cy="256" r="136" fill="url(#yinGrad)"/>
+  <path d="M 256 120 A 136 136 0 0 1 256 392 Z" fill="url(#yangGrad)"/>
+  <circle cx="256" cy="188" r="68" fill="url(#yangGrad)"/>
+  <circle cx="256" cy="324" r="68" fill="url(#yinGrad)"/>
+  <circle cx="256" cy="188" r="23" fill="#0B3E35"/>
+  <circle cx="256" cy="324" r="23" fill="#C98827"/>
+  <circle cx="256" cy="256" r="137" fill="none" stroke="url(#goldRing)" stroke-width="7.5"/>
+</svg>
