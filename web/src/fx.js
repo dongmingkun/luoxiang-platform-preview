@@ -195,6 +195,7 @@ export function createClock() {
   group.add(pointer);
 
   let timeOfDay = 3.4;
+  let autoAdvance = true;
   function apply(state) {
     const idx = Math.floor((((timeOfDay + 1) % 24) + 24) % 24 / 2) % 12;
     const entry = CLOCK_ENTRIES[idx];
@@ -207,7 +208,7 @@ export function createClock() {
       const active = i === idx;
       const blocked = state.blockedMeridian && s.entry.id === state.blockedMeridian && state.stagnation > 0.1;
       s.material.color.copy(blocked ? new THREE.Color("#a82eff") : s.baseColor);
-      s.material.opacity = active ? 0.85 : 0.16;
+      s.material.opacity = active ? 0.92 : 0.18;
       if (blocked) s.material.opacity *= 0.55;
     });
     return entry;
@@ -216,9 +217,15 @@ export function createClock() {
   return {
     group,
     update(state, dt) {
-      timeOfDay = (timeOfDay + dt * 0.55) % 24;
+      if (autoAdvance) timeOfDay = (timeOfDay + dt * 0.55) % 24;
       return apply(state);
     },
+    setTimeOfDay(hour, state) {
+      timeOfDay = ((Number(hour) % 24) + 24) % 24;
+      autoAdvance = false;
+      return state ? apply(state) : CLOCK_ENTRIES[Math.floor((((timeOfDay + 1) % 24) + 24) % 24 / 2) % 12];
+    },
+    setAutoAdvance(flag) { autoAdvance = Boolean(flag); },
     get timeOfDay() { return timeOfDay; },
     setVisible(v) { group.visible = v; },
   };

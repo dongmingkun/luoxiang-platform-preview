@@ -8,7 +8,7 @@ import {
   buildAnalysisReply, buildTreatmentReply, urgentReply, detectFormula,
   detectOrgan, detectMeridian, isCompareIntent, isResetIntent, isTreatIntent,
 } from "./agent.js?v=20261108teacher";
-import { TCMScene3D } from "./scene3d.js?v=20261130fix";
+import { TCMScene3D } from "./scene3d.js?v=20261210twin";
 import { solveBoneCunAcupoints, evaluateAgainstExpertCsv } from "./cun-locator.js?v=20261130cun";
 
 const $ = id => document.getElementById(id);

@@ -1,0 +1,284 @@
+/* 络象经纬 · 中医数字孪生动力学引擎样式（故宫深松青绿 × 翡翠流光 × 鎏金） */
+
+.tool.tool-hightech {
+  border-color: rgba(242, 198, 108, 0.58) !important;
+  background: linear-gradient(135deg, rgba(16, 86, 73, 0.92), rgba(11, 56, 48, 0.96)) !important;
+  color: #fce4a6 !important;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(62, 232, 188, 0.2), 0 4px 14px rgba(8, 44, 37, 0.35);
+}
+.tool.tool-hightech:hover {
+  border-color: #f8d889 !important;
+  box-shadow: 0 0 14px rgba(62, 232, 188, 0.36);
+}
+.tool.tool-hightech.is-on {
+  background: linear-gradient(135deg, #1b8c76, #0f5d4e) !important;
+  color: #fff6db !important;
+  border-color: #ffe299 !important;
+  box-shadow: 0 0 18px rgba(62, 232, 188, 0.45);
+}
+
+/* 三焦全息断层扫描遥测悬浮条 */
+.scan-telemetry-hud {
+  position: absolute;
+  left: 14px;
+  bottom: 54px;
+  z-index: 16;
+  width: min(312px, calc(100% - 28px));
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(6, 30, 26, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(64, 236, 192, 0.46);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), inset 0 0 16px rgba(42, 198, 162, 0.12);
+  color: #e9faf5;
+  font-size: 11.5px;
+  transition: width 0.2s ease, max-width 0.2s ease;
+}
+#canvas-wrap.dt-open .scan-telemetry-hud {
+  width: min(296px, calc(100% - 344px));
+}
+.scan-telemetry-hud[hidden] { display: none; }
+.scan-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.scan-hud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #52f0c8;
+  letter-spacing: 0.03em;
+}
+.scan-hud-badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #52f0c8;
+  box-shadow: 0 0 8px #52f0c8;
+}
+.scan-hud-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  color: #f7d687;
+  font-weight: 600;
+}
+.scan-hud-organs {
+  margin: 0 0 7px;
+  color: rgba(226, 246, 240, 0.86);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.scan-hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scan-hud-controls input[type="range"] {
+  flex: 1;
+  accent-color: #46e8be;
+  height: 4px;
+}
+.scan-auto-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(70, 232, 190, 0.45);
+  background: rgba(16, 78, 66, 0.78);
+  color: #d8faf0;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.scan-auto-btn.is-on {
+  background: rgba(48, 198, 160, 0.28);
+  border-color: #6df5d0;
+  color: #fff;
+}
+
+/* 数字孪生动力学抽屉面板（位于视口右侧悬浮，绝不挤占默认 3D 视口） */
+.dt-drawer {
+  position: absolute;
+  top: 48px;
+  right: 12px;
+  bottom: 46px;
+  z-index: 22;
+  width: min(318px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: linear-gradient(165deg, rgba(7, 34, 29, 0.93), rgba(5, 22, 19, 0.95));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(238, 196, 108, 0.42);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 232, 175, 0.16);
+  color: #e8f7f2;
+  overflow: hidden;
+}
+.dt-drawer[hidden] { display: none; }
+
+.dt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px 9px;
+  border-bottom: 1px solid rgba(122, 210, 188, 0.18);
+  background: rgba(14, 77, 66, 0.42);
+}
+.dt-head-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dt-kicker {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #f4cc72;
+  font-weight: 700;
+}
+.dt-head-title strong {
+  font-size: 14px;
+  color: #f4fdf9;
+}
+.dt-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dff5ee;
+  cursor: pointer;
+  font-size: 13px;
+}
+.dt-close:hover { background: rgba(255, 255, 255, 0.15); }
+
+.dt-quick-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(122, 210, 188, 0.14);
+}
+.dt-quick-btn {
+  padding: 6px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(112, 206, 184, 0.28);
+  background: rgba(12, 58, 50, 0.65);
+  color: #cdece4;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.dt-quick-btn:hover { border-color: #5ee9c4; color: #fff; }
+.dt-quick-btn.is-on {
+  background: linear-gradient(135deg, rgba(34, 152, 126, 0.85), rgba(19, 102, 85, 0.92));
+  border-color: #f7d683;
+  color: #fff7df;
+  box-shadow: 0 0 12px rgba(62, 232, 188, 0.28);
+}
+
+.dt-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dt-body::-webkit-scrollbar { width: 5px; }
+.dt-body::-webkit-scrollbar-thumb { background: rgba(114, 214, 190, 0.28); border-radius: 4px; }
+
+.dt-card {
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: rgba(10, 44, 38, 0.66);
+  border: 1px solid rgba(114, 206, 184, 0.20);
+}
+.dt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.dt-card-head b {
+  font-size: 12px;
+  color: #f5fbf8;
+}
+.dt-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(58, 216, 176, 0.16);
+  color: #6df2ce;
+  border: 1px solid rgba(72, 224, 184, 0.3);
+}
+.dt-pill[data-tone="cold"] { background: rgba(74, 168, 245, 0.18); color: #8ad0ff; border-color: rgba(86, 184, 255, 0.35); }
+.dt-pill[data-tone="stasis"] { background: rgba(186, 126, 255, 0.18); color: #d5b2ff; border-color: rgba(194, 139, 255, 0.35); }
+.dt-pill[data-tone="heat"] { background: rgba(255, 130, 92, 0.2); color: #ffb299; border-color: rgba(255, 130, 92, 0.38); }
+
+/* 覆盖 .studio-stage canvas { position: absolute; inset: 0; } 与 .canvas-wrap canvas { height: 100%; } */
+#canvas-wrap .dt-drawer canvas {
+  position: static !important;
+  inset: auto !important;
+  z-index: auto !important;
+  width: 100% !important;
+  display: block !important;
+  border-radius: 8px;
+}
+#canvas-wrap .dt-drawer #dt-phase-canvas { height: 142px !important; background: rgba(4, 18, 16, 0.72); }
+#canvas-wrap .dt-drawer #dt-element-canvas { height: 152px !important; background: rgba(4, 18, 16, 0.62); cursor: pointer; }
+#canvas-wrap .dt-drawer #dt-pulse-canvas { height: 78px !important; background: rgba(4, 18, 16, 0.8); }
+
+.dt-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: rgba(206, 236, 228, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-shichen-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.dt-shichen-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 3px;
+  border-radius: 7px;
+  border: 1px solid rgba(114, 206, 184, 0.22);
+  background: rgba(8, 38, 33, 0.72);
+  color: #cdebe3;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.dt-shichen-btn b { font-size: 11px; color: #f6d482; }
+.dt-shichen-btn span { font-size: 10px; opacity: 0.86; }
+.dt-shichen-btn:hover { border-color: #62ecc8; background: rgba(18, 76, 65, 0.86); }
+.dt-shichen-btn.is-on {
+  background: linear-gradient(135deg, #1b7f6b, #0e4d42);
+  border-color: #ffe298;
+  box-shadow: 0 0 10px rgba(246, 212, 130, 0.32);
+}
+
+.dt-boundary-note {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.4;
+  color: rgba(190, 224, 214, 0.66);
+  text-align: center;
+}

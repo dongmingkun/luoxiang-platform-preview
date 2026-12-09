@@ -8,7 +8,7 @@ import { createMeridianSystem } from "./meridians.js?v=20261130audit";
 import { createBodySurface } from "./body-paths.js";
 import { mountFlowDisplay } from "./flow-display.js";
 import { MeridianInspector } from "./model-inspector.js?v=20261130card";
-import { createTaiji, createDantians, createClock, createStasis } from "./fx.js?v=20261107defense";
+import { createTaiji, createDantians, createClock, createStasis } from "./fx.js?v=20261210twin";
 import { ORGAN_META, ZANG_KEYS, NORMAL_STATE } from "./knowledge.js?v=20261107defense";
 
 const SKIN_VERT = /* glsl */ `
@@ -33,8 +33,24 @@ const SKIN_FRAG = /* glsl */ `
   uniform float uMode;
   uniform vec3 uFocusPoint;
   uniform float uFocusRadius;
+  uniform float uTime;
+  uniform float uYin;
+  uniform float uYang;
+  uniform float uQi;
+  uniform float uQiField;
+  uniform float uScanActive;
+  uniform float uScanY;
+  uniform float uModelHeight;
   varying vec3 vN;
   varying vec3 vW;
+
+  // 轻量 GPU 3D 气机流场波函数（零纹理采样，60fps 集显流畅）
+  float qiWave(vec3 p, float t) {
+    float a = sin(p.y * 13.0 - t * 2.1 + sin(p.x * 9.0 + p.z * 7.0) * 1.4);
+    float b = sin(p.y * 23.0 - t * 3.4 - cos(p.z * 11.0 - p.x * 8.0) * 1.2);
+    float c = cos(p.x * 16.0 + p.z * 14.0 + t * 1.1);
+    return 0.5 + 0.28 * a + 0.14 * b + 0.08 * c;
+  }
 
   void main() {
     vec3 N = normalize(vN);
@@ -54,12 +70,64 @@ const SKIN_FRAG = /* glsl */ `
     col += uRim * fres * 0.28;
     col = mix(col, vec3(0.70, 0.22, 0.18), uInflame * 0.18);
     col = mix(col, vec3(0.38, 0.24, 0.48), uBlocked * 0.15);
+
+    float alpha = uOpacity + fres * 0.48 + 0.14;
+
+    // ✦ 高精尖特性一：GPU 阴阳三焦气机场热力着色器（Yin-Yang Volumetric Qi-Field）
+    if (uQiField > 0.01) {
+      float hNorm = clamp(vW.y / max(0.5, uModelHeight), 0.0, 1.0);
+      // 下焦(丹田/腰肾 0.42–0.56) -> 中焦(脾胃 0.56–0.70) -> 上焦(心肺 0.70–0.85)
+      float dantianMask = exp(-pow((hNorm - 0.49) / 0.14, 2.0));
+      float middleMask = exp(-pow((hNorm - 0.64) / 0.13, 2.0));
+      float upperMask = exp(-pow((hNorm - 0.79) / 0.14, 2.0));
+      float flow = qiWave(vW, uTime * (0.7 + uQi * 0.8));
+
+      // 局部阳气温煦指数：阳虚时下焦偏寒蓝，温阳调理后赤金阳气自丹田升腾温煦三焦
+      float yangDelta = (uYang - uYin) * 1.45;
+      float localHeat = clamp(
+        0.50 + yangDelta * (0.78 + 0.45 * dantianMask)
+        + (uYang - 0.45) * 0.65 * (dantianMask + 0.65 * middleMask)
+        + uInflame * 0.42 * upperMask
+        - uBlocked * 0.26 * middleMask
+        + (flow - 0.5) * 0.24,
+        0.0, 1.0
+      );
+
+      vec3 coldYin = vec3(0.11, 0.48, 0.78);    // 玄蓝寒阴
+      vec3 calmJade = vec3(0.15, 0.76, 0.62);   // 阴平阳秘·翡翠玉青
+      vec3 warmYang = vec3(0.96, 0.70, 0.24);   // 温润赤金阳气
+      vec3 hotFire = vec3(0.96, 0.36, 0.20);    // 偏亢实热
+
+      vec3 thermal = localHeat < 0.48
+        ? mix(coldYin, calmJade, smoothstep(0.08, 0.48, localHeat))
+        : (localHeat < 0.80
+            ? mix(calmJade, warmYang, smoothstep(0.48, 0.80, localHeat))
+            : mix(warmYang, hotFire, smoothstep(0.80, 1.0, localHeat)));
+
+      // 沿经脉走向的丝状流光脉动
+      float wisps = smoothstep(0.58, 0.94, flow) * (0.45 + 0.55 * uQi);
+      float fieldBlend = uQiField * (0.46 + 0.34 * fres + 0.20 * wisps);
+      col = mix(col, thermal * (0.76 + 0.45 * wrap) + thermal * wisps * 0.38, clamp(fieldBlend, 0.0, 0.88));
+      col += mix(calmJade, warmYang, localHeat) * fres * uQiField * 0.55;
+      alpha = max(alpha, clamp(0.18 + fres * 0.62 + wisps * 0.18, 0.0, 0.88) * uQiField);
+    }
+
+    // ✦ 高精尖特性二：GPU 全息三焦断层扫描光带（Holographic Cross-Section Scan Band）
+    if (uScanActive > 0.01) {
+      float dy = abs(vW.y - uScanY);
+      float bandCore = smoothstep(0.018, 0.0, dy);
+      float bandHalo = smoothstep(0.085, 0.0, dy) * 0.45;
+      float scanGrid = 0.5 + 0.5 * sin(vW.x * 85.0 + uTime * 3.0) * cos(vW.z * 85.0 - uTime * 2.4);
+      vec3 scanCol = mix(vec3(0.24, 0.95, 0.78), vec3(1.0, 0.82, 0.38), bandCore);
+      col += scanCol * (bandCore * 1.15 + bandHalo * (0.45 + 0.55 * scanGrid)) * uScanActive;
+      alpha = max(alpha, clamp((bandCore * 0.88 + bandHalo * 0.42) * uScanActive, 0.0, 0.94));
+    }
+
     if (uFocusRadius > 0.0) {
       float outside = smoothstep(uFocusRadius * 0.70, uFocusRadius * 1.60, distance(vW, uFocusPoint));
       col = mix(col, vec3(0.10,0.21,0.19) * (0.78 + wrap * 0.68) + uRim * fres * 0.10, outside * 0.88);
     }
-    float alpha = uOpacity + fres * 0.48 + 0.14;
-    gl_FragColor = vec4(col, uMode > 1.5 ? 1.0 : clamp(alpha, 0.0, 0.84));
+    gl_FragColor = vec4(col, uMode > 1.5 ? 1.0 : clamp(alpha, 0.0, 0.90));
   }
 `;
 
@@ -122,6 +190,13 @@ export class TCMScene3D {
     this._calloutSvg = null;
     this._calloutPaths = new Map();
     this._calloutDots = new Map();
+    this.qiFieldEnabled = false;
+    this.qiFieldStrength = 1.0;
+    this.scanEnabled = false;
+    this.scanAuto = true;
+    this.scanNormY = 0.52;
+    this._scanDir = 1;
+    this.scanPlaneGroup = null;
   }
 
   async init(assets) {
@@ -223,6 +298,29 @@ export class TCMScene3D {
     this.scene.add(this.stasis.group);
     this.dantians = createDantians({ dantians: [] });
     this.scene.add(this.dantians.group);
+
+    // ✦ 全息三焦断层扫描光环（随 scanEnabled 显示与巡航）
+    this.scanPlaneGroup = new THREE.Group();
+    this.scanPlaneGroup.name = "SanjiaoScanPlane";
+    this.scanPlaneGroup.visible = false;
+    const scanOuter = new THREE.Mesh(
+      new THREE.RingGeometry(0.36, 0.378, 96),
+      new THREE.MeshBasicMaterial({ color: 0x3ef0c6, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    scanOuter.rotation.x = -Math.PI / 2;
+    const scanInner = new THREE.Mesh(
+      new THREE.RingGeometry(0.24, 0.248, 72),
+      new THREE.MeshBasicMaterial({ color: 0xf6cf76, transparent: true, opacity: 0.64, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    scanInner.rotation.x = -Math.PI / 2;
+    const scanDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.36, 64),
+      new THREE.MeshBasicMaterial({ color: 0x1ea88b, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    scanDisc.rotation.x = -Math.PI / 2;
+    this.scanPlaneGroup.add(scanDisc, scanOuter, scanInner);
+    this.scanPlaneGroup.userData = { scanOuter, scanInner };
+    this.scene.add(this.scanPlaneGroup);
 
     this._resize();
     new ResizeObserver(() => this._resize()).observe(this.container);
@@ -345,6 +443,14 @@ export class TCMScene3D {
         uMode: { value: 1 },
         uFocusPoint: { value: new THREE.Vector3() },
         uFocusRadius: { value: 0 },
+        uTime: { value: 0 },
+        uYin: { value: this.state?.yin ?? 0.5 },
+        uYang: { value: this.state?.yang ?? 0.5 },
+        uQi: { value: this.state?.qi ?? 0.8 },
+        uQiField: { value: this.qiFieldEnabled ? this.qiFieldStrength : 0 },
+        uScanActive: { value: this.scanEnabled ? 1 : 0 },
+        uScanY: { value: this.modelHeight * this.scanNormY },
+        uModelHeight: { value: this.modelHeight },
       },
       transparent: true,
       depthWrite: false,
@@ -540,6 +646,10 @@ export class TCMScene3D {
     if (this.skinMaterial) {
       this.skinMaterial.uniforms.uBlocked.value = s.stagnation;
       this.skinMaterial.uniforms.uInflame.value = s.inflammation;
+      this.skinMaterial.uniforms.uYin.value = s.yin ?? 0.5;
+      this.skinMaterial.uniforms.uYang.value = s.yang ?? 0.5;
+      this.skinMaterial.uniforms.uQi.value = s.qi ?? 0.8;
+      this.skinMaterial.uniforms.uModelHeight.value = this.modelHeight;
     }
     if (this.meridians) this.meridians.update(s, this.affectedMeridians, this.dayNight);
     this._updateLabelClasses();
@@ -692,6 +802,85 @@ export class TCMScene3D {
   setSkinOpacity(v) {
     this.skinOpacity = v;
     if (this.skinMaterial) this.skinMaterial.uniforms.uOpacity.value = v;
+  }
+
+  setQiField(enabled, strength = 1.0) {
+    this.qiFieldEnabled = Boolean(enabled);
+    this.qiFieldStrength = THREE.MathUtils.clamp(Number(strength) || 1.0, 0.2, 1.4);
+    if (this.skinMaterial) {
+      this.skinMaterial.uniforms.uQiField.value = this.qiFieldEnabled ? this.qiFieldStrength : 0;
+    }
+    this.container?.dispatchEvent(new CustomEvent("tcm:qifield", {
+      detail: { enabled: this.qiFieldEnabled, strength: this.qiFieldStrength },
+    }));
+  }
+
+  setScanPlane(enabled, options = {}) {
+    this.scanEnabled = Boolean(enabled);
+    if (typeof options.auto === "boolean") this.scanAuto = options.auto;
+    if (typeof options.normY === "number" && Number.isFinite(options.normY)) {
+      this.scanNormY = THREE.MathUtils.clamp(options.normY, 0.06, 0.94);
+    }
+    if (this.scanPlaneGroup) {
+      this.scanPlaneGroup.visible = this.scanEnabled;
+      this.scanPlaneGroup.position.y = this.modelHeight * this.scanNormY;
+    }
+    if (this.skinMaterial) {
+      this.skinMaterial.uniforms.uScanActive.value = this.scanEnabled ? 1 : 0;
+      this.skinMaterial.uniforms.uScanY.value = this.modelHeight * this.scanNormY;
+    }
+    this.container?.dispatchEvent(new CustomEvent("tcm:scan-telemetry", { detail: this.getScanTelemetry() }));
+  }
+
+  getScanTelemetry() {
+    const h = this.scanNormY;
+    const heightCm = Math.round(h * (this.sex === "female" ? 162 : 172));
+    const s = this.state || NORMAL_STATE;
+    let jiao = "下焦 · 肝肾丹田";
+    let organs = "肾 · 膀胱 · 命门丹田";
+    let channels = "足少阴肾经 · 任脉 · 督脉";
+    let localWarm = Math.round(THREE.MathUtils.clamp(50 + (s.yang - s.yin) * 80 + (s.yang - 0.45) * 45, 12, 98));
+    if (h >= 0.72) {
+      jiao = "上焦 · 心肺清阳";
+      organs = "心 · 肺 · 膻中";
+      channels = "手太阴肺经 · 手少阴心经 · 督脉";
+      localWarm = Math.round(THREE.MathUtils.clamp(55 + (s.yang - s.yin) * 55 + s.inflammation * 32, 18, 98));
+    } else if (h >= 0.55) {
+      jiao = "中焦 · 脾胃枢机";
+      organs = "脾 · 胃 · 肝胆";
+      channels = "足阳明胃经 · 足太阴脾经 · 足厥阴肝经";
+      localWarm = Math.round(THREE.MathUtils.clamp(52 + (s.yang - s.yin) * 65 - s.stagnation * 22, 15, 98));
+    } else if (h < 0.34) {
+      jiao = "下肢 · 经脉末梢";
+      organs = "足三阴 · 足三阳经络交汇";
+      channels = "足太阳膀胱经 · 足少阴肾经 · 足阳明胃经";
+      localWarm = Math.round(THREE.MathUtils.clamp(46 + (s.yang - s.yin) * 75, 10, 96));
+    }
+    return {
+      enabled: this.scanEnabled,
+      auto: this.scanAuto,
+      normY: h,
+      heightCm,
+      jiao,
+      organs,
+      channels,
+      warmthPct: localWarm,
+      qiPct: Math.round((s.qi ?? 0.8) * 100),
+    };
+  }
+
+  setShichen(hour, meridianId, showRing = true) {
+    if (showRing) {
+      this.setLayers({ clock: true, taiji: true });
+    }
+    const entry = this.clockRing?.setTimeOfDay(hour, this.state);
+    const isNight = hour >= 19 || hour < 5;
+    this.setDayNight(isNight ? "night" : "day");
+    if (meridianId) {
+      this.setAffected(this.affectedOrgans, [meridianId]);
+      this.meridians?.setFocusOnly?.(false);
+    }
+    return entry;
   }
 
   setSurfaceFocus(point, radius) {
@@ -929,6 +1118,28 @@ export class TCMScene3D {
     }
     this.controls.update();
 
+    if (this.skinMaterial) {
+      this.skinMaterial.uniforms.uTime.value = this.elapsed;
+      this.skinMaterial.uniforms.uModelHeight.value = this.modelHeight;
+    }
+    if (this.scanEnabled && this.scanPlaneGroup) {
+      if (this.scanAuto) {
+        this.scanNormY += this._scanDir * dt * 0.14;
+        if (this.scanNormY >= 0.90) { this.scanNormY = 0.90; this._scanDir = -1; }
+        else if (this.scanNormY <= 0.14) { this.scanNormY = 0.14; this._scanDir = 1; }
+      }
+      const worldY = this.modelHeight * this.scanNormY;
+      this.scanPlaneGroup.position.y = worldY;
+      this.scanPlaneGroup.rotation.y = this.elapsed * 0.45;
+      if (this.skinMaterial) {
+        this.skinMaterial.uniforms.uScanY.value = worldY;
+        this.skinMaterial.uniforms.uScanActive.value = 1;
+      }
+      if (!this._lastScanEmit || this.elapsed - this._lastScanEmit > 0.12) {
+        this._lastScanEmit = this.elapsed;
+        this.container?.dispatchEvent(new CustomEvent("tcm:scan-telemetry", { detail: this.getScanTelemetry() }));
+      }
+    }
     if (this.meridians && (this.layers.meridians || this.layers.vessels)) {
       this.meridians.update(this.state, this.affectedMeridians, this.dayNight);
       this.meridians.tick(this.elapsed, dt);
