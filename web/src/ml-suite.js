@@ -472,9 +472,17 @@ export class HerbVectorMLEngine {
         .sort((a, b) => b.v - a.v)
         .slice(0, 3)
         .map(f => f.name);
+      // 依据真实聚类质心的主导性味归经动态命名，杜绝无监督簇号与静态标签错配
+      const fStr = topFeat.join("");
+      let semantic = "复合性味簇";
+      if (fStr.includes("温") || fStr.includes("热")) semantic = "温热辛散簇";
+      else if (fStr.includes("寒") || fStr.includes("凉")) semantic = "寒凉清润簇";
+      else if (fStr.includes("平") && fStr.includes("甘")) semantic = "甘平和中簇";
+      else if (fStr.includes("酸") || fStr.includes("肝")) semantic = "酸敛归肝簇";
+      else if (fStr.includes("苦") && fStr.includes("甘")) semantic = "苦甘清降簇";
       return {
         k,
-        label: CLUSTER_ARCHETYPES[k].name,
+        label: `簇 ${k + 1} · ${semantic}`,
         color: CLUSTER_ARCHETYPES[k].color,
         count: members.length,
         topFeatures: topFeat,
