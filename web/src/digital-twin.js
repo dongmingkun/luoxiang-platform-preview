@@ -9,6 +9,9 @@
  * 严守教学边界：全部参数与波形均为教学仿真模型，非临床诊断或生理测量。
  */
 
+import { forecastYinYangGP, defaultClassifier } from "./ml-predictor.js?v=20261210ml1";
+import { patternSymptoms } from "./knowledge.js?v=20261107defense";
+
 const SHICHEN_LIST = [
   { id: "GB", shichen: "子", organ: "胆经", hour: 0, period: "23–01", polarity: "阳生" },
   { id: "LR", shichen: "丑", organ: "肝经", hour: 2, period: "01–03", polarity: "阴藏" },
@@ -118,9 +121,32 @@ export function mountDigitalTwin() {
   if (!stageWrap || !drawer) return;
 
   const btnTwin = document.getElementById("btn-digital-twin");
+  const btnMl = document.getElementById("btn-ml-predict");
   const btnQiField = document.getElementById("btn-qifield");
   const btnScan = document.getElementById("btn-scan-plane");
   const btnClose = document.getElementById("dt-close");
+  const tabDyn = document.getElementById("dt-tab-dyn");
+  const tabMl = document.getElementById("dt-tab-ml");
+  const panelDyn = document.getElementById("dt-panel-dyn");
+  const panelMl = document.getElementById("dt-panel-ml");
+
+  const gprCanvas = document.getElementById("ml-gpr-canvas");
+  const lossCanvas = document.getElementById("ml-loss-canvas");
+  const mlGprBadge = document.getElementById("ml-gpr-badge");
+  const mlDay35Val = document.getElementById("ml-day35-val");
+  const mlDay42Val = document.getElementById("ml-day42-val");
+  const mlMaeVal = document.getElementById("ml-mae-val");
+  const mlLsSlider = document.getElementById("ml-ls-slider");
+  const mlLsVal = document.getElementById("ml-ls-val");
+  const mlNoiseSlider = document.getElementById("ml-noise-slider");
+  const mlNoiseVal = document.getElementById("ml-noise-val");
+  const mlProjectBtn = document.getElementById("ml-project-3d");
+  const mlEntropyBadge = document.getElementById("ml-entropy-badge");
+  const mlProbList = document.getElementById("ml-prob-list");
+  const mlAttrList = document.getElementById("ml-attr-list");
+  const mlRetrainBtn = document.getElementById("ml-retrain-btn");
+  const mlTrainMeta = document.getElementById("ml-train-meta");
+  const mlCvAcc = document.getElementById("ml-cv-acc");
 
   const scanHud = document.getElementById("scan-telemetry-hud");
   const scanJiao = document.getElementById("scan-hud-jiao");
@@ -144,12 +170,17 @@ export function mountDigitalTwin() {
   const dtTaijiToggle = document.getElementById("dt-toggle-taiji");
 
   let open = false;
+  let activeTab = "dyn"; // "dyn" | "ml"
   let qiFieldOn = false;
   let scanOn = false;
   let taijiOn = false;
   let activeShichen = null;
   let rafId = 0;
   let animT = 0;
+  let gprLengthScale = 16;
+  let gprNoiseStd = 0.025;
+  let lastGprResult = null;
+  let retrainCounter = 0;
 
   let studioSnapshot = {
     beforeState: { yin: 0.5, yang: 0.5, qi: 0.8, blood: 0.8, stagnation: 0, inflammation: 0 },
@@ -172,9 +203,23 @@ export function mountDigitalTwin() {
       btnScan.setAttribute("aria-pressed", String(scanOn));
     }
     if (btnTwin) {
-      btnTwin.classList.toggle("is-on", open);
-      btnTwin.setAttribute("aria-pressed", String(open));
+      btnTwin.classList.toggle("is-on", open && activeTab === "dyn");
+      btnTwin.setAttribute("aria-pressed", String(open && activeTab === "dyn"));
     }
+    if (btnMl) {
+      btnMl.classList.toggle("is-on", open && activeTab === "ml");
+      btnMl.setAttribute("aria-pressed", String(open && activeTab === "ml"));
+    }
+    if (tabDyn) {
+      tabDyn.classList.toggle("is-on", activeTab === "dyn");
+      tabDyn.setAttribute("aria-selected", String(activeTab === "dyn"));
+    }
+    if (tabMl) {
+      tabMl.classList.toggle("is-on", activeTab === "ml");
+      tabMl.setAttribute("aria-selected", String(activeTab === "ml"));
+    }
+    if (panelDyn) panelDyn.hidden = activeTab !== "dyn";
+    if (panelMl) panelMl.hidden = activeTab !== "ml";
     if (dtQiToggle) dtQiToggle.classList.toggle("is-on", qiFieldOn);
     if (dtScanToggle) dtScanToggle.classList.toggle("is-on", scanOn);
     if (dtTaijiToggle) dtTaijiToggle.classList.toggle("is-on", taijiOn);
@@ -207,8 +252,17 @@ export function mountDigitalTwin() {
     syncToolbarPills();
   }
 
-  function setOpen(next) {
+  function setActiveTab(tab) {
+    activeTab = tab === "ml" ? "ml" : "dyn";
+    syncToolbarPills();
+    if (open && activeTab === "ml") {
+      renderMLPanel();
+    }
+  }
+
+  function setOpen(next, preferredTab = null) {
     open = Boolean(next);
+    if (preferredTab) activeTab = preferredTab === "ml" ? "ml" : "dyn";
     drawer.hidden = !open;
     stageWrap.classList.toggle("dt-open", open);
     if (open && window.__tcmStudioState) {
@@ -216,6 +270,7 @@ export function mountDigitalTwin() {
     }
     syncToolbarPills();
     if (open) {
+      if (activeTab === "ml") renderMLPanel();
       startLoop();
     } else if (rafId) {
       cancelAnimationFrame(rafId);
@@ -529,6 +584,204 @@ export function mountDigitalTwin() {
     ctx.fill();
   }
 
+  // ===================== 机器学习面板渲染（GPR 外推 + Softmax 归因 + Loss 曲线） =====================
+  function getActiveSymptomLabels() {
+    const selected = [...document.querySelectorAll("#symptom-chips .chip.is-on")].map(el => el.dataset.symptom).filter(Boolean);
+    if (selected.length) return selected;
+    const pid = studioSnapshot?.pattern?.id;
+    if (pid) return patternSymptoms(pid).slice(0, 5);
+    return ["怕冷", "腰膝酸软", "夜尿多", "乏力"];
+  }
+
+  function drawGPRForecast(res) {
+    if (!gprCanvas || !res) return;
+    const { ctx, w, h } = setupHiDPI(gprCanvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 28, padR = 12, padT = 14, padB = 22;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const toX = d => padL + (d / 42) * pw;
+    const toY = v => padT + ph - (Math.max(0.05, Math.min(0.95, v)) - 0.05) / 0.9 * ph;
+
+    // 未来外推预测区 (Day 28 -> 42) 淡金底色
+    const x28 = toX(28);
+    ctx.fillStyle = "rgba(246, 204, 108, 0.08)";
+    ctx.fillRect(x28, padT, padL + pw - x28, ph);
+
+    // 网格线
+    ctx.strokeStyle = "rgba(120, 200, 180, 0.11)";
+    ctx.lineWidth = 1;
+    [0.2, 0.5, 0.8].forEach(yv => {
+      const y = toY(yv);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+    });
+    [0, 14, 28, 42].forEach(dv => {
+      const x = toX(dv);
+      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+    });
+
+    // Day 28 分界虚线
+    ctx.save();
+    ctx.strokeStyle = "rgba(250, 212, 120, 0.55)";
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x28, padT); ctx.lineTo(x28, padT + ph); ctx.stroke();
+    ctx.restore();
+
+    const drawSeries = (gp, strokeCol, bandFill) => {
+      // 95% 置信带
+      ctx.beginPath();
+      gp.curve.forEach((pt, idx) => {
+        const x = toX(pt.day), y = toY(pt.upper95);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      for (let idx = gp.curve.length - 1; idx >= 0; idx--) {
+        const pt = gp.curve[idx];
+        ctx.lineTo(toX(pt.day), toY(pt.lower95));
+      }
+      ctx.closePath();
+      ctx.fillStyle = bandFill;
+      ctx.fill();
+
+      // 后验均值曲线
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      gp.curve.forEach((pt, idx) => {
+        const x = toX(pt.day), y = toY(pt.mean);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // 原始观测实心节点
+      gp.days.forEach((d, i) => {
+        ctx.fillStyle = strokeCol;
+        ctx.strokeStyle = "#06211c";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(toX(d), toY(gp.values[i]), 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // 第 35 天外推菱形预测点
+      const p35 = gp.predictAt(35);
+      const sx = toX(35), sy = toY(p35.mean);
+      ctx.fillStyle = "#fff4cf";
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 4); ctx.lineTo(sx + 4, sy); ctx.lineTo(sx, sy + 4); ctx.lineTo(sx - 4, sy);
+      ctx.closePath();
+      ctx.fill();
+    };
+
+    drawSeries(res.yinGP, "#4cb9ff", "rgba(76, 185, 255, 0.16)");
+    drawSeries(res.yangGP, "#f5be54", "rgba(245, 190, 84, 0.18)");
+
+    // 坐标标注
+    ctx.fillStyle = "rgba(208, 236, 228, 0.78)";
+    ctx.font = "9.5px 'Microsoft YaHei', sans-serif";
+    ctx.fillText("0.8", 4, toY(0.8) + 3);
+    ctx.fillText("0.5", 4, toY(0.5) + 3);
+    ctx.fillText("0.2", 4, toY(0.2) + 3);
+    ctx.fillText("0d", toX(0) - 4, h - 6);
+    ctx.fillText("14d", toX(14) - 8, h - 6);
+    ctx.fillText("28d", x28 - 8, h - 6);
+    ctx.fillText("42d", toX(42) - 16, h - 6);
+    ctx.fillStyle = "#f9d682";
+    ctx.fillText("外推预测 + 95%CI", x28 + 4, 11);
+    ctx.fillStyle = "#76ccff";
+    ctx.fillText("● 阴参数", padL + 4, 11);
+    ctx.fillStyle = "#f5be54";
+    ctx.fillText("● 阳参数", padL + 56, 11);
+  }
+
+  function drawLossCurve() {
+    if (!lossCanvas) return;
+    const { ctx, w, h } = setupHiDPI(lossCanvas);
+    ctx.clearRect(0, 0, w, h);
+    const hist = defaultClassifier.lossHistory || [];
+    if (!hist.length) return;
+
+    const padL = 26, padR = 10, padT = 8, padB = 14;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const maxL = Math.max(...hist, 0.1);
+    const minL = Math.min(...hist, 0);
+
+    ctx.strokeStyle = "rgba(86, 205, 178, 0.12)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+
+    ctx.strokeStyle = "#48e8be";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    hist.forEach((v, i) => {
+      const x = padL + (i / Math.max(1, hist.length - 1)) * pw;
+      const y = padT + ph - ((v - minL) / Math.max(0.05, maxL - minL)) * ph;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(208, 236, 228, 0.78)";
+    ctx.font = "9px 'Microsoft YaHei', sans-serif";
+    ctx.fillText(maxL.toFixed(2), 2, padT + 6);
+    ctx.fillText(minL.toFixed(2), 2, padT + ph);
+    ctx.fillStyle = "#6ff0cc";
+    ctx.fillText(`Loss ${hist[0].toFixed(2)} → ${hist[hist.length - 1].toFixed(2)}`, padL + 6, padT + 8);
+  }
+
+  function renderMLPanel() {
+    // 1. 高斯过程回归预测
+    lastGprResult = forecastYinYangGP(studioSnapshot, {
+      lengthScale: gprLengthScale,
+      noiseStd: gprNoiseStd,
+      maxDay: 42,
+    });
+    drawGPRForecast(lastGprResult);
+
+    if (mlGprBadge) mlGprBadge.textContent = `LOOCV RMSE ${lastGprResult.rmseAvg.toFixed(3)}`;
+    if (mlDay35Val) mlDay35Val.textContent = `${lastGprResult.day35.balancePct}% ±${lastGprResult.day35.ciHalfPct}%`;
+    if (mlDay42Val) mlDay42Val.textContent = `${lastGprResult.day42.balancePct}%`;
+    if (mlMaeVal) mlMaeVal.textContent = lastGprResult.maeAvg.toFixed(3);
+
+    // 2. L2-Softmax 概率辨证与特征归因
+    const labels = getActiveSymptomLabels();
+    const pred = defaultClassifier.predictFromSymptomLabels(labels);
+    if (mlEntropyBadge) {
+      const confPct = Math.round(pred.confidence * 100);
+      mlEntropyBadge.textContent = `置信 ${confPct}% · H=${pred.normEntropy.toFixed(2)}`;
+      mlEntropyBadge.dataset.tone = confPct >= 65 ? "balanced" : "heat";
+    }
+    if (mlProbList) {
+      mlProbList.innerHTML = pred.ranked.slice(0, 3).map(item => {
+        const pct = (item.prob * 100).toFixed(1);
+        return `<div class="ml-prob-row">
+          <span class="ml-prob-name" title="${item.name}">${item.name}</span>
+          <div class="ml-prob-track"><div class="ml-prob-fill" style="width:${pct}%;background:${item.accent}"></div></div>
+          <span class="ml-prob-pct">${pct}%</span>
+        </div>`;
+      }).join("");
+    }
+    if (mlAttrList) {
+      mlAttrList.innerHTML = pred.attributions.length
+        ? pred.attributions.map(a => {
+            const sign = a.weight >= 0 ? "+" : "";
+            const cls = a.weight < 0 ? "ml-attr-chip is-neg" : "ml-attr-chip";
+            return `<span class="${cls}">${a.label} ${sign}${a.weight.toFixed(2)}</span>`;
+          }).join("")
+        : `<span class="ml-attr-chip">请在左侧勾选症状或选案例</span>`;
+    }
+
+    // 3. 训练损失与 5 折交叉验证
+    drawLossCurve();
+    const sum = defaultClassifier.getSummary();
+    if (mlTrainMeta) mlTrainMeta.textContent = `${sum.sampleCount} 样本 · ${sum.numFeatures} 维 · ${sum.trainMs.toFixed(1)} ms`;
+    if (mlCvAcc) mlCvAcc.textContent = `5-Fold CV ${(sum.cvAccuracy * 100).toFixed(1)}%`;
+  }
+
   function startLoop() {
     if (rafId) cancelAnimationFrame(rafId);
     let last = performance.now();
@@ -537,9 +790,11 @@ export function mountDigitalTwin() {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       animT += dt;
-      drawPhasePortrait(animT);
-      drawFiveElements(animT);
-      drawPulseScope(animT);
+      if (activeTab === "dyn") {
+        drawPhasePortrait(animT);
+        drawFiveElements(animT);
+        drawPulseScope(animT);
+      }
       rafId = requestAnimationFrame(tick);
     };
     rafId = requestAnimationFrame(tick);
@@ -551,6 +806,10 @@ export function mountDigitalTwin() {
   }
   window.addEventListener("tcm:state-change", ev => {
     if (ev.detail) studioSnapshot = { ...studioSnapshot, ...ev.detail };
+    if (open && activeTab === "ml") renderMLPanel();
+  });
+  document.getElementById("symptom-chips")?.addEventListener("click", () => {
+    setTimeout(() => { if (open && activeTab === "ml") renderMLPanel(); }, 60);
   });
 
   // 监听来自 scene3d.js 的三焦扫描遥测
@@ -569,13 +828,56 @@ export function mountDigitalTwin() {
   });
 
   // 绑定工具栏与抽屉按钮
-  btnTwin?.addEventListener("click", () => setOpen(!open));
+  btnTwin?.addEventListener("click", () => {
+    if (open && activeTab === "dyn") setOpen(false);
+    else setOpen(true, "dyn");
+  });
+  btnMl?.addEventListener("click", () => {
+    if (open && activeTab === "ml") setOpen(false);
+    else setOpen(true, "ml");
+  });
+  tabDyn?.addEventListener("click", () => setActiveTab("dyn"));
+  tabMl?.addEventListener("click", () => setActiveTab("ml"));
   btnClose?.addEventListener("click", () => setOpen(false));
   btnQiField?.addEventListener("click", () => setQiField(!qiFieldOn));
   btnScan?.addEventListener("click", () => setScan(!scanOn));
   dtQiToggle?.addEventListener("click", () => setQiField(!qiFieldOn));
   dtScanToggle?.addEventListener("click", () => setScan(!scanOn));
   dtTaijiToggle?.addEventListener("click", () => setTaiji(!taijiOn));
+
+  mlLsSlider?.addEventListener("input", () => {
+    gprLengthScale = Number(mlLsSlider.value) || 16;
+    if (mlLsVal) mlLsVal.textContent = `${gprLengthScale}d`;
+    renderMLPanel();
+  });
+  mlNoiseSlider?.addEventListener("input", () => {
+    gprNoiseStd = (Number(mlNoiseSlider.value) || 25) / 1000;
+    if (mlNoiseVal) mlNoiseVal.textContent = gprNoiseStd.toFixed(3);
+    renderMLPanel();
+  });
+  mlRetrainBtn?.addEventListener("click", () => {
+    retrainCounter += 1;
+    defaultClassifier.train(20261210 + retrainCounter * 97);
+    renderMLPanel();
+  });
+  mlProjectBtn?.addEventListener("click", () => {
+    if (!lastGprResult) renderMLPanel();
+    const sc = getScene();
+    if (!sc || !lastGprResult) return;
+    setQiField(true);
+    const cur = studioSnapshot.currentState || {};
+    const d35 = lastGprResult.day35;
+    const projectedState = {
+      ...cur,
+      yin: d35.yin.mean,
+      yang: d35.yang.mean,
+      qi: d35.qi.mean,
+      stagnation: Math.max(0.02, (cur.stagnation ?? 0.1) * 0.55),
+    };
+    sc.setState(projectedState, sc.affectedOrgans, sc.affectedMeridians);
+    const vs = document.getElementById("view-state");
+    if (vs) vs.textContent = `ML 外推预测 · 第 35 天（平衡 ${d35.balancePct}% ±${d35.ciHalfPct}%）`;
+  });
 
   scanSlider?.addEventListener("input", () => {
     const normY = Number(scanSlider.value) / 100;

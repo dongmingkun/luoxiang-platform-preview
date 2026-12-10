@@ -27,7 +27,7 @@
   </script>
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
   <link rel="stylesheet" href="guofeng-pages.css?v=20261130grand3" />
-  <link rel="stylesheet" href="digital-twin.css?v=20261210twin2" />
+  <link rel="stylesheet" href="digital-twin.css?v=20261210ml1" />
 </head>
 <body class="studio-body gp-page studio-gp">
   <svg class="studio-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -196,27 +196,33 @@
               </div>
             </div>
 
-            <!-- ✦ 中医数字孪生 · 阴阳动力学实验室悬浮抽屉 -->
-            <section class="dt-drawer" id="dt-drawer" role="region" aria-label="中医数字孪生阴阳动力学面板" hidden>
+            <!-- ✦ 中医数字孪生 · 阴阳动力学与机器学习预测悬浮抽屉 -->
+            <section class="dt-drawer" id="dt-drawer" role="region" aria-label="中医数字孪生与机器学习预测面板" hidden>
               <div class="dt-head">
                 <div class="dt-head-title">
-                  <span class="dt-kicker">TCM DIGITAL TWIN · GPU + RK4 ENGINE</span>
-                  <strong>阴阳气机数字孪生引擎</strong>
+                  <span class="dt-kicker">TCM DIGITAL TWIN · GPU + RK4 + ML</span>
+                  <strong>气机孪生与机器学习预测</strong>
                 </div>
                 <button type="button" class="dt-close" id="dt-close" aria-label="关闭数字孪生面板">✕</button>
+              </div>
+              <div class="dt-mode-tabs" role="tablist" aria-label="数字孪生功能切换">
+                <button type="button" class="dt-tab is-on" id="dt-tab-dyn" data-dt-tab="dyn" role="tab" aria-selected="true">动力学孪生</button>
+                <button type="button" class="dt-tab" id="dt-tab-ml" data-dt-tab="ml" role="tab" aria-selected="false">✦ ML 预测分析</button>
               </div>
               <div class="dt-quick-row">
                 <button type="button" class="dt-quick-btn" id="dt-toggle-qifield">阳气场热力</button>
                 <button type="button" class="dt-quick-btn" id="dt-toggle-scan">三焦断层扫</button>
                 <button type="button" class="dt-quick-btn" id="dt-toggle-taiji">三维太极核</button>
               </div>
-              <div class="dt-body">
+
+              <!-- 面板 A：动力学孪生 -->
+              <div class="dt-body" id="dt-panel-dyn">
                 <div class="dt-card">
                   <div class="dt-card-head">
                     <b>RK4 阴阳耦合相空间轨线</b>
                     <span class="dt-pill" id="dt-eq-attractor">Day 0 · RK4</span>
                   </div>
-                  <canvas id="dt-phase-canvas" class="dt-canvas-phase" width="320" height="148"></canvas>
+                  <canvas id="dt-phase-canvas" class="dt-canvas-phase" width="320" height="142"></canvas>
                   <div class="dt-meta-row">
                     <span>四阶龙格-库塔数值积分 · 阴平阳秘吸引子</span>
                     <b id="dt-eq-delta">|Y−I| = 0.00</b>
@@ -228,7 +234,7 @@
                     <b>五行五脏生克能量流（点击聚焦 3D）</b>
                     <span class="dt-pill">生克联动</span>
                   </div>
-                  <canvas id="dt-element-canvas" class="dt-canvas-elements" width="320" height="158"></canvas>
+                  <canvas id="dt-element-canvas" class="dt-canvas-elements" width="320" height="152"></canvas>
                 </div>
 
                 <div class="dt-card">
@@ -236,7 +242,7 @@
                     <b>傅里叶谐波教学脉象示波器</b>
                     <span class="dt-pill" id="dt-pulse-badge" data-tone="balanced">平脉 · 和缓有力</span>
                   </div>
-                  <canvas id="dt-pulse-canvas" class="dt-canvas-pulse" width="320" height="82"></canvas>
+                  <canvas id="dt-pulse-canvas" class="dt-canvas-pulse" width="320" height="78"></canvas>
                   <div class="dt-meta-row">
                     <span>经典脉象教学形态示意（非生理脉搏实测）</span>
                   </div>
@@ -251,6 +257,53 @@
                 </div>
 
                 <p class="dt-boundary-note">教学数字孪生仿真模块：全部场分布、微分轨线与波形用于中医气机可视化教学，不作为临床诊断或疗效依据。</p>
+              </div>
+
+              <!-- 面板 B：机器学习预测分析（GPR 高斯过程时序外推 + L2-Softmax 可解释辨证） -->
+              <div class="dt-body" id="dt-panel-ml" hidden>
+                <div class="dt-card">
+                  <div class="dt-card-head">
+                    <b>GPR 高斯过程时序预测（0→42 天）</b>
+                    <span class="dt-pill" id="ml-gpr-badge">LOOCV —</span>
+                  </div>
+                  <canvas id="ml-gpr-canvas" width="320" height="148"></canvas>
+                  <div class="ml-kpi-strip">
+                    <div><span>第35天预测平衡</span><b id="ml-day35-val">—</b></div>
+                    <div><span>第42天趋势均值</span><b id="ml-day42-val">—</b></div>
+                    <div><span>LOOCV MAE</span><b id="ml-mae-val">—</b></div>
+                  </div>
+                  <div class="ml-param-row">
+                    <label>核尺度 ℓ <b id="ml-ls-val">16d</b></label>
+                    <input id="ml-ls-slider" type="range" min="8" max="28" step="1" value="16" aria-label="RBF核长度尺度" />
+                    <label>噪声 σ <b id="ml-noise-val">0.025</b></label>
+                    <input id="ml-noise-slider" type="range" min="10" max="70" step="5" value="25" aria-label="观测噪声标准差" />
+                  </div>
+                  <button type="button" id="ml-project-3d" class="ml-action-btn">✦ 将第 35 天预测态投射至 3D 阳气场</button>
+                </div>
+
+                <div class="dt-card">
+                  <div class="dt-card-head">
+                    <b>L2-Softmax 概率辨证与特征归因</b>
+                    <span class="dt-pill" id="ml-entropy-badge">置信度 —</span>
+                  </div>
+                  <div class="ml-prob-list" id="ml-prob-list"></div>
+                  <div class="ml-subhead">Top 症状特征贡献归因（w·x）</div>
+                  <div class="ml-attr-list" id="ml-attr-list"></div>
+                </div>
+
+                <div class="dt-card">
+                  <div class="dt-card-head">
+                    <b>在线梯度下降训练与 5 折交叉验证</b>
+                    <button type="button" id="ml-retrain-btn" class="ml-mini-btn">↻ 重新训练</button>
+                  </div>
+                  <canvas id="ml-loss-canvas" width="320" height="66"></canvas>
+                  <div class="dt-meta-row">
+                    <span id="ml-train-meta">180 条教学扰动样本 · 110 轮 BGD</span>
+                    <b id="ml-cv-acc">5-Fold CV —</b>
+                  </div>
+                </div>
+
+                <p class="dt-boundary-note">机器学习教学仿真：GPR 与 L2-Softmax 均基于教学知识库参数与受控扰动样本离线求解，用于展示趋势外推、95% 置信区间与可解释归因，绝不用于临床诊断或真实疗效预测。</p>
               </div>
             </section>
 
@@ -275,6 +328,7 @@
               <button id="btn-qifield" class="tool tool-hightech" type="button" aria-pressed="false" title="开启 GPU 阴阳三焦气机场热力着色器，直观观察阳气温煦变化">阳气场</button>
               <button id="btn-scan-plane" class="tool tool-hightech" type="button" aria-pressed="false" title="开启三维全息三焦断层扫描光环与高度遥测">三焦断层</button>
               <button id="btn-digital-twin" class="tool tool-hightech" type="button" aria-pressed="false" title="展开中医数字孪生引擎：RK4 阴阳相空间、五行生克流、教学脉象与子午流注">✦ 气机孪生</button>
+              <button id="btn-ml-predict" class="tool tool-hightech" type="button" aria-pressed="false" title="展开浏览器端机器学习预测分析：GPR 高斯过程外推与 L2-Softmax 可解释辨证">✦ ML预测</button>
               <button id="btn-ink" class="tool" type="button" aria-pressed="false" aria-controls="ink-tools" disabled>标注</button>
               <button id="btn-view-reset" class="tool" type="button" title="复位至标准正面视角">复位</button>
               <button id="btn-rotate" class="tool" type="button" aria-pressed="false" title="开启或暂停自动环绕">自动环绕</button>
@@ -518,7 +572,7 @@
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
   <script type="module" src="src/app.js?v=20261210twin"></script>
   <script type="module" src="src/studio.js?v=20261130audit"></script>
-  <script type="module" src="src/digital-twin.js?v=20261210twin3"></script>
+  <script type="module" src="src/digital-twin.js?v=20261210ml1"></script>
   <script type="module" src="src/defense-guide.js?v=20261130drag"></script>
 <script type="module" src="src/model-release.js"></script>
   <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>
