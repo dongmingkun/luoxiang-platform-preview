@@ -876,7 +876,7 @@ export function mountDigitalTwin() {
     };
     sc.setState(projectedState, sc.affectedOrgans, sc.affectedMeridians);
     const vs = document.getElementById("view-state");
-    if (vs) vs.textContent = `ML 外推预测 · 第 35 天（平衡 ${d35.balancePct}% ±${d35.ciHalfPct}%）`;
+    if (vs) vs.textContent = `ML预测 · 第35天（${d35.balancePct}% ±${d35.ciHalfPct}%）`;
   });
 
   scanSlider?.addEventListener("input", () => {

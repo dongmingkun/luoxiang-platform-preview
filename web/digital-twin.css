@@ -6,6 +6,8 @@
   color: #fce4a6 !important;
   font-weight: 600;
   white-space: nowrap;
+  padding-inline: 8px !important;
+  min-width: auto !important;
   box-shadow: 0 0 0 1px rgba(62, 232, 188, 0.2), 0 4px 14px rgba(8, 44, 37, 0.35);
 }
 .tool.tool-hightech:hover {
