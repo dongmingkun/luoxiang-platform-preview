@@ -1,0 +1,85 @@
+/* 络象经纬 · 移动端 App 级响应式增强 + 原生底部 Tab 导航栏（仅在 <= 860px 移动视口激活，绝不干扰桌面端） */
+
+.lx-mobile-tabbar {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .lx-mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9990;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    height: calc(58px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(8, 38, 32, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(242, 198, 108, 0.34);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.36);
+  }
+
+  .lx-mobile-tabbar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 100%;
+    text-decoration: none;
+    color: rgba(206, 236, 228, 0.72);
+    font-size: 10.5px;
+    font-weight: 600;
+    transition: color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lx-mobile-tabbar a .mt-ic {
+    font-size: 16px;
+    line-height: 1;
+  }
+  .lx-mobile-tabbar a.is-active {
+    color: #fce29c;
+  }
+  .lx-mobile-tabbar a.is-active .mt-ic {
+    transform: scale(1.08);
+    text-shadow: 0 0 10px rgba(248, 214, 128, 0.55);
+  }
+
+  /* 移动端 3D 数字孪生面板升级为底部抽屉（Bottom Sheet），单手流畅操作 */
+  #canvas-wrap .dt-drawer {
+    position: fixed !important;
+    top: auto !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-height: 68vh !important;
+    z-index: 9980 !important;
+    border-radius: 16px !important;
+  }
+
+  #canvas-wrap.dt-open .scan-telemetry-hud,
+  .scan-telemetry-hud {
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    bottom: 42px !important;
+  }
+
+  /* 移动端工具栏横向平滑滚动，避免按钮挤爆 */
+  .view-tools {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .view-tools::-webkit-scrollbar { display: none; }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Luoxiang" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#0E4D42</item>
+        <item name="android:navigationBarColor">#082620</item>
+        <item name="android:windowBackground">#0A332C</item>
+    </style>
+</resources>

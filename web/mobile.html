@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="络象经纬" />
+  <meta name="theme-color" content="#0E4D42" />
+  <title>络象经纬 · 阳迹枢机 移动应用端</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20261202tcm" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261202tcm" />
+  <link rel="manifest" href="./site.webmanifest?v=20261210app" />
+  <link rel="stylesheet" href="mobile-app.css?v=20261210app" />
+  <style>
+    :root {
+      --pine-deep: #082b24;
+      --pine: #0e4d42;
+      --pine-mid: #166c5c;
+      --jade: #52ecc4;
+      --gold: #f5ce78;
+      --gold-soft: #fff5d8;
+      --paper: #f4f9f7;
+      --ink: #122a25;
+      --muted: #526a64;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .m-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    /* 原生 App 顶部故宫松青绿序厅 */
+    .m-hero {
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 22px;
+      background: radial-gradient(circle at 82% 14%, rgba(82, 236, 196, 0.22), transparent 52%),
+                  linear-gradient(155deg, #166657 0%, #0e4d42 52%, #072821 100%);
+      color: #eefaf6;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 10px 28px rgba(8, 43, 36, 0.28);
+    }
+    .m-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .m-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .m-brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+    .m-brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+    }
+    .m-brand small {
+      display: block;
+      font-size: 10.5px;
+      color: rgba(212, 240, 232, 0.8);
+    }
+    .m-ip-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fff6db;
+      background: rgba(245, 206, 120, 0.18);
+      border: 1px solid rgba(245, 206, 120, 0.55);
+      white-space: nowrap;
+    }
+
+    /* 实时子午流注当令卡 */
+    .m-shichen-card {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(6, 28, 24, 0.52);
+      border: 1px solid rgba(110, 224, 194, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .m-shichen-left span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--jade);
+      font-weight: 700;
+    }
+    .m-shichen-left span i {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--jade); box-shadow: 0 0 8px var(--jade);
+    }
+    .m-shichen-left strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 15.5px;
+      color: #fff;
+    }
+    .m-shichen-left small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: rgba(216, 240, 232, 0.78);
+    }
+    .m-shichen-go {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f3cb74, #c98f32);
+      color: #1c1304;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .m-main { padding: 14px 14px 0; display: flex; flex-direction: column; gap: 14px; }
+
+    /* 2x2 核心移动模块宫格 */
+    .m-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .m-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 13px 12px;
+      border-radius: 14px;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1px solid rgba(14, 77, 66, 0.14);
+      box-shadow: 0 4px 14px rgba(14, 77, 66, 0.06);
+      color: var(--ink);
+    }
+    .m-tile:active { transform: scale(0.98); }
+    .m-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .m-tile-ic {
+      width: 32px; height: 32px; border-radius: 9px;
+      display: grid; place-items: center;
+      background: #e6f5ef; color: var(--pine); font-size: 16px; font-weight: 700;
+    }
+    .m-tile-tag {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: #fdf4df; color: #9a651a;
+    }
+    .m-tile strong { font-size: 14px; margin-top: 4px; color: var(--pine); }
+    .m-tile small { font-size: 11px; color: var(--muted); line-height: 1.38; }
+
+    /* 手机端离线 ML 辨证与主动学习卡片 */
+    .m-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid rgba(14, 77, 66, 0.14);
+      box-shadow: 0 6px 18px rgba(14, 77, 66, 0.06);
+    }
+    .m-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .m-card-head h2 { margin: 0; font-size: 15px; color: var(--pine); }
+    .m-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e4f5ee;
+      color: var(--pine);
+      font-variant-numeric: tabular-nums;
+    }
+    .m-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .m-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(14, 77, 66, 0.24);
+      background: #f5fbf8;
+      color: #19453c;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .m-chip.is-on {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #fff6dc;
+      box-shadow: 0 3px 10px rgba(14, 77, 66, 0.25);
+    }
+
+    .m-probs { display: flex; flex-direction: column; gap: 7px; }
+    .m-prob-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 44px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .m-prob-track { height: 8px; border-radius: 999px; background: #e8f2ee; overflow: hidden; }
+    .m-prob-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .m-prob-pct { text-align: right; font-weight: 800; color: var(--pine); font-variant-numeric: tabular-nums; }
+
+    .m-al-box {
+      margin-top: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #fdf8ec;
+      border: 1px dashed rgba(176, 122, 34, 0.45);
+    }
+    .m-al-box small { display: block; font-size: 11px; font-weight: 700; color: #8c5a14; margin-bottom: 6px; }
+    .m-al-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .m-al-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(176, 122, 34, 0.42);
+      background: #fff;
+      color: #6f450b;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .m-gpr-strip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d3f36, #145e50);
+      color: #eaf8f3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .m-gpr-strip strong { display: block; font-size: 13px; color: var(--gold-soft); }
+    .m-gpr-strip small { font-size: 11px; color: rgba(212, 240, 232, 0.82); }
+    .m-gpr-strip a {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(245, 206, 120, 0.2);
+      border: 1px solid var(--gold);
+      color: #fff6dc;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* 原生 APK 下载与 PWA 安装卡 */
+    .m-install-card {
+      background: linear-gradient(145deg, #0b352e, #125045);
+      color: #eefaf6;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid rgba(245, 206, 120, 0.42);
+    }
+    .m-install-card h3 { margin: 0 0 4px; font-size: 15px; color: var(--gold-soft); }
+    .m-install-card p { margin: 0 0 11px; font-size: 12px; color: rgba(216, 240, 232, 0.84); line-height: 1.48; }
+    .m-install-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .m-btn-apk {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 10px 8px; border-radius: 10px; text-decoration: none;
+      background: linear-gradient(135deg, #f4cd76, #ca9032);
+      color: #1d1404; font-size: 12.5px; font-weight: 800;
+    }
+    .m-btn-pwa {
+      padding: 10px 8px; border-radius: 10px;
+      border: 1px solid rgba(110, 224, 194, 0.55);
+      background: rgba(82, 236, 196, 0.14);
+      color: #e2fcf4; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .m-install-hint { margin: 8px 0 0; font-size: 11px; color: #9deed7; }
+
+    .m-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 10px 14px 4px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="m-shell">
+    <header class="m-hero">
+      <div class="m-topbar">
+        <div class="m-brand">
+          <img src="./icon-192.png?v=20261202tcm" alt="络象经纬图标" />
+          <div>
+            <h1>络象经纬</h1>
+            <small>《阳迹枢机》三维中医移动教学端</small>
+          </div>
+        </div>
+        <span class="m-ip-pill">软著已申请</span>
+      </div>
+
+      <div class="m-shichen-card">
+        <div class="m-shichen-left">
+          <span><i></i>子午流注 · 实时当令经脉</span>
+          <strong id="m-shichen-title">正在读取本地时辰…</strong>
+          <small id="m-shichen-tip">人与天地相参，阳气随十二时辰周行经脉</small>
+        </div>
+        <a class="m-shichen-go" href="index.html?demo=1&case=kidneyYang">进入 3D →</a>
+      </div>
+    </header>
+
+    <main class="m-main">
+      <!-- 核心移动模块 2x2 -->
+      <section class="m-grid" aria-label="核心移动模块">
+        <a class="m-tile" href="index.html?demo=1&case=kidneyYang">
+          <div class="m-tile-top"><span class="m-tile-ic">☯</span><span class="m-tile-tag">GPU 着色器</span></div>
+          <strong>3D 气机与阳气场</strong>
+          <small>三焦热力场、全息断层扫描、RK4 相空间与 42 穴骨度</small>
+        </a>
+        <a class="m-tile" href="herbs.html">
+          <div class="m-tile-top"><span class="m-tile-ic">🌿</span><span class="m-tile-tag">23维向量</span></div>
+          <strong>5万本草聚类检索</strong>
+          <small>35,356 味本草 TF-IDF 余弦召回 + K-Means++/PCA 星图</small>
+        </a>
+        <a class="m-tile" href="dataset.html?demo=1">
+          <div class="m-tile-top"><span class="m-tile-ic">📈</span><span class="m-tile-tag">GPR 95%CI</span></div>
+          <strong>时序外推预测</strong>
+          <small>线性/岭回归/高斯过程三模型 LOOCV 对比与原表复算</small>
+        </a>
+        <a class="m-tile" href="lab.html">
+          <div class="m-tile-top"><span class="m-tile-ic">📍</span><span class="m-tile-tag">361 国标穴</span></div>
+          <strong>临床换位复点</strong>
+          <small>三角面重心权重锚定、换视角复核与深层脏器预警</small>
+        </a>
+      </section>
+
+      <!-- 手机端即点即算离线 ML 辨证与主动学习卡 -->
+      <section class="m-card" aria-label="手机端离线机器学习辨证演练">
+        <div class="m-card-head">
+          <h2>✦ 触屏离线 ML 辨证与主动追问</h2>
+          <span class="m-badge" id="m-ml-conf">置信 —</span>
+        </div>
+        <div class="m-chips" id="m-symptom-chips"></div>
+        <div class="m-probs" id="m-prob-list"></div>
+        <div class="m-al-box">
+          <small>主动学习信息增益（ΔH）· 建议下一步追问症状（点击补充）：</small>
+          <div class="m-al-btns" id="m-al-btns"></div>
+        </div>
+        <div class="m-gpr-strip">
+          <div>
+            <strong id="m-gpr-title">GPR 第 35 天趋势预测：—</strong>
+            <small id="m-gpr-sub">纯浏览器 Cholesky 求解 · 非临床疗效预测</small>
+          </div>
+          <a id="m-open-3d-link" href="index.html?demo=1&case=kidneyYang">3D 推演 ↗</a>
+        </div>
+      </section>
+
+      <!-- 原生 Android APK 与 PWA 安装卡片 -->
+      <section class="m-install-card" aria-label="安装手机客户端">
+        <h3>安装《络象经纬》手机端 App</h3>
+        <p>支持直接安装 <strong>Android 原生 APK</strong>（内置硬件加速 WebGL 与沉浸式状态栏），或在 iOS / Android 浏览器一键添加至手机桌面，实现全屏离线秒开。</p>
+        <div class="m-install-actions">
+          <a class="m-btn-apk" href="https://github.com/dongmingkun/luoxiang-platform-preview/releases/latest/download/luoxiang-tcm-v1.0.0.apk">⬇ 下载 Android APK</a>
+          <button type="button" id="m-btn-pwa" class="m-btn-pwa">✦ 安装到手机桌面</button>
+        </div>
+        <p class="m-install-hint" id="m-install-hint">桌面电脑完整大屏体验请点此进入 <a href="showcase.html" style="color:#fce29c">浑天星图门户 ↗</a> 或 <a href="judge.html" style="color:#fce29c">评委速览 ↗</a></p>
+      </section>
+
+      <footer class="m-footer">
+        陕西师范大学 · 悬壶码世组 ｜ 挑战杯作品《阳迹枢机》（平台：络象经纬）<br />
+        仅用于中医教学可视化与算法演示，不诊断、不处方、不预测真实临床疗效。
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import { defaultClassifier, forecastYinYangGP } from "./src/ml-predictor.js?v=20261210ml1";
+    import { suggestActiveLearningSymptoms } from "./src/ml-suite.js?v=20261210ml2";
+    import { PATTERNS } from "./src/knowledge.js?v=20261107defense";
+
+    // 1. 实时子午流注当令经脉
+    const SHICHEN = [
+      { name: "子时 (23:00–01:00)", meridian: "足少阳胆经当令", tip: "一阳初生，宜静卧养胆气" },
+      { name: "丑时 (01:00–03:00)", meridian: "足厥阴肝经当令", tip: "肝藏血推陈出新，忌熬夜耗血" },
+      { name: "寅时 (03:00–05:00)", meridian: "手太阴肺经当令", tip: "肺朝百脉，阳气始布周身" },
+      { name: "卯时 (05:00–07:00)", meridian: "手阳明大肠经当令", tip: "天门开，阳气升发助传导" },
+      { name: "辰时 (07:00–09:00)", meridian: "足阳明胃经当令", tip: "受纳水谷，中焦脾胃化生气血" },
+      { name: "巳时 (09:00–11:00)", meridian: "足太阴脾经当令", tip: "脾主运化清阳，精力充沛" },
+      { name: "午时 (11:00–13:00)", meridian: "手少阴心经当令", tip: "心阳最盛，一阴初萌宜小憩" },
+      { name: "未时 (13:00–15:00)", meridian: "手太阳小肠经当令", tip: "泌别清浊，输布精微" },
+      { name: "申时 (15:00–17:00)", meridian: "足太阳膀胱经当令", tip: "阳气循背下行，宜温水润化" },
+      { name: "酉时 (17:00–19:00)", meridian: "足少阴肾经当令", tip: "肾藏先天精气，阳气渐入阴分" },
+      { name: "戌时 (19:00–21:00)", meridian: "手厥阴心包经当令", tip: "护心安神，宜舒缓情志" },
+      { name: "亥时 (21:00–23:00)", meridian: "手少阳三焦经当令", tip: "百脉归藏休养，培护元阳" },
+    ];
+    const hour = new Date().getHours();
+    const scIdx = Math.floor(((hour + 1) % 24) / 2) % 12;
+    const sc = SHICHEN[scIdx];
+    document.getElementById("m-shichen-title").textContent = `${sc.name} · ${sc.meridian}`;
+    document.getElementById("m-shichen-tip").textContent = sc.tip;
+
+    // 2. 触屏离线 ML 辨证 + 主动学习 + GPR 外推
+    const QUICK_SYMS = ["怕冷", "腰膝酸软", "夜尿多", "手脚冰凉", "口干", "盗汗", "五心烦热", "胁肋胀痛", "情绪抑郁", "乏力", "腹胀", "痰多"];
+    const selected = new Set(["怕冷", "腰膝酸软"]);
+    const chipBox = document.getElementById("m-symptom-chips");
+    const probBox = document.getElementById("m-prob-list");
+    const alBox = document.getElementById("m-al-btns");
+    const confEl = document.getElementById("m-ml-conf");
+    const gprTitle = document.getElementById("m-gpr-title");
+    const gprSub = document.getElementById("m-gpr-sub");
+    const open3dLink = document.getElementById("m-open-3d-link");
+
+    function renderChips() {
+      chipBox.innerHTML = QUICK_SYMS.map(s =>
+        `<button type="button" class="m-chip${selected.has(s) ? " is-on" : ""}" data-s="${s}">${s}</button>`
+      ).join("");
+      chipBox.querySelectorAll(".m-chip").forEach(b => {
+        b.addEventListener("click", () => {
+          const s = b.dataset.s;
+          if (selected.has(s)) selected.delete(s); else selected.add(s);
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderChips();
+      const labels = [...selected];
+      const pred = defaultClassifier.predictFromSymptomLabels(labels);
+      const confPct = Math.round(pred.confidence * 100);
+      confEl.textContent = `置信 ${confPct}% · H=${pred.normEntropy.toFixed(2)}`;
+
+      probBox.innerHTML = pred.ranked.slice(0, 3).map(r => {
+        const pct = (r.prob * 100).toFixed(1);
+        return `<div class="m-prob-row">
+          <span>${r.name.split(" / ")[0]}</span>
+          <div class="m-prob-track"><div class="m-prob-fill" style="width:${pct}%;background:${r.accent}"></div></div>
+          <span class="m-prob-pct">${pct}%</span>
+        </div>`;
+      }).join("");
+
+      const al = suggestActiveLearningSymptoms(labels, defaultClassifier, 3);
+      alBox.innerHTML = al.suggestions.map(s =>
+        `<button type="button" class="m-al-btn" data-add="${s.label}">+ ${s.label}（置信+${Math.max(0, s.confGainPct)}%）</button>`
+      ).join("");
+      alBox.querySelectorAll("[data-add]").forEach(b => {
+        b.addEventListener("click", () => {
+          const s = b.dataset.add;
+          if (!QUICK_SYMS.includes(s)) QUICK_SYMS.push(s);
+          selected.add(s);
+          renderAll();
+        });
+      });
+
+      const topId = pred.top.id;
+      const pat = PATTERNS[topId];
+      const gpr = forecastYinYangGP({ pattern: pat, beforeState: pat.before, afterState: pat.after });
+      gprTitle.textContent = `${pat.name.split(" / ")[0]} · 第35天预测平衡 ${gpr.day35.balancePct}% ±${gpr.day35.ciHalfPct}%`;
+      gprSub.textContent = `RBF 高斯过程 LOOCV RMSE ${gpr.rmseAvg.toFixed(3)} · 离线即时求解`;
+      open3dLink.href = `index.html?demo=1&case=${encodeURIComponent(topId)}`;
+    }
+    renderAll();
+
+    // 3. PWA 安装引导
+    const pwaBtn = document.getElementById("m-btn-pwa");
+    const hint = document.getElementById("m-install-hint");
+    pwaBtn?.addEventListener("click", async () => {
+      if (window.__lxDeferredInstall) {
+        window.__lxDeferredInstall.prompt();
+        const choice = await window.__lxDeferredInstall.userChoice;
+        hint.textContent = choice.outcome === "accepted" ? "已加入安装队列，稍候即可从手机桌面全屏启动！" : "可随时点击上方按钮再次安装。";
+        window.__lxDeferredInstall = null;
+      } else {
+        hint.textContent = "iOS 请点浏览器底部「分享」→「添加到主屏幕」；Android 请点右上角菜单 →「安装应用 / 添加到主屏幕」或直接下载左侧 APK。";
+      }
+    });
+  </script>
+  <script type="module" src="src/mobile-app.js?v=20261210app"></script>
+</body>
+</html>

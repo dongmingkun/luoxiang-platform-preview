@@ -1,0 +1,69 @@
+name: Build Signed Android APK
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Generate release signing keystore
+        working-directory: android/app
+        run: |
+          keytool -genkeypair -v \
+            -keystore luoxiang-release.jks \
+            -storepass luoxiang2026 \
+            -keypass luoxiang2026 \
+            -alias luoxiang \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Luoxiang TCM, OU=SNNU Xuanhu Mashi, O=Shaanxi Normal University, L=Xian, ST=Shaanxi, C=CN"
+
+      - name: Build signed release APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+
+      - name: Copy & verify built APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/luoxiang-tcm-v1.0.0.apk
+          ls -lh dist/luoxiang-tcm-v1.0.0.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: luoxiang-tcm-android-apk
+          path: dist/luoxiang-tcm-v1.0.0.apk
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "络象经纬（阳迹枢机）Android 移动客户端 v1.0.0"
+          body: |
+            ### 络象经纬（《阳迹枢机》）Android 原生安装包 v1.0.0
+            - **包名**：`cn.snnu.luoxiang.tcm`
+            - **核心特性**：原生硬件加速 WebGL（GPU 阴阳三焦气机场 + 全息断层）、离线五大机器学习引擎（GPR / L2-Softmax / 主动学习 / 5万本草聚类 / 学情画像）、沉浸式松青绿状态栏与本地 CSV/JSON 文件导入支持。
+            - **直接下载安装**：点击下方 `luoxiang-tcm-v1.0.0.apk` 即可在 Android 7.0+ 手机安装体验。
+          files: dist/luoxiang-tcm-v1.0.0.apk

@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'cn.snnu.luoxiang.tcm'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "cn.snnu.luoxiang.tcm"
+        minSdk 24
+        targetSdk 34
+        versionCode 100
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            def ksFile = file("luoxiang-release.jks")
+            if (ksFile.exists()) {
+                storeFile ksFile
+                storePassword System.getenv("KS_PASS") ?: "luoxiang2026"
+                keyAlias System.getenv("KEY_ALIAS") ?: "luoxiang"
+                keyPassword System.getenv("KEY_PASS") ?: "luoxiang2026"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (file("luoxiang-release.jks").exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
