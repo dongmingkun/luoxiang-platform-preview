@@ -969,6 +969,33 @@ export function mountDigitalTwin() {
     },
   };
 
+  // 支持从门户/评委页一键深链自动开启 GPU 气机场、三焦断层或 ML 预测面板
+  const urlParams = new URLSearchParams(location.search);
+  const wantQiField = urlParams.get("qifield") === "1";
+  const wantScan = urlParams.get("scan") === "1";
+  const wantTwin = urlParams.get("twin"); // "dyn" | "ml"
+
+  let appliedUrlSceneFlags = false;
+  function applyUrlSceneFlags() {
+    const sc = getScene();
+    if (!sc || appliedUrlSceneFlags) return;
+    appliedUrlSceneFlags = true;
+    if (wantQiField) setQiField(true);
+    if (wantScan) setScan(true);
+    if (wantTwin === "ml" || wantTwin === "dyn") {
+      setTimeout(() => setOpen(true, wantTwin), 180);
+    }
+  }
+  document.addEventListener("tcm:model-ready", () => {
+    setTimeout(applyUrlSceneFlags, 120);
+  });
+  if (getScene()) {
+    setTimeout(applyUrlSceneFlags, 120);
+  } else if (wantTwin === "ml" || wantTwin === "dyn") {
+    // 即使模型仍在加载中，也先展开面板避免用户觉得点击无反应
+    setTimeout(() => { if (!open) setOpen(true, wantTwin); }, 450);
+  }
+
   syncToolbarPills();
 }
 

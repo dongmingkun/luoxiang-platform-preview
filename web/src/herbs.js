@@ -99,6 +99,7 @@ async function load() {
     $('quality-note').textContent = `JSON/CSV 逐行一致：${meta.json_csv_consistent ? '已核对' : '未核对'}。完全重复行多出 ${format(meta.extra_identical_rows)} 条，仍保留原行。归经缺失 ${format(meta.missing_by_field['归经'])} 条；功效缺失 ${format(meta.missing_by_field['功效'])} 条。来源：${meta.source}；许可：${meta.license}；内容审校：${meta.content_review}。`;
     loaded = true;
     inputs.forEach(id => { const el = $(id); if (el) el.disabled = false; });
+    window.__tcmHerbsEntries = entries;
     window.dispatchEvent(new CustomEvent('tcm:herbs-loaded', { detail: { entries } }));
     search();
   } catch (error) {

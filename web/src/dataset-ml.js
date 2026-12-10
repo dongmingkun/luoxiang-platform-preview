@@ -145,11 +145,17 @@ function initDatasetML() {
     if (vs) vs.textContent = `GPR外推 · 第${f.day}天（平衡 ${f.balancePct}% ±${f.ciHalfPct}%）`;
   });
 
-  window.addEventListener("tcm:dataset-case", ev => {
-    activeCase = ev.detail?.caseItem || null;
-    activeScene = ev.detail?.scene || null;
+  function handleCasePayload(detail) {
+    activeCase = detail?.caseItem || null;
+    activeScene = detail?.scene || null;
     render();
-  });
+    if (activeCase && (location.hash === "#ds-ml-card" || new URLSearchParams(location.search).get("ml") === "1")) {
+      setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "nearest" }), 180);
+    }
+  }
+
+  window.addEventListener("tcm:dataset-case", ev => handleCasePayload(ev.detail));
+  if (window.__tcmDatasetCase) handleCasePayload(window.__tcmDatasetCase);
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initDatasetML, { once: true });

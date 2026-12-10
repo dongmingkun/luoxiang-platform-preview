@@ -956,7 +956,8 @@ function selectCase(index) {
   ui.timelineProvenance.classList.toggle("is-demo", demo);
   ui.dataBadge.textContent = demo ? "DEMO · 演示数据" : "IMPORTED · 已导入";
   ui.dataBadge.className = `dataset-badge ${demo ? "is-demo" : "is-real"}`;
-  window.dispatchEvent(new CustomEvent("tcm:dataset-case", { detail: { caseItem: c, scene } }));
+  window.__tcmDatasetCase = { caseItem: c, scene };
+  window.dispatchEvent(new CustomEvent("tcm:dataset-case", { detail: window.__tcmDatasetCase }));
 }
 
 function applyDataset(ds) {

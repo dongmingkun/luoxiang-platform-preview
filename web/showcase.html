@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0E4D42" />
   <meta name="description" content="络象经纬：国风青绿重彩浑天星图与中医知识图谱三维教学平台入口，联通临床带教、复诊方药、三维解剖与阳气课堂。" />
   <title>络象经纬 · 中医三维经络与浑天知识星图</title>
-  <link rel="stylesheet" href="showcase.css?v=20261130grand" />
+  <link rel="stylesheet" href="showcase.css?v=20261210layout" />
   <link rel="stylesheet" href="mobile-app.css?v=20261210app" />
 </head>
 <body class="cs-body">
@@ -178,7 +178,7 @@
       <!-- 宋式器物动态按钮组：漆金雕栏双匾额 + 线装书脊四玉签 -->
       <div class="cs-action-stack">
         <div class="cs-portal-actions">
-          <a class="cs-btn-gold" href="index.html?demo=1&case=kidneyYang">
+          <a class="cs-btn-gold" href="index.html?demo=1&case=kidneyYang&qifield=1&twin=ml">
             <span class="plaque-frame" aria-hidden="true"></span>
             <span class="plaque-chop is-cinnabar" aria-hidden="true">孪</span>
             <span class="plaque-text">体验三维气机孪生与 ML 预测</span>
@@ -193,12 +193,12 @@
         </div>
 
         <div class="cs-quick-dock" aria-label="答辩与教学快捷入口">
-          <a class="cs-quick-btn" href="herbs.html" style="--q-idx: 0">
+          <a class="cs-quick-btn" href="herbs.html#herb-ml-section" style="--q-idx: 0">
             <span class="slip-spine" aria-hidden="true"></span>
             <span class="slip-num" aria-hidden="true">壹</span>
             <span class="q-label">5万本草聚类星图</span>
           </a>
-          <a class="cs-quick-btn" href="dataset.html?demo=1" style="--q-idx: 1">
+          <a class="cs-quick-btn" href="dataset.html?demo=1&ml=1#ds-ml-card" style="--q-idx: 1">
             <span class="slip-spine" aria-hidden="true"></span>
             <span class="slip-num" aria-hidden="true">贰</span>
             <span class="q-label">GPR三模型预测</span>
@@ -208,7 +208,7 @@
             <span class="slip-num" aria-hidden="true">叁</span>
             <span class="q-label">临床换位复点</span>
           </a>
-          <a class="cs-quick-btn" href="teacher.html#teacher-ml-board" style="--q-idx: 3">
+          <a class="cs-quick-btn" href="teacher.html?ml=demo#teacher-ml-board" style="--q-idx: 3">
             <span class="slip-spine" aria-hidden="true"></span>
             <span class="slip-num" aria-hidden="true">肆</span>
             <span class="q-label">学情画像预警 ↗</span>
@@ -227,7 +227,7 @@
         <h3 id="nc-title">太渊 LU9</h3>
         <p id="nc-desc">手太阴肺经原穴，腕掌侧横纹桡侧端。</p>
         <div class="nc-links" id="nc-links"></div>
-        <a class="nc-jump" id="nc-jump" href="lab.html#LU9">步入对应模块体验 ↗</a>
+        <a class="nc-jump" id="nc-jump" href="lab.html#source-library">步入对应模块体验 ↗</a>
       </div>
     </div>
 
@@ -262,49 +262,79 @@
 
   <!-- 有浅有深 · 层次分明的国风长卷正文（漆金数据浮栏 → 浅宣纸目录 → 深青绿闭环展台 → 浅古纸台账） -->
   <div class="cs-body-flow">
-    <!-- 漆金雕栏数据承接带（深色压阵，连接首屏与浅色长卷） -->
+    <!-- 漆金雕栏数据承接带（6 张均等高可点击硬指标卡，每张精准直达对应实机特性） -->
     <div class="cs-stats-wrap">
       <section class="cs-stats-row" aria-label="核心硬指标与实证状态">
-        <a class="cs-stat" href="judge.html#judge-ml-hub"><strong>5 大 ML</strong><span>GPR · Softmax · K-Means · PCA</span></a>
-        <a class="cs-stat" href="index.html?demo=1&case=kidneyYang"><strong>GPU 气场</strong><span>三焦热力着色 + RK4 相空间</span></a>
-        <a class="cs-stat" href="lab.html#source-library"><strong id="stat-points" data-target="361">361 穴</strong><span>国标经穴 · 42 穴骨度引擎</span></a>
-        <a class="cs-stat" href="herbs.html"><strong id="stat-herbs" data-target="50854">50,854</strong><span>离线本草 · 3.5 万味向量检索</span></a>
-        <a class="cs-stat" href="#ip-endorse"><strong>软著已申</strong><span>已递交软著申请 · 审核登记中</span></a>
-        <a class="cs-stat" href="judge.html#built"><strong>¥0 成本</strong><span>免装客户端 · 6.11 MB 单模离线</span></a>
+        <a class="cs-stat" href="judge.html#judge-ml-hub">
+          <em class="cs-stat-kicker"><span>离线 ML 引擎</span><i>↗</i></em>
+          <strong>5 大 ML</strong>
+          <span>GPR · Softmax · PCA</span>
+        </a>
+        <a class="cs-stat" href="index.html?demo=1&case=kidneyYang&qifield=1&scan=1&twin=dyn">
+          <em class="cs-stat-kicker"><span>GPU 数字孪生</span><i>↗</i></em>
+          <strong>GPU 气场</strong>
+          <span>三焦热力 · 断层扫描</span>
+        </a>
+        <a class="cs-stat" href="lab.html#source-library">
+          <em class="cs-stat-kicker"><span>国标经穴库</span><i>↗</i></em>
+          <strong>361 穴</strong>
+          <span>42 穴骨度动态重投影</span>
+        </a>
+        <a class="cs-stat" href="herbs.html#herb-ml-section">
+          <em class="cs-stat-kicker"><span>本草向量空间</span><i>↗</i></em>
+          <strong id="stat-herbs" data-target="50854">50,854</strong>
+          <span>3.5万味 TF-IDF 聚类</span>
+        </a>
+        <a class="cs-stat" href="#ip-endorse">
+          <em class="cs-stat-kicker"><span>知识产权进展</span><i>↓</i></em>
+          <strong>软著已申</strong>
+          <span>已递交登记 · 审核中</span>
+        </a>
+        <a class="cs-stat" href="mobile.html">
+          <em class="cs-stat-kicker"><span>Web + 安卓 APK</span><i>↗</i></em>
+          <strong>¥0 多端</strong>
+          <span>手机端 App · 离线秒开</span>
+        </a>
       </section>
     </div>
 
     <!-- 浅层 · 温润宣纸绢本：壹 · 1 底座 + 3 大核心创新闭环（冲刺校赛一等奖主线） -->
-    <section class="cs-band cs-band-paper cs-reveal-band" aria-labelledby="directory-title">
+    <section class="cs-band cs-band-paper cs-band-compact cs-reveal-band" aria-labelledby="directory-title">
       <div class="cs-band-inner">
         <div class="cs-sec-head">
           <div>
             <span class="cs-sec-no">壹 · CORE INNOVATION ARCHITECTURE</span>
             <h2 id="directory-title">1 个 GPU 数字孪生底座 + 3 大机器学习与空间闭环</h2>
           </div>
-          <p class="cs-sec-note">直击「中医抽象气机可视化 × 离线机器学习预测 × 空间安全复核」评审核心；全部 9 模块索引见下方展开。</p>
+          <p class="cs-sec-note">点击任意卡片直达对应交互引擎；全部 9 大模块明细见下方折叠索引。</p>
         </div>
 
         <div class="arch-showcase">
-          <a class="arch-base-card" href="index.html?demo=1&case=kidneyYang">
+          <a class="arch-base-card" href="index.html?demo=1&case=kidneyYang&qifield=1&scan=1&twin=dyn">
             <div class="arch-base-top">
               <span class="arch-kicker">底座 ENGINE · GPU GLSL + RK4 + GB/T 12346</span>
-              <span class="arch-pill">已递交软著申请</span>
+              <span class="arch-pill">已正式递交软件著作权申请</span>
             </div>
             <h3>中医阴阳气机 GPU 数字孪生 × 体型自适应骨度三维底座</h3>
-            <p>自研片元着色器实时渲染上/中/下三焦寒热气机场与全息断层扫描光环，耦合四阶龙格-库塔（RK4）阴阳相空间吸引子、五行生克粒子流与傅里叶教学脉象；底层集成 11 处骨性标志与 4 段同身寸实时解算（42 穴动态贴表），单模仅 6.11 MB、学生端免装客户端离线运行。</p>
+            <p>自研片元着色器实时渲染上/中/下三焦寒热气机场与全息断层扫描光环，耦合四阶龙格-库塔（RK4）阴阳相空间吸引子、五行生克粒子流与傅里叶教学脉象；底层集成 11 处骨性标志与 4 段同身寸实时解算（42 穴动态贴表），单模仅 6.11 MB，支持电脑端与 Android APK 双端流畅运行。</p>
+            <div class="arch-base-tags">
+              <span>✦ 一键开启 GPU 阳气场</span>
+              <span>✦ 三焦全息断层扫描</span>
+              <span>✦ RK4 阴阳相空间轨线</span>
+              <span>✦ 42 穴骨度重投影</span>
+            </div>
             <div class="arch-base-links">
-              <span>打开三维气机孪生工作台 ↗</span>
-              <span>· 阳气场 / 三焦断层 / 十二时辰 / 骨度重投影</span>
+              <span class="arch-base-cta">立即进入三维气机孪生工作台 ⟶</span>
+              <span>自动激活阳气场 + 三焦断层 + RK4 引擎</span>
             </div>
           </a>
 
           <div class="arch-loops-grid">
-            <a class="arch-loop-card" href="judge.html#judge-ml-hub">
+            <a class="arch-loop-card" href="index.html?demo=1&case=kidneyYang&qifield=1&twin=ml">
               <span class="arch-loop-no">创新闭环 01 · 全平台离线机器学习</span>
               <h3>GPR 贝叶斯预测 + 主动学习 + 5 万本草聚类</h3>
-              <p>内置 RBF 高斯过程回归（0→42 天外推与 95% 置信带，LOOCV RMSE 0.022）、L2-Softmax 概率辨证与信息增益（ΔH）主动追问，以及 35,356 味真实本草 23 维 TF-IDF 余弦检索与 K-Means++/2D PCA 降维星图。</p>
-              <span class="arch-loop-go">查看 ML 实时自检中枢 ↗</span>
+              <p>RBF 高斯过程回归（0→42 天外推与 95% 置信带，LOOCV RMSE 0.022）、L2-Softmax 概率辨证与信息增益（ΔH）主动追问，联动 35,356 味真实本草 23 维余弦检索与 PCA 星图。</p>
+              <span class="arch-loop-go">立即展开 ML 预测面板 ↗</span>
             </a>
 
             <a class="arch-loop-card" href="lab.html">
@@ -314,11 +344,11 @@
               <span class="arch-loop-go">进入临床带教台 ↗</span>
             </a>
 
-            <a class="arch-loop-card" href="teacher.html#teacher-ml-board">
+            <a class="arch-loop-card" href="teacher.html?ml=demo#teacher-ml-board">
               <span class="arch-loop-no">创新闭环 03 · 08 × 09 循证教研 ML</span>
               <h3>零上传对照统计与学情 K-Means/岭回归预警</h3>
-              <p>直连 101 列教研 CSV 契约，纯本地计算 Cohen's d、Welch t 与专家 ICC(2,1)，并引入无监督 K-Means++ 学情画像分群与多元岭回归增益预测，精准定位空间转换薄弱学生。</p>
-              <span class="arch-loop-go">打开学情 ML 看板 ↗</span>
+              <p>直连 101 列教研 CSV 契约，纯本地计算 Cohen's d、Welch t 与专家 ICC(2,1)，并运行无监督 K-Means++ 学情画像分群与多元岭回归增益预测，精准定位空间转换薄弱学生。</p>
+              <span class="arch-loop-go">立即演示学情 ML 看板 ↗</span>
             </a>
           </div>
         </div>

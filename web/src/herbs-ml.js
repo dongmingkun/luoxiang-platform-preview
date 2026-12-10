@@ -109,9 +109,8 @@ function initHerbsML() {
     b.addEventListener("click", () => { if (engine) runSimilarity(b.dataset.quickHerb); });
   });
 
-  window.addEventListener("tcm:herbs-loaded", ev => {
-    const entries = ev.detail?.entries;
-    if (!entries?.length) return;
+  function mountFromEntries(entries) {
+    if (!entries?.length || engine) return;
     engine = new HerbVectorMLEngine(entries);
     sec.hidden = false;
     if (statusPill) {
@@ -133,7 +132,13 @@ function initHerbsML() {
     }
     const initQ = (document.getElementById("herb-query")?.value || "").trim() || "附子";
     runSimilarity(initQ);
-  });
+    if (location.hash === "#herb-ml-section") {
+      setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    }
+  }
+
+  window.addEventListener("tcm:herbs-loaded", ev => mountFromEntries(ev.detail?.entries));
+  if (window.__tcmHerbsEntries) mountFromEntries(window.__tcmHerbsEntries);
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initHerbsML, { once: true });

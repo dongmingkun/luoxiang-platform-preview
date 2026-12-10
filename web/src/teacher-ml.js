@@ -123,6 +123,10 @@ function initTeacherML() {
     if (rows.length >= 4) render(rows, false);
     else if (badge) badge.textContent = "CSV 有效行不足 4 条";
   });
+
+  if (new URLSearchParams(location.search).get("ml") === "demo") {
+    render(SYNTHETIC_DEMO_STUDENTS, true);
+  }
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTeacherML, { once: true });
