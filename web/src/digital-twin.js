@@ -10,6 +10,7 @@
  */
 
 import { forecastYinYangGP, defaultClassifier } from "./ml-predictor.js?v=20261210ml1";
+import { suggestActiveLearningSymptoms, computeClassifierDiagnostics } from "./ml-suite.js?v=20261210ml2";
 import { patternSymptoms } from "./knowledge.js?v=20261107defense";
 
 const SHICHEN_LIST = [
@@ -144,6 +145,8 @@ export function mountDigitalTwin() {
   const mlEntropyBadge = document.getElementById("ml-entropy-badge");
   const mlProbList = document.getElementById("ml-prob-list");
   const mlAttrList = document.getElementById("ml-attr-list");
+  const mlAlList = document.getElementById("ml-al-list");
+  const mlCmCanvas = document.getElementById("ml-cm-canvas");
   const mlRetrainBtn = document.getElementById("ml-retrain-btn");
   const mlTrainMeta = document.getElementById("ml-train-meta");
   const mlCvAcc = document.getElementById("ml-cv-acc");
@@ -775,11 +778,71 @@ export function mountDigitalTwin() {
         : `<span class="ml-attr-chip">请在左侧勾选症状或选案例</span>`;
     }
 
-    // 3. 训练损失与 5 折交叉验证
+    // 3. 主动学习信息增益追问推荐（点击可一键勾选左侧对应症状）
+    if (mlAlList) {
+      const al = suggestActiveLearningSymptoms(labels, defaultClassifier, 3);
+      mlAlList.innerHTML = al.suggestions.map(s => {
+        const gainTxt = s.confGainPct >= 0 ? `置信 +${s.confGainPct}%` : `ΔH ${s.deltaH.toFixed(2)}`;
+        return `<button type="button" class="ml-al-btn" data-al-symptom="${s.label}" title="点击向左侧辨证台补充此高信息增益症状">
+          <span>追问「${s.label}」→ ${s.targetPattern}</span>
+          <b>${gainTxt}</b>
+        </button>`;
+      }).join("");
+      mlAlList.querySelectorAll("[data-al-symptom]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetChip = document.querySelector(`#symptom-chips .chip[data-symptom="${btn.dataset.alSymptom}"]`);
+          if (targetChip && !targetChip.classList.contains("is-on")) {
+            targetChip.click();
+          }
+        });
+      });
+    }
+
+    // 4. 训练损失、5 折交叉验证与 6x6 混淆矩阵热力图
     drawLossCurve();
+    drawConfusionMatrix();
     const sum = defaultClassifier.getSummary();
     if (mlTrainMeta) mlTrainMeta.textContent = `${sum.sampleCount} 样本 · ${sum.numFeatures} 维 · ${sum.trainMs.toFixed(1)} ms`;
     if (mlCvAcc) mlCvAcc.textContent = `5-Fold CV ${(sum.cvAccuracy * 100).toFixed(1)}%`;
+  }
+
+  function drawConfusionMatrix() {
+    if (!mlCmCanvas) return;
+    const { ctx, w, h } = setupHiDPI(mlCmCanvas);
+    ctx.clearRect(0, 0, w, h);
+    const diag = computeClassifierDiagnostics(defaultClassifier);
+    const labels = diag.labels;
+    const mat = diag.matrix;
+    const C = labels.length;
+    const padL = 44, padT = 18, padR = 8, padB = 6;
+    const cellW = (w - padL - padR) / C;
+    const cellH = (h - padT - padB) / C;
+
+    ctx.font = "9px 'Microsoft YaHei', sans-serif";
+    ctx.fillStyle = "rgba(216, 240, 232, 0.85)";
+    ctx.fillText(`留一症状混淆矩阵 · 命中 ${(diag.leaveOneSymptomAcc * 100).toFixed(1)}%`, 4, 11);
+
+    for (let r = 0; r < C; r++) {
+      const rowSum = mat[r].reduce((s, v) => s + v, 0) || 1;
+      ctx.fillStyle = "rgba(202, 232, 224, 0.78)";
+      ctx.textAlign = "right";
+      ctx.fillText(labels[r], padL - 4, padT + r * cellH + cellH * 0.68);
+      for (let c = 0; c < C; c++) {
+        const ratio = mat[r][c] / rowSum;
+        const x = padL + c * cellW;
+        const y = padT + r * cellH;
+        ctx.fillStyle = r === c
+          ? `rgba(42, 210, 165, ${0.14 + ratio * 0.78})`
+          : (mat[r][c] > 0 ? `rgba(244, 140, 88, ${0.18 + ratio * 0.65})` : "rgba(255,255,255,0.03)");
+        ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+        if (mat[r][c] > 0) {
+          ctx.fillStyle = "#f4fbf8";
+          ctx.textAlign = "center";
+          ctx.fillText(String(mat[r][c]), x + cellW * 0.5, y + cellH * 0.68);
+        }
+      }
+    }
+    ctx.textAlign = "left";
   }
 
   function startLoop() {

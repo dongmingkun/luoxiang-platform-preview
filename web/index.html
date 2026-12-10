@@ -27,7 +27,7 @@
   </script>
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
   <link rel="stylesheet" href="guofeng-pages.css?v=20261130grand3" />
-  <link rel="stylesheet" href="digital-twin.css?v=20261210ml1" />
+  <link rel="stylesheet" href="digital-twin.css?v=20261210ml2" />
 </head>
 <body class="studio-body gp-page studio-gp">
   <svg class="studio-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -289,11 +289,13 @@
                   <div class="ml-prob-list" id="ml-prob-list"></div>
                   <div class="ml-subhead">Top 症状特征贡献归因（w·x）</div>
                   <div class="ml-attr-list" id="ml-attr-list"></div>
+                  <div class="ml-subhead">主动学习 · 下一步高信息增益追问建议（ΔH）</div>
+                  <div class="ml-al-list" id="ml-al-list"></div>
                 </div>
 
                 <div class="dt-card">
                   <div class="dt-card-head">
-                    <b>在线梯度下降训练与 5 折交叉验证</b>
+                    <b>在线梯度下降训练 · 5 折验证与 6×6 混淆矩阵</b>
                     <button type="button" id="ml-retrain-btn" class="ml-mini-btn">↻ 重新训练</button>
                   </div>
                   <canvas id="ml-loss-canvas" width="320" height="66"></canvas>
@@ -301,6 +303,7 @@
                     <span id="ml-train-meta">180 条教学扰动样本 · 110 轮 BGD</span>
                     <b id="ml-cv-acc">5-Fold CV —</b>
                   </div>
+                  <canvas id="ml-cm-canvas" width="320" height="118"></canvas>
                 </div>
 
                 <p class="dt-boundary-note">机器学习教学仿真：GPR 与 L2-Softmax 均基于教学知识库参数与受控扰动样本离线求解，用于展示趋势外推、95% 置信区间与可解释归因，绝不用于临床诊断或真实疗效预测。</p>
@@ -572,7 +575,7 @@
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
   <script type="module" src="src/app.js?v=20261210twin"></script>
   <script type="module" src="src/studio.js?v=20261130audit"></script>
-  <script type="module" src="src/digital-twin.js?v=20261210ml1"></script>
+  <script type="module" src="src/digital-twin.js?v=20261210ml2"></script>
   <script type="module" src="src/defense-guide.js?v=20261130drag"></script>
 <script type="module" src="src/model-release.js"></script>
   <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>

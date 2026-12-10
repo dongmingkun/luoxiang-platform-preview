@@ -242,6 +242,31 @@
 #canvas-wrap .dt-drawer #dt-pulse-canvas { height: 78px !important; background: rgba(4, 18, 16, 0.8); }
 #canvas-wrap .dt-drawer #ml-gpr-canvas { height: 148px !important; background: rgba(4, 18, 16, 0.78); }
 #canvas-wrap .dt-drawer #ml-loss-canvas { height: 66px !important; background: rgba(4, 18, 16, 0.78); }
+#canvas-wrap .dt-drawer #ml-cm-canvas { height: 118px !important; margin-top: 6px; background: rgba(4, 18, 16, 0.78); }
+
+.ml-al-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ml-al-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px dashed rgba(244, 204, 114, 0.45);
+  background: rgba(244, 204, 114, 0.08);
+  color: #fae6b4;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+.ml-al-btn:hover { background: rgba(244, 204, 114, 0.18); border-style: solid; }
+.ml-al-btn b { color: #6ef2cf; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* 抽屉顶部 Tab 切换（动力学孪生 / ML 预测分析） */
 .dt-mode-tabs {

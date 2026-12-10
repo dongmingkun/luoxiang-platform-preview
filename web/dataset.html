@@ -28,6 +28,7 @@
   </script>
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
   <link rel="stylesheet" href="guofeng-pages.css?v=20261130full" />
+  <link rel="stylesheet" href="ml-pages.css?v=20261210ml2" />
 </head>
 <body class="ds-body gp-page dataset-gp">
   <div class="app dataset-app">
@@ -101,6 +102,29 @@
             </div>
             <p class="chart-hint">点击曲线任意位置可跳至对应天数；竖线标示当前时间点。</p>
             <div id="delta-summary" class="delta-summary" hidden></div>
+          </section>
+
+          <!-- ✦ 机器学习三模型时序预测与 LOOCV 基准对比 -->
+          <section class="card ml-studio-card" id="ds-ml-card" hidden>
+            <div class="ml-studio-head">
+              <div>
+                <span class="ml-studio-kicker">OFFLINE ML BENCHMARK · GPR + RIDGE</span>
+                <h3 class="ml-studio-title">机器学习多模型时序预测</h3>
+              </div>
+              <span class="ml-studio-pill" id="ds-ml-badge">待加载</span>
+            </div>
+            <canvas id="ds-ml-canvas" class="ml-studio-canvas" width="320" height="152"></canvas>
+            <div class="ml-ctrl-bar">
+              <span>RBF 核尺度 ℓ</span>
+              <input id="ds-ml-ls" type="range" min="8" max="28" step="1" value="16" aria-label="RBF 核尺度" />
+              <b id="ds-ml-ls-val">16d</b>
+            </div>
+            <table class="ml-studio-table" aria-label="三模型留一交叉验证对比">
+              <thead><tr><th>预测模型</th><th>LOOCV RMSE</th><th>MAE</th><th>外推趋势</th></tr></thead>
+              <tbody id="ds-ml-tbody"></tbody>
+            </table>
+            <button type="button" id="ds-ml-project" class="ml-cta-btn">✦ 将 GPR 外推预测态投射至 3D</button>
+            <p class="ml-note">说明：原有四行原表线性插值保持不变；本卡片基于当前导入 CSV 实时执行三模型留一交叉验证与 95% 贝叶斯置信带外推（教学仿真，非疗效预测）。</p>
           </section>
 
           <section class="card" id="case-card" hidden>
@@ -248,7 +272,8 @@
   </div>
 
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-  <script type="module" src="src/dataset.js?v=20261127inspect"></script>
+  <script type="module" src="src/dataset.js?v=20261210ml2"></script>
+  <script type="module" src="src/dataset-ml.js?v=20261210ml2"></script>
   <script type="module" src="src/defense-guide.js?v=20261130drag"></script>
 <script type="module" src="src/model-release.js"></script>
   <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>

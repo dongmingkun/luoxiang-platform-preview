@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="teacher.css?v=20261126award" />
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
   <link rel="stylesheet" href="guofeng-pages.css?v=20261130grand3" />
+  <link rel="stylesheet" href="ml-pages.css?v=20261210ml2" />
 </head>
 <body class="teacher-body gp-page">
   <header class="lx-topbar gp-topbar">
@@ -159,6 +160,37 @@
       </div>
     </section>
 
+    <!-- ✦ 教师端学情机器学习分群与增益预测引擎 -->
+    <section id="teacher-ml-board" class="teacher-card teacher-section ml-studio-card" aria-labelledby="tml-title">
+      <div class="ml-studio-head">
+        <div>
+          <span class="ml-studio-kicker">CLASSROOM ML ANALYTICS · K-MEANS++ &amp; RIDGE REGRESSION</span>
+          <h2 id="tml-title" class="ml-studio-title" style="font-size:18px">学情机器学习画像分群与薄弱点预警引擎</h2>
+        </div>
+        <span id="tml-badge" class="ml-studio-pill">待导入脱敏班级 CSV</span>
+      </div>
+      <p class="teacher-note">纯浏览器离线运行无监督 <b>K-Means++ (K=3)</b> 学习画像分群与 <b>L2 多元岭回归</b>学习增益预测：识别空间视角转换薄弱学生并量化关键教学影响因子（零个人信息上传）。</p>
+      <div class="evidence-toolbar">
+        <label class="lx-btn pilot-file">导入脱敏学情 CSV<input id="tml-csv-input" type="file" accept=".csv,text/csv" /></label>
+        <button type="button" id="tml-demo-btn" class="lx-btn">演示 K-Means 与岭回归流水线（模拟样例，非实测）</button>
+        <button type="button" id="tml-reset-btn" class="lx-btn" disabled>清空恢复待导入态</button>
+      </div>
+      <div id="tml-output" hidden>
+        <p id="tml-metrics" class="ml-note" style="font-weight:700;color:#0e4d42;font-size:12.5px"></p>
+        <div id="tml-clusters" class="teacher-ml-grid"></div>
+        <div class="teacher-ml-split">
+          <div class="herb-ml-box">
+            <h4>岭回归 · 学习增益关键影响权重</h4>
+            <div id="tml-weights"></div>
+          </div>
+          <div class="herb-ml-box">
+            <h4>定向复练预警名单（后测 &lt;72 分或低增益）</h4>
+            <ul id="tml-risk" style="margin:0;padding-left:18px;font-size:12px;line-height:1.65;color:#2e4841"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section aria-labelledby="facts-title">
       <div class="teacher-section-head">
         <div>
@@ -244,6 +276,7 @@
 
   <script type="module" src="src/teacher.js?v=20261130grand3"></script>
   <script type="module" src="src/teacher-pilot.js"></script>
+  <script type="module" src="src/teacher-ml.js?v=20261210ml2"></script>
   <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>
 </body>
 </html>

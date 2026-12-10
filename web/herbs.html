@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
   <link rel="stylesheet" href="herbs.css?v=20261130bencao" />
+  <link rel="stylesheet" href="ml-pages.css?v=20261210ml2" />
 </head>
 <body class="herb-body">
   <!-- 宋版书卷青绿漆金顶栏 -->
@@ -129,6 +130,33 @@
       <button id="herb-retry" class="lx-btn" type="button" hidden>重试加载</button>
     </section>
 
+    <!-- ✦ 50,854 条真实本草离线机器学习实验室（23 维 TF-IDF 余弦检索 + K-Means++ 聚类 + 2D PCA） -->
+    <section class="card ml-studio-card" id="herb-ml-section" aria-label="本草向量相似度与聚类分析" hidden>
+      <div class="ml-studio-head">
+        <div>
+          <span class="ml-studio-kicker">UNSUPERVISED HERB ML · 23-DIM TF-IDF + COSINE + K-MEANS++ + PCA</span>
+          <h3 class="ml-studio-title">本草性味归经机器学习实验室（离线向量计算）</h3>
+        </div>
+        <span class="ml-studio-pill" id="herb-ml-pill">等待目录校验…</span>
+      </div>
+      <div class="herb-ml-grid">
+        <div class="herb-ml-box">
+          <h4><span>余弦相似度 · 药性近邻检索</span><small id="herb-ml-anchor" style="font-weight:500;color:#627872">—</small></h4>
+          <div class="herb-ml-search-row">
+            <input id="herb-ml-input" type="text" placeholder="输入药名计算 23 维余弦相似，如：附子、黄芪、柴胡…" value="附子" />
+            <button id="herb-ml-btn" type="button">向量检索</button>
+          </div>
+          <ul id="herb-sim-list" class="herb-sim-list"></ul>
+        </div>
+        <div class="herb-ml-box">
+          <h4><span>K-Means++ 药性聚类 × 2D PCA 降维星图</span><small id="herb-pca-meta" style="font-weight:500;color:#627872">—</small></h4>
+          <canvas id="herb-pca-canvas" class="ml-studio-canvas" width="420" height="224"></canvas>
+          <div id="herb-cluster-legend" class="herb-cluster-legend"></div>
+        </div>
+      </div>
+      <p class="ml-note">说明：直接对已通过 SHA-256 校验的本地本草目录提取 23 维「四气×五味×十二归经」TF-IDF 特征向量，离线运行余弦相似度召回与 K-Means++/PCA 降维聚类，仅作中医性味归经教学探索，不作临床处方替代依据。</p>
+    </section>
+
     <section class="herb-results-sec" aria-labelledby="results-title">
       <div class="results-head">
         <div>
@@ -162,7 +190,8 @@
     </div>
   </footer>
 
-  <script type="module" src="src/herbs.js?v=20261126award"></script>
+  <script type="module" src="src/herbs.js?v=20261210ml2"></script>
+  <script type="module" src="src/herbs-ml.js?v=20261210ml2"></script>
   <script type="module" src="src/defense-guide.js?v=20261130drag"></script>
   <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>
 </body>

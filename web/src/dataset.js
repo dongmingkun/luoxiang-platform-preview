@@ -2,7 +2,7 @@ import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./m
 // 数据推演：把队友提供的 CSV/JSON 时序数据映射到 3D 阴阳气血与经络。
 // 纯前端解析，不上传文件；数据来源/许可由导入者在文件中声明。
 
-import { TCMScene3D } from "./scene3d.js?v=20261127inspect";
+import { TCMScene3D } from "./scene3d.js?v=20261210twin";
 import { ORGAN_META, MERIDIAN_NAMES, ZANG_KEYS, NORMAL_STATE, lerpState, clamp } from "./knowledge.js?v=20261107defense";
 import { isHerbReference } from "./herb-catalog.mjs?v=20261108herbs";
 
@@ -956,6 +956,7 @@ function selectCase(index) {
   ui.timelineProvenance.classList.toggle("is-demo", demo);
   ui.dataBadge.textContent = demo ? "DEMO · 演示数据" : "IMPORTED · 已导入";
   ui.dataBadge.className = `dataset-badge ${demo ? "is-demo" : "is-real"}`;
+  window.dispatchEvent(new CustomEvent("tcm:dataset-case", { detail: { caseItem: c, scene } }));
 }
 
 function applyDataset(ds) {

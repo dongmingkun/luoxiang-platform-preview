@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="judge.css?v=20261126award" />
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
   <link rel="stylesheet" href="guofeng-pages.css?v=20261130grand3" />
+  <link rel="stylesheet" href="ml-pages.css?v=20261210ml2" />
 </head>
 <body class="judge-body gp-page judge-gp">
   <header class="lx-topbar judge-topbar gp-topbar">
@@ -68,8 +69,8 @@
           以「<strong>体型自适应骨度分寸定位算法</strong> + <strong>换视角空间复点评测</strong> + <strong>知识图谱与经典原文双向溯源</strong>」为核心主线，辅以假设病例复诊教学演练，零安装、公网与离线双部署。
         </p>
         <div class="judge-badges">
-          <span>体型自适应骨度定位（42 核心要穴）</span><span>换视角空间复点评测</span><span>知识图谱与 361 穴原文溯源</span>
-          <span>SHA-256 教案指纹闭环</span><span>单模仅 6.11 MB 零安装</span><span>非医疗边界清晰</span>
+          <span>GPU 阴阳气机场 + 三焦全息断层</span><span>GPR 高斯过程 + 95% 置信带预测</span><span>L2-Softmax 可解释辨证 + 主动学习</span>
+          <span>50,854 本草 23 维 K-Means/PCA</span><span>体型自适应骨度定位（42 穴）</span><span>SHA-256 指纹 · 零安装离线</span>
         </div>
         <div class="teacher-primary-row">
           <a class="gp-plaque-gold" href="lab.html"><span class="gp-plaque-chop" aria-hidden="true">教</span><span>体验临床带教与换位复点</span><span aria-hidden="true">⟶</span></a>
@@ -109,6 +110,50 @@
         <div class="evidence-item"><span class="evidence-tag verified">经典课堂</span><b>阳气三维课堂 + 浑天星图</b><span>卫气昼夜、脾胃升降、十二经配时与 361 穴原文溯源</span><small>实线表体表走向、虚线表理论接续，390 条备课素材（含 361 条十四经国标出处）逐条可查经典出处</small></div>
         <div class="evidence-item"><span class="evidence-tag verified">零安装部署</span><b>单生成本 ¥0 · 单模 6.11 MB</b><span>纯静态 WebGL 离线/公网双部署 + SHA-256 教案指纹</span><small>无需头显或客户端安装，断网教室 1–3 秒首屏渲染，男女双模与经脉曲线全链路指纹自检</small></div>
       </div>
+
+      <!-- ✦ 离线多模态机器学习引擎实时自检中枢 -->
+      <section class="judge-ml-hub" id="judge-ml-hub" aria-label="全平台离线机器学习引擎实时自检">
+        <div class="judge-ml-head">
+          <div>
+            <span class="judge-ml-kicker">FULL-PLATFORM OFFLINE MACHINE LEARNING · 零上传浏览器端实测</span>
+            <h4>五大离线机器学习引擎实时自检中枢（开箱即跑 · 可现场复算）</h4>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span id="jml-total-time" style="font-size:11.5px;color:#8ff3d6">正在运行本机基准…</span>
+            <button type="button" id="judge-ml-run" class="judge-ml-run-btn">↻ 现场重跑全部 ML 基准</button>
+          </div>
+        </div>
+        <div class="judge-ml-cards">
+          <div class="judge-ml-card">
+            <span class="jml-tag">01 · 时序预测与三模型对比</span>
+            <strong>RBF 高斯过程 (GPR) + 岭回归</strong>
+            <div class="jml-metric" id="jml-gpr-metric">—</div>
+            <small id="jml-gpr-sub">—</small>
+            <a href="dataset.html">前往数据推演页验算 ↗</a>
+          </div>
+          <div class="judge-ml-card">
+            <span class="jml-tag">02 · 可解释辨证 + 主动学习</span>
+            <strong>L2-Softmax + 信息增益 (ΔH)</strong>
+            <div class="jml-metric" id="jml-soft-metric">—</div>
+            <small id="jml-soft-sub">—</small>
+            <a href="index.html?demo=1&case=kidneyYang">前往三维工作台体验 ↗</a>
+          </div>
+          <div class="judge-ml-card">
+            <span class="jml-tag">03 · 5万本草无监督聚类</span>
+            <strong>23 维 TF-IDF 余弦 + K-Means++/PCA</strong>
+            <div class="jml-metric" id="jml-herb-metric">—</div>
+            <small id="jml-herb-sub">—</small>
+            <a href="herbs.html">前往本草实验室体验 ↗</a>
+          </div>
+          <div class="judge-ml-card">
+            <span class="jml-tag">04 · 学情画像与风险预警</span>
+            <strong>K-Means++ 分群 + 岭回归预测</strong>
+            <div class="jml-metric" id="jml-stu-metric">—</div>
+            <small id="jml-stu-sub">—</small>
+            <a href="teacher.html#teacher-ml-board">前往教师端看板验证 ↗</a>
+          </div>
+        </div>
+      </section>
 
       <figure class="judge-algo-diagram" aria-label="核心算法与临床安全联动原理图">
         <figcaption><strong>核心技术原理图</strong> · GB/T 12346-2021 骨度分寸动态重投影与 01×04 内向法向脏器纵深预警链路（可直接用于《研制报告》配图参考）</figcaption>
@@ -276,6 +321,7 @@
   </main>
 
   <script type="module" src="src/judge.js?v=20261129pr4"></script>
+  <script type="module" src="src/judge-ml.js?v=20261210ml2"></script>
   <script type="module" src="src/defense-guide.js?v=20261130drag"></script>
   <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>
 </body>
