@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20261202tcm" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261202tcm" />
+  <link rel="shortcut icon" href="./favicon.ico?v=20261202tcm" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261202tcm" />
+  <link rel="manifest" href="./site.webmanifest?v=20261210app" />
+  <meta name="theme-color" content="#0E4D42" />
+  <meta name="description" content="络象经纬 · 资深中医望闻问切四诊合参与寸关尺三部九候虚拟号脉机器学习实验室：浮中沉按诊示波、动态舌象绘景、JS散度脉证冲突预警与三维气机直连。" />
+  <title>四诊合参 · 寸关尺虚拟号脉 ML 工作站 | 络象经纬</title>
+  <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
+  <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
+  <link rel="stylesheet" href="guofeng-pages.css?v=20261130audit" />
+  <link rel="stylesheet" href="sizhen.css?v=20261211sz2" />
+  <link rel="stylesheet" href="mobile-app.css?v=20261210app" />
+</head>
+<body class="gp-page sz-page">
+  <header class="lx-topbar gp-topbar">
+    <a class="lx-brand" href="showcase.html">
+      <span class="lx-mark" aria-hidden="true">络</span>
+      <span><strong>络象经纬</strong><small>中医非遗四诊与三维教学</small></span>
+    </a>
+    <nav class="lx-nav gp-nav" aria-label="平台导航">
+      <a href="showcase.html">演示总览</a>
+      <a href="sizhen.html" aria-current="page">四诊号脉</a>
+      <a href="index.html">三维教学</a>
+      <a href="structure.html">人体结构</a>
+      <a href="yangqi.html">阳气课堂</a>
+      <a href="lab.html">临床带教</a>
+      <a href="clinic.html">复诊方药</a>
+      <a href="dataset.html">数据推演</a>
+      <a href="herbs.html">药材资料</a>
+      <a href="teacher.html">教师端</a>
+      <a href="judge.html">评委速览</a>
+    </nav>
+  </header>
+
+  <!-- 故宫青绿重彩序厅：国家级非遗「中医诊法」× 多模态 ML -->
+  <section class="gp-hero-band is-compact" aria-label="四诊合参与寸关尺号脉实验室概览">
+    <div class="gp-silk-grain" aria-hidden="true"></div>
+    <div class="gp-hero-aura" aria-hidden="true"></div>
+    <svg class="gp-cloud-ridge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+      <g class="gc-back">
+        <path d="M-60 80 L-60 44 Q240 18 560 46 T1180 30 T1500 46 L1500 80 Z" fill="rgba(11, 34, 30, 0.72)" />
+        <path d="M-60 44 Q240 18 560 46 T1180 30 T1500 46" fill="none" stroke="rgba(235, 198, 122, 0.36)" stroke-width="1" />
+      </g>
+    </svg>
+    <div class="gp-hero-inner lab-hero-flex" style="max-width:1340px">
+      <div class="lab-hero-left">
+        <div class="gp-kicker" style="margin-bottom:4px"><i aria-hidden="true"></i><span>国家级非遗「中医诊法」数字化传习 · 38 维四诊多模态离线 ML 融合</span></div>
+        <div class="gp-title-lockup" style="align-items:center">
+          <h1 class="gp-hero-title">望闻问切 · 寸关尺号脉工作站</h1>
+          <span class="gp-chop" style="margin-top:0;width:24px;padding:4px 0;font-size:12px" aria-hidden="true">切脉</span>
+        </div>
+        <p class="lab-hero-sub">模拟资深中医「寸口三部九候（浮/中/沉）切脉 + 动态舌象望诊 + 闻声嗅味 + 景岳十问」，离线融合多模态机器学习与 JS 散度脉证一致性预警，一键投射至 3D 阴阳气机场。</p>
+      </div>
+      <div class="lab-hero-actions">
+        <a class="gp-slip-dark" href="clinic.html"><i></i><span>复诊病历对照 →</span></a>
+        <a class="gp-plaque-gold" id="hero-3d-jump" href="index.html?demo=1&case=kidneyYang&qifield=1&scan=1&twin=dyn">
+          <span class="gp-plaque-chop" aria-hidden="true">孪</span>
+          <span>投射三维气机孪生</span>
+          <span aria-hidden="true">⟶</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <main class="sz-main">
+    <!-- 经典名医教学脉案一键切换栏（含脉证相悖思辨样例） -->
+    <section class="sz-case-strip" aria-label="名医经典教学脉案预设">
+      <span class="sz-case-label"><i>案</i>老中医教学脉案：</span>
+      <div class="sz-case-pills" id="sz-case-pills" role="group" aria-label="选择经典教学脉案"></div>
+      <button type="button" class="sz-case-pill" id="sz-reset-btn" title="清空当前四诊选项回到平脉">↺ 重置平脉</button>
+    </section>
+
+    <!-- 双栏主工作台：左四诊采集与号脉台 + 右资深中医四诊合参 ML 引擎 -->
+    <div class="sz-workspace">
+      <!-- 左侧：四诊采集与虚拟号脉台 -->
+      <section class="sz-collector" aria-label="四诊采集交互区">
+        <div class="sz-summary-bar" role="tablist" aria-label="切换望闻问切采集面板">
+          <button type="button" class="sz-sum-tab is-active" role="tab" aria-selected="true" data-tab="pulse">
+            <span class="sz-sum-head"><b>切 · 号脉</b><span class="sz-sum-cnt" id="cnt-pulse">寸关尺</span></span>
+            <span class="sz-sum-val" id="sum-pulse">沉迟无力脉 · 右尺</span>
+          </button>
+          <button type="button" class="sz-sum-tab" role="tab" aria-selected="false" data-tab="wang">
+            <span class="sz-sum-head"><b>望 · 舌色</b><span class="sz-sum-cnt" id="cnt-wang">0 项</span></span>
+            <span class="sz-sum-val" id="sum-wang">淡白 · 胖大齿痕</span>
+          </button>
+          <button type="button" class="sz-sum-tab" role="tab" aria-selected="false" data-tab="wen">
+            <span class="sz-sum-head"><b>闻 · 声息</b><span class="sz-sum-cnt" id="cnt-wen">0 项</span></span>
+            <span class="sz-sum-val" id="sum-wen">声低气怯懒言</span>
+          </button>
+          <button type="button" class="sz-sum-tab" role="tab" aria-selected="false" data-tab="ask">
+            <span class="sz-sum-head"><b>问 · 十问</b><span class="sz-sum-cnt" id="cnt-ask">0 项</span></span>
+            <span class="sz-sum-val" id="sum-ask">畏寒 · 夜尿 · 腰酸</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: 切诊 · 寸关尺三部九候虚拟号脉台 -->
+        <div class="sz-pane" id="pane-pulse" role="tabpanel">
+          <div class="pulse-stage">
+            <!-- 实时 60fps 脉搏波物理示波器 + 6 维工程特征 -->
+            <div class="pulse-scope-card">
+              <div class="pulse-scope-top">
+                <span class="pulse-live-badge"><i aria-hidden="true"></i><span id="pulse-scope-title">右尺（肾阳/命门） · 沉迟无力脉</span></span>
+                <span class="pulse-feel-tag" id="pulse-feel-tag">应指清晰（最佳候位）</span>
+              </div>
+              <canvas id="pulse-canvas" class="pulse-canvas" width="680" height="168" aria-label="实时脉搏波示波器画布"></canvas>
+              <div class="pulse-metrics-row">
+                <div class="pm-cell"><span>脉率 BPM</span><strong id="pm-bpm">56</strong></div>
+                <div class="pm-cell"><span>主波幅 h₁</span><strong id="pm-h1">0.48</strong></div>
+                <div class="pm-cell"><span>潮波比 h₃/h₁</span><strong id="pm-h3">0.50</strong></div>
+                <div class="pm-cell"><span>降中峡 h₄/h₁</span><strong id="pm-h4">0.38</strong></div>
+                <div class="pm-cell"><span>重搏波 h₅/h₁</span><strong id="pm-h5">0.30</strong></div>
+                <div class="pm-cell"><span>浮/沉取势比</span><strong id="pm-fd">0.24</strong></div>
+              </div>
+            </div>
+
+            <!-- 举·按·寻 三候指力调节 -->
+            <div class="pressure-control">
+              <div class="pressure-head">
+                <b>三候指力按诊（举 · 按 · 寻）</b>
+                <span id="pressure-readout">沉取（重手推筋 · 筋骨层 · 86%）</span>
+              </div>
+              <input id="pressure-slider" class="pressure-slider" type="range" min="8" max="98" value="86" aria-label="调节切脉指力：从浮取到沉取" />
+              <div class="pressure-stops">
+                <button type="button" data-p="16">浮取 · 轻手即得</button>
+                <button type="button" data-p="50">中取 · 不轻不重</button>
+                <button type="button" data-p="86">沉取 · 重手按骨</button>
+              </div>
+            </div>
+
+            <!-- 左右手寸关尺六部定位 -->
+            <div>
+              <div class="cunkou-grid">
+                <div class="hand-box">
+                  <div class="hand-box-title"><span>左手寸口（候血与阴）</span><small>心 · 肝 · 肾阴</small></div>
+                  <div class="hand-btns" id="hand-left"></div>
+                </div>
+                <div class="hand-box">
+                  <div class="hand-box-title"><span>右手寸口（候气与阳）</span><small>肺 · 脾 · 命门</small></div>
+                  <div class="hand-btns" id="hand-right"></div>
+                </div>
+              </div>
+              <div class="ck-organ-readout" id="ck-organ-readout"></div>
+            </div>
+
+            <!-- 脉象选择（依据《濒湖脉学》） -->
+            <div>
+              <div class="sz-group-title" style="margin-bottom:8px">
+                <span>指下脉象辨识（点击切换波形与特征向量）</span>
+                <small>联动右侧 ML 切脉通道</small>
+              </div>
+              <div class="pulse-type-grid" id="pulse-type-grid"></div>
+            </div>
+
+            <div class="pulse-classic-box" id="pulse-classic-box"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: 望诊 · 动态交互式舌象绘景台 + 望神色 -->
+        <div class="sz-pane" id="pane-wang" role="tabpanel" hidden>
+          <div class="wang-layout">
+            <div class="tongue-stage">
+              <h4>动态舌象脏腑分区图</h4>
+              <svg class="tongue-svg" id="tongue-svg" viewBox="0 0 200 220" role="img" aria-label="实时渲染的中医教学舌象图">
+                <defs>
+                  <radialGradient id="tgBaseGrad" cx="50%" cy="42%" r="60%">
+                    <stop offset="0%" id="tg-stop-inner" stop-color="#f3b6be" />
+                    <stop offset="100%" id="tg-stop-outer" stop-color="#df8c98" />
+                  </radialGradient>
+                  <radialGradient id="tgCoatGrad" cx="50%" cy="44%" r="54%">
+                    <stop offset="0%" id="tg-coat-c" stop-color="#f7f4ea" stop-opacity="0.72" />
+                    <stop offset="100%" id="tg-coat-e" stop-color="#f7f4ea" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <!-- 舌根弧影 -->
+                <path d="M40 24 Q100 6 160 24" fill="none" stroke="rgba(235,198,122,0.35)" stroke-width="1.5" stroke-dasharray="3 4" />
+                <!-- 动态舌体 -->
+                <path id="tg-body" d="M46 28 C36 86 42 156 100 198 C158 156 164 86 154 28 Q100 18 46 28 Z" fill="url(#tgBaseGrad)" stroke="rgba(120,40,48,0.45)" stroke-width="2" />
+                <!-- 胖大齿痕 -->
+                <g id="tg-teeth" opacity="0.9">
+                  <path d="M43 72 Q50 78 44 86 M42 96 Q50 102 44 112 M46 122 Q54 128 50 138 M157 72 Q150 78 156 86 M158 96 Q150 102 156 112 M154 122 Q146 128 150 138" fill="none" stroke="rgba(130,52,60,0.42)" stroke-width="2.2" stroke-linecap="round" />
+                </g>
+                <!-- 中线与裂纹 -->
+                <path d="M100 32 L100 176" stroke="rgba(120,38,48,0.22)" stroke-width="1.5" />
+                <g id="tg-fissures" opacity="0">
+                  <path d="M100 58 L84 74 M100 84 L118 98 M100 112 L82 126 M98 134 L112 146" stroke="rgba(110,20,30,0.58)" stroke-width="1.8" stroke-linecap="round" />
+                </g>
+                <!-- 舌苔层 -->
+                <ellipse id="tg-coat" cx="100" cy="96" rx="42" ry="60" fill="url(#tgCoatGrad)" />
+                <!-- 紫暗瘀点 -->
+                <g id="tg-petechiae" opacity="0">
+                  <circle cx="62" cy="112" r="3" fill="#4b183a" />
+                  <circle cx="136" cy="102" r="2.8" fill="#4b183a" />
+                  <circle cx="72" cy="148" r="2.6" fill="#4b183a" />
+                  <circle cx="128" cy="142" r="3.1" fill="#4b183a" />
+                  <circle cx="96" cy="166" r="2.4" fill="#4b183a" />
+                </g>
+                <!-- 脏腑分区教学标注 -->
+                <g font-size="10" font-weight="700" fill="rgba(255,248,230,0.88)" text-anchor="middle">
+                  <text x="100" y="16">舌根 · 肾</text>
+                  <text x="100" y="102" fill="rgba(25,52,44,0.75)">舌中 · 脾胃</text>
+                  <text x="20" y="106">肝胆</text>
+                  <text x="180" y="106">肝胆</text>
+                  <text x="100" y="213">舌尖 · 心肺</text>
+                </g>
+              </svg>
+              <p class="tongue-caption" id="tongue-caption">舌淡白 · 胖大有齿痕 · 薄白润苔</p>
+            </div>
+            <div class="sz-group-list" id="wang-groups"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: 闻诊 · 听声嗅味 -->
+        <div class="sz-pane" id="pane-wen" role="tabpanel" hidden>
+          <div class="sz-group-list" id="wen-groups"></div>
+        </div>
+
+        <!-- TAB 4: 问诊 · 景岳十问歌 -->
+        <div class="sz-pane" id="pane-ask" role="tabpanel" hidden>
+          <div class="sz-group-list" id="ask-groups"></div>
+        </div>
+      </section>
+
+      <!-- 右侧：资深中医「四诊合参」× 多模态离线 ML 辨证看板 -->
+      <aside class="sz-engine" aria-label="四诊合参多模态机器学习辨证看板">
+        <!-- Card 1: 多模态 Softmax 辨证推断 + 脉证合参 JS 散度检测 -->
+        <section class="sz-card is-dark">
+          <div class="sz-card-head">
+            <div>
+              <span class="sz-card-kicker">MULTI-MODAL L2-SOFTMAX · 38 维四诊融合</span>
+              <h3>四诊合参概率辨证 &amp; 脉证一致性检验</h3>
+            </div>
+            <span class="sz-cv-pill" id="sz-cv-pill">5-Fold CV —</span>
+          </div>
+
+          <div class="sz-top-result">
+            <div>
+              <span class="sz-top-name" id="sz-top-name">—</span>
+              <span class="sz-top-sub" id="sz-top-sub">—</span>
+            </div>
+            <div class="sz-top-conf">
+              <strong id="sz-top-conf">—%</strong>
+              <small id="sz-entropy">香农熵 H = —</small>
+            </div>
+          </div>
+
+          <!-- 脉证相符 / 脉证相悖（JS 散度） -->
+          <div class="sz-consistency is-match" id="sz-consistency" role="status">
+            <b id="sz-cons-title">脉证相符 · 四诊合参高度一致</b>
+            <span id="sz-cons-desc">—</span>
+          </div>
+
+          <!-- Top 4 证型概率分布 -->
+          <div class="sz-prob-list" id="sz-prob-list"></div>
+
+          <!-- 望/闻/问/切 四诊模态贡献度拆解 -->
+          <div class="sz-mod-contrib">
+            <div class="sz-mod-title">四诊模态贡献度拆解（当前推断权重占比）</div>
+            <div class="sz-mod-stack" id="sz-mod-stack"></div>
+            <div class="sz-mod-legend" id="sz-mod-legend"></div>
+          </div>
+        </section>
+
+        <!-- Card 2: 八纲辨证态势 + 信息增益主动追问 (ΔH) -->
+        <section class="sz-card">
+          <div class="sz-card-head">
+            <div>
+              <span class="sz-card-kicker">EIGHT PRINCIPLES &amp; ACTIVE LEARNING (ΔH)</span>
+              <h3>八纲辨证态势 &amp; 老中医下一步追问建议</h3>
+            </div>
+          </div>
+          <div class="bagang-grid" id="bagang-grid">
+            <div class="bg-row"><span>阴偏盛</span><div class="bg-track"><i class="bg-pin" id="bg-yinyang" style="left:50%"></i></div><span>阳偏盛</span></div>
+            <div class="bg-row"><span>里寒象</span><div class="bg-track"><i class="bg-pin" id="bg-coldheat" style="left:50%"></i></div><span>内热象</span></div>
+            <div class="bg-row"><span>正气虚</span><div class="bg-track"><i class="bg-pin" id="bg-defex" style="left:50%"></i></div><span>邪气实</span></div>
+            <div class="bg-row"><span>气机畅</span><div class="bg-track"><i class="bg-pin" id="bg-stag" style="left:50%"></i></div><span>气滞浊</span></div>
+          </div>
+          <div class="sz-al-box">
+            <small>✦ 信息增益主动学习（ΔH）· 建议老中医下一步追问（点击直接补充）：</small>
+            <div class="sz-al-btns" id="sz-al-btns"></div>
+          </div>
+        </section>
+
+        <!-- Card 3: 资深中医理法方药教学参考（无剂量）+ 3D 联动 -->
+        <section class="sz-card">
+          <div class="sz-card-head">
+            <div>
+              <span class="sz-card-kicker">CLASSIC TCM REASONING · 仅作教学演练</span>
+              <h3>资深中医辨证思辨与三维气机联动</h3>
+            </div>
+          </div>
+          <div class="master-detail">
+            <div class="master-kv"><b>教学治法与经典依据</b><span id="ms-principle">—</span></div>
+            <div class="master-kv"><b>代表方名与配伍结构（不含剂量）</b><span id="ms-formula">—</span></div>
+            <div class="master-kv"><b>重点传习经穴（GB/T 12346）</b><span id="ms-acupoints">—</span></div>
+            <div class="master-kv"><b>老中医带教点评</b><span id="ms-insight">—</span></div>
+          </div>
+          <div class="sz-cta-row">
+            <a class="sz-btn-primary" id="sz-jump-3d" href="index.html?demo=1&case=kidneyYang&qifield=1&scan=1&twin=dyn">☯ 投射至 3D 阳气场 ↗</a>
+            <a class="sz-btn-secondary" id="sz-jump-herbs" href="herbs.html#herb-ml-section">🌿 查看本草向量聚类 ↗</a>
+          </div>
+          <p class="sz-compliance-foot">
+            <strong>学术与医疗合规声明：</strong>本工作站用于国家级非遗「中医诊法」四诊合参教学与多模态离线机器学习演示，不提供临床诊断、不开具处方与剂量；真实健康问题请前往医疗机构由执业中医师面诊。
+          </p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="src/sizhen.js?v=20261211sz"></script>
+  <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>
+  <script type="module" src="src/mobile-app.js?v=20261210app"></script>
+</body>
+</html>

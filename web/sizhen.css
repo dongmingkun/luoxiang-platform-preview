@@ -1,0 +1,899 @@
+/* ==========================================================================
+ * 络象经纬 · 资深中医「望闻问切 · 四诊合参」与寸关尺号脉 ML 工作站样式
+ * 故宫松青绿 × 鎏金 × 宣纸白 × 朱砂印红 · 宋韵书卷器物美学
+ * ========================================================================== */
+
+.sz-page {
+  background: radial-gradient(circle at 14% 0%, rgba(235, 198, 122, 0.14), transparent 36%),
+              linear-gradient(180deg, #f4efe3 0%, #f8f5ec 55%, #f2ece0 100%);
+  color: #163029;
+  min-height: 100vh;
+}
+.sz-page .lab-hero-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.sz-page .lab-hero-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+.sz-page .lab-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+@media (max-width: 960px) {
+  .sz-page .lab-hero-flex {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.sz-main {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 18px 20px 44px;
+}
+
+/* 顶部合规 + 经典脉案快捷切换栏 */
+.sz-case-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fffdf7 0%, #f5eedf 100%);
+  border: 1px solid rgba(184, 145, 72, 0.42);
+  box-shadow: 0 6px 18px rgba(15, 42, 35, 0.06);
+}
+.sz-case-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #144338;
+  white-space: nowrap;
+}
+.sz-case-label i {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: #a52d22;
+  color: #fff8eb;
+  font-style: normal;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 12px;
+}
+.sz-case-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 1;
+}
+.sz-case-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 77, 65, 0.24);
+  background: #ffffff;
+  color: #18443a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.sz-case-pill:hover {
+  border-color: #135a4b;
+  background: #eaf6f1;
+  transform: translateY(-1px);
+}
+.sz-case-pill.is-active {
+  background: linear-gradient(135deg, #15594b, #0d3a31);
+  border-color: #d9ae58;
+  color: #fff6dc;
+  box-shadow: 0 4px 12px rgba(14, 58, 49, 0.25);
+}
+.sz-case-pill.is-conflict {
+  border-color: rgba(165, 45, 34, 0.45);
+  color: #9b261c;
+  background: #fff5f3;
+}
+.sz-case-pill.is-conflict.is-active {
+  background: linear-gradient(135deg, #a62b20, #761b13);
+  border-color: #f3cd7a;
+  color: #fff8eb;
+}
+
+/* 双栏黄金比例主工作台 */
+.sz-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(360px, 0.96fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 1080px) {
+  .sz-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 左侧：四诊采集与虚拟号脉台 */
+.sz-collector {
+  border-radius: 14px;
+  background: #fffdf8;
+  border: 1px solid rgba(182, 144, 72, 0.42);
+  box-shadow: 0 12px 28px rgba(15, 42, 35, 0.08);
+  overflow: hidden;
+}
+
+/* 四诊实时汇总条（望/闻/问/切状态一眼可见） */
+.sz-summary-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: linear-gradient(135deg, #0d352e 0%, #144a3f 100%);
+  border-bottom: 1px solid rgba(235, 198, 122, 0.38);
+}
+.sz-sum-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 13px 14px;
+  border: 0;
+  border-right: 1px solid rgba(235, 198, 122, 0.16);
+  background: transparent;
+  color: rgba(236, 245, 240, 0.78);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.sz-sum-tab:last-child { border-right: 0; }
+.sz-sum-tab:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.sz-sum-tab.is-active {
+  background: rgba(240, 205, 128, 0.14);
+  color: #fff8e4;
+}
+.sz-sum-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #f3cd7a, #6be4c6);
+}
+.sz-sum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+.sz-sum-head b {
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: #fae3ab;
+}
+.sz-sum-cnt {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(107, 228, 196, 0.16);
+  color: #8df5d7;
+}
+.sz-sum-val {
+  font-size: 11.5px;
+  color: rgba(226, 242, 236, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.sz-pane {
+  padding: 18px 20px 20px;
+}
+.sz-pane[hidden] { display: none; }
+
+/* ===================== 切诊 · 寸关尺三部九候号脉台 ===================== */
+.pulse-stage {
+  display: grid;
+  gap: 14px;
+}
+
+.pulse-scope-card {
+  position: relative;
+  border-radius: 12px;
+  padding: 14px 16px 12px;
+  background: radial-gradient(circle at 80% 15%, rgba(82, 236, 196, 0.14), transparent 55%),
+              linear-gradient(160deg, #092620 0%, #0e3830 58%, #071e1a 100%);
+  border: 1px solid rgba(235, 198, 122, 0.44);
+  color: #eaf7f2;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.34);
+}
+.pulse-scope-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.pulse-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8de9d;
+}
+.pulse-live-badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #52ecc4;
+  box-shadow: 0 0 10px #52ecc4;
+  animation: szPulseDot 1.1s ease-in-out infinite;
+}
+@keyframes szPulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.6; }
+}
+.pulse-feel-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(82, 236, 196, 0.14);
+  border: 1px solid rgba(82, 236, 196, 0.42);
+  color: #93f7da;
+}
+.pulse-canvas {
+  display: block;
+  width: 100%;
+  height: 168px;
+  border-radius: 8px;
+  background: rgba(4, 18, 15, 0.65);
+  border: 1px solid rgba(107, 224, 196, 0.22);
+}
+
+/* 6 维脉图工程特征条 */
+.pulse-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (max-width: 720px) {
+  .pulse-metrics-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.pm-cell {
+  padding: 7px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(235, 198, 122, 0.18);
+  text-align: center;
+}
+.pm-cell span {
+  display: block;
+  font-size: 10px;
+  color: rgba(212, 238, 229, 0.72);
+}
+.pm-cell strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  color: #fce29c;
+}
+
+/* 浮 / 中 / 沉 三候指力按诊滑杆 */
+.pressure-control {
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #fbf6ea 0%, #f4ebd8 100%);
+  border: 1px solid rgba(182, 144, 72, 0.42);
+}
+.pressure-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.pressure-head b {
+  font-size: 13px;
+  color: #143f35;
+}
+.pressure-head span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9a5d14;
+}
+.pressure-slider {
+  width: 100%;
+  accent-color: #145b4c;
+  cursor: pointer;
+}
+.pressure-stops {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #5b6d66;
+  margin-top: 4px;
+}
+.pressure-stops button {
+  border: 0;
+  background: transparent;
+  color: #185144;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.pressure-stops button:hover {
+  background: rgba(20, 86, 72, 0.1);
+}
+
+/* 左右手寸关尺六部交互区 */
+.cunkou-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 640px) {
+  .cunkou-grid { grid-template-columns: 1fr; }
+}
+.hand-box {
+  padding: 12px;
+  border-radius: 10px;
+  background: #f9f5eb;
+  border: 1px solid rgba(180, 144, 76, 0.34);
+}
+.hand-box-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  color: #154439;
+  margin-bottom: 8px;
+}
+.hand-box-title small {
+  font-weight: 600;
+  color: #7d6234;
+}
+.hand-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ck-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(20, 77, 65, 0.22);
+  background: #ffffff;
+  color: #193e35;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.ck-btn b {
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 14px;
+}
+.ck-btn span {
+  font-size: 10.5px;
+  color: #5b6e67;
+}
+.ck-btn:hover {
+  border-color: #155c4b;
+  background: #ebf6f2;
+}
+.ck-btn.is-active {
+  background: linear-gradient(135deg, #134d41, #0d362d);
+  border-color: #dfae52;
+  color: #fff7e0;
+  box-shadow: 0 5px 12px rgba(14, 54, 45, 0.22);
+}
+.ck-btn.is-active span { color: #95f2d8; }
+
+.ck-organ-readout {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(18, 79, 66, 0.07);
+  font-size: 12px;
+  color: #21453c;
+  line-height: 1.5;
+}
+
+/* 经典脉象选择格 */
+.pulse-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 7px;
+}
+.pt-btn {
+  padding: 8px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(180, 144, 76, 0.38);
+  background: #ffffff;
+  color: #1b3f36;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.pt-btn b {
+  display: block;
+  font-size: 13px;
+  color: #123c32;
+}
+.pt-btn small {
+  display: block;
+  font-size: 10.5px;
+  color: #6b7973;
+  margin-top: 2px;
+}
+.pt-btn:hover {
+  border-color: #145c4b;
+  background: #eef7f3;
+}
+.pt-btn.is-active {
+  background: linear-gradient(135deg, #145346, #0d3930);
+  border-color: #e4b85e;
+  color: #fff6dc;
+}
+.pt-btn.is-active b { color: #fae1a5; }
+.pt-btn.is-active small { color: #98f0d6; }
+
+.pulse-classic-box {
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: #f8f2e4;
+  border-left: 3px solid #a52d22;
+  font-size: 12.2px;
+  line-height: 1.62;
+  color: #3f463f;
+}
+.pulse-classic-box b { color: #8c261c; }
+
+/* ===================== 望诊 · 动态交互式舌象绘景台 ===================== */
+.wang-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .wang-layout { grid-template-columns: 1fr; }
+}
+.tongue-stage {
+  padding: 14px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #103830 0%, #0b2621 100%);
+  border: 1px solid rgba(235, 198, 122, 0.42);
+  text-align: center;
+  color: #eef7f3;
+}
+.tongue-stage h4 {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: #fae1a5;
+  letter-spacing: 0.08em;
+}
+.tongue-svg {
+  width: 196px;
+  height: 214px;
+  display: block;
+  margin: 0 auto;
+}
+.tongue-caption {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: #a6e9d5;
+  line-height: 1.48;
+}
+
+/* 望/闻/问分组芯片选择器 */
+.sz-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sz-group {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #faf6ec;
+  border: 1px solid rgba(182, 144, 72, 0.32);
+}
+.sz-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #144338;
+  margin-bottom: 8px;
+}
+.sz-group-title small {
+  font-weight: 600;
+  color: #7c6234;
+}
+.sz-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.sz-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 77, 65, 0.25);
+  background: #ffffff;
+  color: #194238;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.sz-chip:hover {
+  border-color: #145c4b;
+  background: #ebf6f2;
+}
+.sz-chip.is-on {
+  background: linear-gradient(135deg, #135446, #0d3a31);
+  border-color: #e4b960;
+  color: #fff7e2;
+  box-shadow: 0 3px 10px rgba(13, 58, 49, 0.22);
+}
+
+/* ===================== 右侧：资深中医四诊合参 × 多模态 ML 看板 ===================== */
+.sz-engine {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sz-card {
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: #fffdf8;
+  border: 1px solid rgba(182, 144, 72, 0.42);
+  box-shadow: 0 10px 24px rgba(15, 42, 35, 0.07);
+}
+.sz-card.is-dark {
+  background: linear-gradient(155deg, #0f3a32 0%, #154d42 60%, #0b2b25 100%);
+  border-color: rgba(235, 198, 122, 0.48);
+  color: #f5efe0;
+}
+.sz-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.sz-card-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  color: #9a651a;
+  text-transform: uppercase;
+}
+.sz-card.is-dark .sz-card-kicker { color: #f0cd80; }
+.sz-card h3 {
+  margin: 2px 0 0;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 17px;
+  color: #133b32;
+}
+.sz-card.is-dark h3 { color: #fff8e8; }
+.sz-cv-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(82, 236, 196, 0.16);
+  border: 1px solid rgba(82, 236, 196, 0.45);
+  color: #93f7da;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 主辨证结果横幅 */
+.sz-top-result {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(6, 24, 20, 0.46);
+  border: 1px solid rgba(235, 198, 122, 0.36);
+  margin-bottom: 11px;
+}
+.sz-top-name {
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 21px;
+  font-weight: 800;
+  color: #fae1a5;
+}
+.sz-top-sub {
+  display: block;
+  font-size: 11.5px;
+  color: rgba(214, 239, 230, 0.82);
+  margin-top: 2px;
+}
+.sz-top-conf {
+  text-align: right;
+}
+.sz-top-conf strong {
+  font-size: 24px;
+  color: #6be4c6;
+  font-variant-numeric: tabular-nums;
+}
+.sz-top-conf small {
+  display: block;
+  font-size: 10.5px;
+  color: rgba(214, 239, 230, 0.78);
+}
+
+/* 脉证合参一致性警示框（JS 散度） */
+.sz-consistency {
+  padding: 10px 12px;
+  border-radius: 9px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 1.56;
+}
+.sz-consistency.is-match {
+  background: rgba(60, 212, 164, 0.14);
+  border: 1px solid rgba(82, 236, 196, 0.45);
+  color: #dafbf0;
+}
+.sz-consistency.is-conflict {
+  background: rgba(217, 68, 52, 0.24);
+  border: 1px solid rgba(255, 138, 122, 0.65);
+  color: #ffe8e5;
+}
+.sz-consistency.is-partial,
+.sz-consistency.is-neutral {
+  background: rgba(240, 205, 128, 0.15);
+  border: 1px solid rgba(240, 205, 128, 0.45);
+  color: #fff3d6;
+}
+.sz-consistency b {
+  display: block;
+  font-size: 12.8px;
+  margin-bottom: 3px;
+}
+
+/* 概率分布条 */
+.sz-prob-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.sz-prob-row {
+  display: grid;
+  grid-template-columns: 112px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.sz-prob-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.sz-prob-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.28s ease;
+}
+.sz-prob-pct {
+  text-align: right;
+  font-weight: 800;
+  color: #fae1a5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 四诊模态贡献度（望/闻/问/切） */
+.sz-mod-contrib {
+  padding-top: 10px;
+  border-top: 1px dashed rgba(235, 198, 122, 0.28);
+}
+.sz-mod-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f0cd80;
+  margin-bottom: 7px;
+}
+.sz-mod-stack {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+  margin-bottom: 7px;
+}
+.sz-mod-legend {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 11px;
+  color: rgba(232, 244, 239, 0.88);
+}
+.sz-mod-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sz-mod-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* 八纲辨证双极条 */
+.bagang-grid {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.bg-row {
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #18443a;
+}
+.bg-row span:last-child { text-align: right; }
+.bg-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f96d6 0%, #e8e2d4 50%, #d4653f 100%);
+}
+.bg-pin {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #103d34;
+  border: 2px solid #f5cf7b;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: left 0.28s ease;
+}
+
+/* 主动学习追问（ΔH） */
+.sz-al-box {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fbf5e7;
+  border: 1px dashed rgba(176, 122, 34, 0.48);
+}
+.sz-al-box small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #8b5610;
+  margin-bottom: 7px;
+}
+.sz-al-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sz-al-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(176, 122, 34, 0.44);
+  background: #ffffff;
+  color: #6d4309;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.sz-al-btn:hover {
+  background: #145446;
+  border-color: #145446;
+  color: #fff8e5;
+}
+
+/* 老中医教学理法与 3D 联动卡 */
+.master-detail {
+  display: grid;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.62;
+  color: #364b45;
+}
+.master-kv {
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #f8f3e7;
+  border: 1px solid rgba(182, 144, 72, 0.3);
+}
+.master-kv b {
+  display: block;
+  font-size: 11.5px;
+  color: #8f5c14;
+  margin-bottom: 2px;
+}
+.sz-cta-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 12px;
+}
+@media (max-width: 560px) {
+  .sz-cta-row { grid-template-columns: 1fr; }
+  .sz-summary-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sz-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #f3cc73, #c98e30);
+  color: #1d1304;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 5px 14px rgba(176, 122, 34, 0.28);
+  transition: transform 0.18s ease;
+}
+.sz-btn-primary:hover { transform: translateY(-2px); }
+.sz-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #145447, #0d3a31);
+  color: #fff6dc;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(235, 198, 122, 0.45);
+  transition: transform 0.18s ease;
+}
+.sz-btn-secondary:hover { transform: translateY(-2px); }
+
+.sz-compliance-foot {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #6b7873;
+  line-height: 1.5;
+}
