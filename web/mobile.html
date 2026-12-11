@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="络象经纬" />
   <meta name="theme-color" content="#0E4D42" />
-  <title>络象经纬 · 阳迹枢机 移动应用端</title>
+  <title>络象经纬 · 中医非遗三维移动传习端</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20261202tcm" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261202tcm" />
   <link rel="manifest" href="./site.webmanifest?v=20261210app" />
@@ -320,10 +320,14 @@
           <img src="./icon-192.png?v=20261202tcm" alt="络象经纬图标" />
           <div>
             <h1>络象经纬</h1>
-            <small>《阳迹枢机》三维中医移动教学端</small>
+            <small>《阳迹枢机》中医非遗三维移动传习端</small>
           </div>
         </div>
-        <span class="m-ip-pill">软著已申请</span>
+        <span class="m-ip-pill">人类非遗 · 软著已申</span>
+      </div>
+
+      <div style="margin:0 0 10px;padding:6px 10px;border-radius:10px;background:rgba(245,206,120,0.13);border:1px solid rgba(245,206,120,0.34);font-size:11px;color:#fce7b2;line-height:1.45">
+        ✦ <b>传统医药非遗活态传习：</b>2010 UNESCO 人类非遗「中医针灸」× 国家级非遗「中医认知方法」掌上三维普及
       </div>
 
       <div class="m-shichen-card">
@@ -332,32 +336,32 @@
           <strong id="m-shichen-title">正在读取本地时辰…</strong>
           <small id="m-shichen-tip">人与天地相参，阳气随十二时辰周行经脉</small>
         </div>
-        <a class="m-shichen-go" href="index.html?demo=1&case=kidneyYang">进入 3D →</a>
+        <a class="m-shichen-go" href="index.html?demo=1&case=kidneyYang&qifield=1&scan=1&twin=dyn">进入 3D →</a>
       </div>
     </header>
 
     <main class="m-main">
       <!-- 核心移动模块 2x2 -->
       <section class="m-grid" aria-label="核心移动模块">
-        <a class="m-tile" href="index.html?demo=1&case=kidneyYang">
-          <div class="m-tile-top"><span class="m-tile-ic">☯</span><span class="m-tile-tag">GPU 着色器</span></div>
+        <a class="m-tile" href="index.html?demo=1&case=kidneyYang&qifield=1&scan=1&twin=dyn">
+          <div class="m-tile-top"><span class="m-tile-ic">☯</span><span class="m-tile-tag">国家级非遗</span></div>
           <strong>3D 气机与阳气场</strong>
           <small>三焦热力场、全息断层扫描、RK4 相空间与 42 穴骨度</small>
         </a>
-        <a class="m-tile" href="herbs.html">
-          <div class="m-tile-top"><span class="m-tile-ic">🌿</span><span class="m-tile-tag">23维向量</span></div>
+        <a class="m-tile" href="herbs.html#herb-ml-section">
+          <div class="m-tile-top"><span class="m-tile-ic">🌿</span><span class="m-tile-tag">本草典籍</span></div>
           <strong>5万本草聚类检索</strong>
           <small>35,356 味本草 TF-IDF 余弦召回 + K-Means++/PCA 星图</small>
         </a>
-        <a class="m-tile" href="dataset.html?demo=1">
+        <a class="m-tile" href="dataset.html?demo=1&ml=1#ds-ml-card">
           <div class="m-tile-top"><span class="m-tile-ic">📈</span><span class="m-tile-tag">GPR 95%CI</span></div>
           <strong>时序外推预测</strong>
           <small>线性/岭回归/高斯过程三模型 LOOCV 对比与原表复算</small>
         </a>
-        <a class="m-tile" href="lab.html">
-          <div class="m-tile-top"><span class="m-tile-ic">📍</span><span class="m-tile-tag">361 国标穴</span></div>
-          <strong>临床换位复点</strong>
-          <small>三角面重心权重锚定、换视角复核与深层脏器预警</small>
+        <a class="m-tile" href="lab.html#source-library">
+          <div class="m-tile-top"><span class="m-tile-ic">📍</span><span class="m-tile-tag">人类非遗穴</span></div>
+          <strong>非遗经穴换位复点</strong>
+          <small>361 国标穴重心锚定、换视角复核与深层脏器预警</small>
         </a>
       </section>
 

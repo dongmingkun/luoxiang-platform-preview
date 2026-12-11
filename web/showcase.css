@@ -1938,7 +1938,166 @@ summary:focus-visible {
 }
 @media (max-width: 960px) {
   .arch-loops-grid,
-  .cs-endorse-grid {
+  .cs-endorse-grid,
+  .ich-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==========================================================================
+ * 中医非遗活态数字传承专题图谱（UNESCO 人类非遗 × 国家级非遗）
+ * ========================================================================== */
+.ich-panel {
+  margin-bottom: 22px;
+  padding: 20px 22px 22px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 253, 246, 0.96) 0%, rgba(246, 239, 224, 0.92) 100%);
+  border: 1px solid rgba(186, 146, 74, 0.44);
+  box-shadow: 0 12px 28px rgba(14, 42, 36, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  scroll-margin-top: 84px;
+}
+.ich-panel-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(186, 146, 74, 0.28);
+}
+.ich-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #9e2f24;
+  text-transform: uppercase;
+}
+.ich-kicker i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9e2f24;
+  box-shadow: 0 0 0 3px rgba(158, 47, 36, 0.14);
+}
+.ich-panel-head h3 {
+  margin: 4px 0 0;
+  font-family: var(--cs-font-serif);
+  font-size: clamp(19px, 2vw, 23px);
+  color: #12372f;
+  letter-spacing: 0.03em;
+}
+.ich-manifesto-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: #14493d;
+  background: rgba(20, 73, 61, 0.08);
+  border: 1px solid rgba(20, 73, 61, 0.22);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.ich-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1120px) {
+  .ich-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ich-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px 15px 13px;
+  border-radius: 10px;
+  background: #fffdf8;
+  border: 1px solid rgba(186, 146, 74, 0.36);
+  text-decoration: none;
+  color: var(--cs-ink);
+  transition: transform 0.22s var(--cs-ease), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.ich-card:hover {
+  transform: translateY(-3px);
+  border-color: #165e4d;
+  box-shadow: 0 12px 24px rgba(14, 52, 44, 0.11);
+}
+.ich-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+.ich-badge.is-unesco {
+  background: rgba(158, 47, 36, 0.11);
+  color: #9b261c;
+  border: 1px solid rgba(158, 47, 36, 0.34);
+}
+.ich-badge.is-national {
+  background: rgba(168, 118, 34, 0.13);
+  color: #82520d;
+  border: 1px solid rgba(168, 118, 34, 0.36);
+}
+.ich-badge.is-modern {
+  background: rgba(18, 92, 74, 0.11);
+  color: #115344;
+  border: 1px solid rgba(18, 92, 74, 0.32);
+}
+.ich-card h4 {
+  margin: 2px 0 0;
+  font-family: var(--cs-font-serif);
+  font-size: 15.5px;
+  color: #12362e;
+  line-height: 1.35;
+}
+.ich-pain {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.56;
+  color: #6d5531;
+}
+.ich-pain b {
+  color: #8f3524;
+  font-weight: 700;
+}
+.ich-solve {
+  margin: 0;
+  font-size: 12.2px;
+  line-height: 1.58;
+  color: #364b45;
+  flex: 1;
+}
+.ich-solve b {
+  color: #125243;
+  font-weight: 700;
+}
+.ich-go {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(186, 146, 74, 0.32);
+  font-size: 12px;
+  font-weight: 700;
+  color: #155c4b;
+}
+.ich-manifesto {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(14, 62, 52, 0.06);
+  border-left: 3px solid #9e2f24;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #2f453f;
+}
+.ich-manifesto strong {
+  color: #123b32;
 }
