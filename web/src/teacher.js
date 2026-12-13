@@ -1,3 +1,4 @@
+import { readCohort, importSummary, expertMap, icc21 } from './learning-data.mjs';
 import { PATTERNS, FORMULAS, SYMPTOMS } from './knowledge.js?v=20261107defense';
 import { SAMPLE_CASES } from './agent.js?v=20261108teacher';
 
@@ -282,62 +283,9 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function parseCsvRow(line) {
-    const out = [];
-    let cur = '';
-    let inQ = false;
-    for (let i = 0; i < line.length; i += 1) {
-      const ch = line[i];
-      if (inQ) {
-        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i += 1; }
-        else if (ch === '"') inQ = false;
-        else cur += ch;
-      } else if (ch === '"') inQ = true;
-      else if (ch === ',') { out.push(cur.trim()); cur = ''; }
-      else cur += ch;
-    }
-    out.push(cur.trim());
-    return out;
-  }
-
-  function parseEvidenceCsv(text) {
-    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
-    if (lines.length < 2) return [];
-    const headers = parseCsvRow(lines[0]).map(h => h.toLowerCase());
-    const idxGroup = headers.findIndex(h => h === 'group' || h === 'arm' || h === '组别');
-    const idxPre = headers.findIndex(h => ['pre_score', 'pre_total', 'pre_pct', 'pre_correct', '前测得分'].includes(h));
-    const idxPost = headers.findIndex(h => ['post_score', 'post_total', 'post_pct', 'post_correct', '后测得分'].includes(h));
-    const preCols = headers.map((h, i) => (/^pre_q\d+(_correct)?$/.test(h) ? i : -1)).filter(i => i >= 0);
-    const postCols = headers.map((h, i) => (/^post_q\d+(_correct)?$/.test(h) ? i : -1)).filter(i => i >= 0);
-
-    const rows = [];
-    for (let i = 1; i < lines.length; i += 1) {
-      const cols = parseCsvRow(lines[i]);
-      const gRaw = (idxGroup >= 0 ? cols[idxGroup] : '').toLowerCase();
-      const group = /^(e|exp|experimental|3d|三维|实验)/.test(gRaw)
-        ? 'exp'
-        : /^(c|ctrl|control|2d|对照|传统)/.test(gRaw)
-          ? 'ctrl'
-          : null;
-      if (!group) continue;
-      let pre = idxPre >= 0 ? Number(cols[idxPre]) : NaN;
-      let post = idxPost >= 0 ? Number(cols[idxPost]) : NaN;
-      if (!Number.isFinite(pre) && preCols.length) {
-        const vals = preCols.map(c => Number(cols[c])).filter(Number.isFinite);
-        if (vals.length) pre = (vals.reduce((a, b) => a + b, 0) / vals.length) * 100;
-      }
-      if (!Number.isFinite(post) && postCols.length) {
-        const vals = postCols.map(c => Number(cols[c])).filter(Number.isFinite);
-        if (vals.length) post = (vals.reduce((a, b) => a + b, 0) / vals.length) * 100;
-      }
-      if (Number.isFinite(pre) && Number.isFinite(post)) rows.push({ group, pre, post });
-    }
-    return rows;
-  }
-
   function renderEvidence(rows, mode = 'empty') {
-    const exp = rows.filter(r => r.group === 'exp');
-    const ctrl = rows.filter(r => r.group === 'ctrl');
+    const exp = rows.filter(r => r.group === 'E');
+    const ctrl = rows.filter(r => r.group === 'C');
     const expPre = mean(exp.map(r => r.pre));
     const expPost = mean(exp.map(r => r.post));
     const ctrlPre = mean(ctrl.map(r => r.pre));
@@ -376,31 +324,31 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
       if ($('ev-p-detail')) $('ev-p-detail').textContent = 't = — · 双尾 p = —（待实测）';
       $('ev-cohen-d').textContent = '—';
     } else {
-      if (badge) badge.textContent = isDemo ? '格式预览样例 · 非实测数据' : `已汇总真实样本 n = ${exp.length + ctrl.length}`;
+      if (badge) badge.textContent = isDemo ? '格式预览样例 · 非实测数据' : `本机导入 n = ${exp.length + ctrl.length}`;
       if (banner) {
         banner.className = isDemo ? 'evidence-banner is-demo' : 'evidence-banner is-live';
         banner.textContent = isDemo
-          ? '【格式预览样例 · 非实测数据】以下图形仅用于向评委演示本地分组统计与 SVG 绘图引擎格式，不代表已完成的对照实验结论；导入真实 CSV 后自动替换为实测结果。'
-          : `已纯本地解析 ${exp.length + ctrl.length} 条匿名研究记录（三维实验组 n=${exp.length}，传统二维对照组 n=${ctrl.length}），全过程零数据上传。`;
+          ? '模拟数据仅用于检查计算和绘图，不能作为研究结果。'
+          : `本机读取 ${exp.length + ctrl.length} 条记录（三维实验组 n=${exp.length}，传统二维对照组 n=${ctrl.length}）。成绩统一按百分制显示。`;
       }
       $('ev-exp-n').textContent = `n = ${exp.length}${isDemo ? '（样例）' : ''}`;
-      $('ev-exp-detail').textContent = exp.length ? `前测 ${expPre.toFixed(1)} → 后测 ${expPost.toFixed(1)}（+${expGain.toFixed(1)}）` : '暂无实验组记录';
+      $('ev-exp-detail').textContent = exp.length ? `前测 ${expPre.toFixed(1)} → 后测 ${expPost.toFixed(1)}（${expGain > 0 ? "+" : ""}${expGain.toFixed(1)}）` : '暂无实验组记录';
       $('ev-ctrl-n').textContent = `n = ${ctrl.length}${isDemo ? '（样例）' : ''}`;
-      $('ev-ctrl-detail').textContent = ctrl.length ? `前测 ${ctrlPre.toFixed(1)} → 后测 ${ctrlPost.toFixed(1)}（+${ctrlGain.toFixed(1)}）` : '暂无对照组记录';
+      $('ev-ctrl-detail').textContent = ctrl.length ? `前测 ${ctrlPre.toFixed(1)} → 后测 ${ctrlPost.toFixed(1)}（${ctrlGain > 0 ? "+" : ""}${ctrlGain.toFixed(1)}）` : '暂无对照组记录';
       $('ev-gain-diff').textContent = exp.length && ctrl.length ? `${gainDiff >= 0 ? '+' : ''}${gainDiff.toFixed(1)} 分` : '—';
       if ($('ev-p-detail')) {
         if (welch) {
-          const pTxt = welch.p < 0.001 ? '< 0.001' : welch.p.toFixed(4);
-          $('ev-p-detail').textContent = `Welch t = ${welch.t.toFixed(2)} · p = ${pTxt}${isDemo ? '（样例）' : ''}`;
+          const pTxt = welch.p < 0.001 ? '< 0.001' : '= ' + welch.p.toFixed(4);
+          $('ev-p-detail').textContent = `Welch t = ${welch.t.toFixed(2)} · p ${pTxt}${isDemo ? '（样例）' : ''}`;
         } else {
-          $('ev-p-detail').textContent = '需每组 ≥ 2 人计算 t 与 p 值';
+          $('ev-p-detail').textContent = '需各组 ≥ 2 人且组内方差不能同时为零';
         }
       }
-      $('ev-cohen-d').textContent = cohenD !== null ? `d = ${cohenD.toFixed(2)}${isDemo ? '（样例）' : ''}` : '需每组 ≥ 2 人';
+      $('ev-cohen-d').textContent = cohenD !== null ? `d = ${cohenD.toFixed(2)}${isDemo ? '（样例）' : ''}` : '样本或方差不足';
     }
 
     const maxScore = Math.max(100, expPre, expPost, ctrlPre, ctrlPost);
-    const barH = v => (hasData ? Math.max(4, Math.round((v / maxScore) * 140)) : 0);
+    const barH = v => (hasData ? (v / maxScore) * 140 : 0);
     const yPos = v => 180 - barH(v);
 
     chartWrap.innerHTML = `
@@ -415,16 +363,16 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
         ${hasData ? `
           <g>
             <rect x="108" y="${yPos(expPre)}" width="46" height="${barH(expPre)}" rx="4" fill="#89b5a6" />
-            <text x="131" y="${yPos(expPre) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#2c5347">${expPre.toFixed(1)}</text>
+            <text x="131" y="${yPos(expPre) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#2c5347">${exp.length ? expPre.toFixed(1) : '—'}</text>
             <rect x="164" y="${yPos(expPost)}" width="46" height="${barH(expPost)}" rx="4" fill="#17614f" />
-            <text x="187" y="${yPos(expPost) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#114639">${expPost.toFixed(1)}</text>
+            <text x="187" y="${yPos(expPost) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#114639">${exp.length ? expPost.toFixed(1) : '—'}</text>
             <text x="159" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#163b32">三维实验组 (E)</text>
           </g>
           <g>
             <rect x="316" y="${yPos(ctrlPre)}" width="46" height="${barH(ctrlPre)}" rx="4" fill="#cfc3ab" />
-            <text x="339" y="${yPos(ctrlPre) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#6b5c43">${ctrlPre.toFixed(1)}</text>
+            <text x="339" y="${yPos(ctrlPre) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#6b5c43">${ctrl.length ? ctrlPre.toFixed(1) : '—'}</text>
             <rect x="372" y="${yPos(ctrlPost)}" width="46" height="${barH(ctrlPost)}" rx="4" fill="#b38338" />
-            <text x="395" y="${yPos(ctrlPost) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#7d5619">${ctrlPost.toFixed(1)}</text>
+            <text x="395" y="${yPos(ctrlPost) - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#7d5619">${ctrl.length ? ctrlPost.toFixed(1) : '—'}</text>
             <text x="367" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#4f4331">传统二维对照组 (C)</text>
           </g>
           ${isDemo ? `<text x="270" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a82c24">格式预览样例（非实测统计）· 仅演示图表与 Cohen's d 计算引擎</text>` : ''}
@@ -443,16 +391,17 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
 
   // 仅用于展示图表结构的模拟样例（界面明确标注“非实测数据”）
   const FORMAT_PREVIEW_SAMPLE = [
-    { group: 'exp', pre: 48, post: 82 }, { group: 'exp', pre: 61, post: 88 }, { group: 'exp', pre: 52, post: 74 },
-    { group: 'exp', pre: 65, post: 91 }, { group: 'exp', pre: 55, post: 79 }, { group: 'exp', pre: 49, post: 85 },
-    { group: 'ctrl', pre: 50, post: 64 }, { group: 'ctrl', pre: 62, post: 71 }, { group: 'ctrl', pre: 54, post: 60 },
-    { group: 'ctrl', pre: 64, post: 78 }, { group: 'ctrl', pre: 53, post: 69 }, { group: 'ctrl', pre: 47, post: 62 },
+    { group: 'E', pre: 48, post: 82 }, { group: 'E', pre: 61, post: 88 }, { group: 'E', pre: 52, post: 74 },
+    { group: 'E', pre: 65, post: 91 }, { group: 'E', pre: 55, post: 79 }, { group: 'E', pre: 49, post: 85 },
+    { group: 'C', pre: 50, post: 64 }, { group: 'C', pre: 62, post: 71 }, { group: 'C', pre: 54, post: 60 },
+    { group: 'C', pre: 64, post: 78 }, { group: 'C', pre: 53, post: 69 }, { group: 'C', pre: 47, post: 62 },
   ];
 
   renderEvidence([], 'empty');
 
-  demoBtn?.addEventListener('click', () => renderEvidence(FORMAT_PREVIEW_SAMPLE, 'demo'));
-  resetBtn?.addEventListener('click', () => renderEvidence([], 'empty'));
+  let epoch = 0, iccEpoch = 0;
+  demoBtn?.addEventListener('click', () => { epoch++; renderEvidence(FORMAT_PREVIEW_SAMPLE, 'demo'); });
+  resetBtn?.addEventListener('click', () => { epoch++; renderEvidence([], 'empty'); });
   $('evidence-download-tpl')?.addEventListener('click', () => {
     const csv = [
       'participant_id,group,pre_score,post_score,note',
@@ -465,58 +414,18 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
     const files = [...(e.target.files || [])];
     e.target.value = '';
     if (!files.length) return;
-    const allRows = [];
-    for (const file of files) {
-      allRows.push(...parseEvidenceCsv(await file.text()));
+    const myEpoch = ++epoch;
+    renderEvidence([]);
+    try {
+      const contents = await Promise.all(files.map(f => f.text()));
+      if (myEpoch !== epoch) return;
+      const out = readCohort(contents);
+      renderEvidence(out.rows, 'live');
+      banner.textContent = importSummary(out) + (out.rows.length ? banner.textContent : '请核对组别、同意与质量检查、成绩和列数。');
+    } catch (error) {
+      if (myEpoch === epoch) banner.textContent = '本次导入已停止。' + error.message;
     }
-    if (!allRows.length) {
-      if (banner) {
-        banner.className = 'evidence-banner is-demo';
-        banner.textContent = '未在所选 CSV 中识别到有效组别与前后测得分列（支持 08 研究模式导出的 group / pre_score / post_score 或 pre_q* / post_q* 列）。';
-      }
-      return;
-    }
-    renderEvidence(allRows, 'live');
   });
-
-  // 专家代表穴标定一致率 ICC(2,1) 计算器（二维随机绝对一致性，沿三维坐标向量合成）
-  function computeIcc21(matrix) {
-    // matrix: n targets x k raters
-    const n = matrix.length;
-    const k = matrix[0]?.length || 0;
-    if (n < 2 || k < 2) return null;
-    const grand = mean(matrix.flat());
-    const rowMeans = matrix.map(r => mean(r));
-    const colMeans = Array.from({ length: k }, (_, j) => mean(matrix.map(r => r[j])));
-    const ssR = k * rowMeans.reduce((acc, rm) => acc + (rm - grand) ** 2, 0);
-    const ssC = n * colMeans.reduce((acc, cm) => acc + (cm - grand) ** 2, 0);
-    let ssT = 0;
-    for (let i = 0; i < n; i += 1) {
-      for (let j = 0; j < k; j += 1) ssT += (matrix[i][j] - grand) ** 2;
-    }
-    const ssE = Math.max(0, ssT - ssR - ssC);
-    const msR = ssR / (n - 1);
-    const msC = ssC / (k - 1);
-    const msE = ssE / ((n - 1) * (k - 1));
-    const denom = msR + (k - 1) * msE + (k * (msC - msE)) / n;
-    return denom > 0 ? (msR - msE) / denom : 0;
-  }
-
-  function parseExpertCoordCsv(text) {
-    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
-    if (lines.length < 2) return new Map();
-    const h = parseCsvRow(lines[0]).map(x => x.toLowerCase());
-    const ic = h.indexOf('code'), ix = h.indexOf('x_cm'), iy = h.indexOf('y_cm'), iz = h.indexOf('z_cm');
-    if (ic < 0 || ix < 0 || iy < 0 || iz < 0) return new Map();
-    const map = new Map();
-    for (let i = 1; i < lines.length; i += 1) {
-      const c = parseCsvRow(lines[i]);
-      const code = (c[ic] || '').toUpperCase();
-      const x = Number(c[ix]), y = Number(c[iy]), z = Number(c[iz]);
-      if (code && Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) map.set(code, [x, y, z]);
-    }
-    return map;
-  }
 
   function evaluateExpertMaps(maps, isDemo = false) {
     const out = $('icc-result');
@@ -530,7 +439,10 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
     const matX = commonCodes.map(c => maps.map(m => m.get(c)[0]));
     const matY = commonCodes.map(c => maps.map(m => m.get(c)[1]));
     const matZ = commonCodes.map(c => maps.map(m => m.get(c)[2]));
-    const iccMean = mean([computeIcc21(matX), computeIcc21(matY), computeIcc21(matZ)]);
+    const axes = [matX, matY, matZ].map((matrix,i) => {
+      const result = icc21(matrix);
+      return 'XYZ'[i] + ' ' + (result === null ? '无法估计' : result.toFixed(3));
+    }).join(' · ');
     let spreadSum = 0;
     for (const c of commonCodes) {
       const pts = maps.map(m => m.get(c));
@@ -538,25 +450,26 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
       spreadSum += mean(pts.map(p => Math.hypot((p[0] - cx) * 10, (p[1] - cy) * 10, (p[2] - cz) * 10)));
     }
     const meanSpreadMm = spreadSum / commonCodes.length;
-    if (iccBadge) iccBadge.textContent = isDemo ? '格式预览样例 · 非实测标定' : `${maps.length} 位专家 · ${commonCodes.length} 穴已核验`;
-    out.textContent = `${isDemo ? '【格式预览样例 · 非实测数据】' : ''}共匹配 ${maps.length} 位评定者 × ${commonCodes.length} 个代表穴：三维均值 ICC(2,1) = ${iccMean.toFixed(3)}，专家间平均三维离散半径 = ${meanSpreadMm.toFixed(1)} mm。`;
+    if (iccBadge) iccBadge.textContent = isDemo ? '格式预览样例 · 非实测标定' : `${maps.length} 份文件 · ${commonCodes.length} 穴配对`;
+    out.textContent = `${isDemo ? '【格式预览样例 · 非实测数据】' : ''}共匹配 ${maps.length} 位评定者 × ${commonCodes.length} 个代表穴：分轴 ICC(2,1) 为 ${axes}。平均三维离散半径为 ${meanSpreadMm.toFixed(1)} mm。`;
   }
 
   $('icc-download-tpl')?.addEventListener('click', () => {
     const csv = [
       'code,x_cm,y_cm,z_cm,notes',
-      'LU9,-24.2,92.1,3.4,太渊（请由针灸教师按实测三维坐标填写）',
-      'LI4,-27.5,86.4,2.8,合谷',
-      'ST36,11.2,48.5,5.1,足三里',
-      'SP6,7.8,24.2,0.8,三阴交',
-      'KI3,6.9,9.6,-2.4,太溪',
-      'GV4,0.0,104.2,-10.8,命门',
-      'ST25,4.6,102.5,11.2,天枢',
-      'CV12,0.0,111.6,11.8,中脘',
+      'LU9,,,,太渊（请由针灸教师按实测三维坐标填写）',
+      'LI4,,,,合谷',
+      'ST36,,,,足三里',
+      'SP6,,,,三阴交',
+      'KI3,,,,太溪',
+      'GV4,,,,命门',
+      'ST25,,,,天枢',
+      'CV12,,,,中脘',
     ].join('\r\n') + '\r\n';
     downloadTextCsv('络象经纬_专家标定一致率ICC模板.csv', csv);
   });
   $('icc-preview-demo')?.addEventListener('click', () => {
+    iccEpoch++;
     const base = [
       ['LU9', -24.2, 92.1, 3.4], ['LI4', -27.5, 86.4, 2.8], ['ST36', 11.2, 48.5, 5.1], ['SP6', 7.8, 24.2, 0.8],
       ['KI3', 6.9, 9.6, -2.4], ['GV4', 0.0, 104.2, -10.8], ['ST25', 4.6, 102.5, 11.2], ['CV12', 0.0, 111.6, 11.8],
@@ -569,12 +482,18 @@ window.addEventListener('pageshow', () => renderRecords(readRecords()));
   $('icc-csv-files')?.addEventListener('change', async e => {
     const files = [...(e.target.files || [])];
     e.target.value = '';
+    if (!files.length) return;
+    const current = ++iccEpoch;
+    $('icc-badge').textContent = '待匹配标定文件';
     if (files.length < 2) {
       if ($('icc-result')) $('icc-result').textContent = '计算 ICC(2,1) 至少需要同时选择 2 份不同专家的标定 CSV 文件。';
       return;
     }
-    const maps = [];
-    for (const f of files) maps.push(parseExpertCoordCsv(await f.text()));
-    evaluateExpertMaps(maps, false);
+    try {
+      const contents = await Promise.all(files.map(f => f.text()));
+      if (current === iccEpoch) evaluateExpertMaps(contents.map(expertMap));
+    } catch (error) {
+      if (current === iccEpoch) $('icc-result').textContent = '本次导入已停止。' + error.message;
+    }
   });
 })();

@@ -21,7 +21,11 @@ setStat("formulas", Object.keys(FORMULAS).length);
 fetch("./data/herbs/quality.json")
   .then(r => (r.ok ? r.json() : null))
   .then(q => {
-    if (Number.isSafeInteger(q?.row_count)) setStat("herbs", q.row_count);
+    if (Number.isSafeInteger(q?.row_count)) {
+      setStat("herbs", q.row_count);
+      document.getElementById("stat-profile").textContent = q.profile === "synthetic"
+        ? "条虚构样例 · 检索演练" : "条内部记录 · 许可待核";
+    }
   })
   .catch(() => {});
 
@@ -156,8 +160,8 @@ const GRAPH_NODES = [
   { id: "GV4", label: "命门 GV4", cat: "meridian", type: "督脉要穴", color: "#f3cb74", rx: 0.76, ry: 0.19, r: 5.8, href: "index.html?demo=1", desc: "督脉温阳枢要，位于第 2 腰椎棘突下凹陷中。", links: ["足少阴肾经", "肾阳虚"] },
   { id: "YANG_DEF", label: "肾阳虚", cat: "formula", type: "教学证型", color: "#f27c63", rx: 0.88, ry: 0.44, r: 7.6, href: "index.html?demo=1&case=kidneyYang", desc: "教学标准证型案例：畏寒肢冷、腰膝酸软、舌淡脉沉弱。", links: ["金匮肾气丸例", "太溪 KI3", "命门 GV4", "复诊对照"] },
   { id: "JINKUI", label: "金匮肾气丸例", cat: "formula", type: "经典方示例", color: "#cfa6f7", rx: 0.82, ry: 0.62, r: 6.8, href: "clinic.html", desc: "温补肾阳经典教学方例（仅作理论与组方对照，无剂量）。", links: ["肾阳虚", "肉桂 / 附子", "复诊对照"] },
-  { id: "BUZHONG", label: "补中益气汤例", cat: "formula", type: "经典方示例", color: "#cfa6f7", rx: 0.77, ry: 0.78, r: 6.2, href: "herbs.html?q=%E9%BB%84%E8%8A%AA", desc: "补中升阳经典教学方例，与黄芪、升麻等目录条目双向反查。", links: ["黄芪 #01428", "脾胃居中", "足三里 ST36"] },
-  { id: "HUANGQI", label: "黄芪 #01428", cat: "formula", type: "药材目录", color: "#5ce6c4", rx: 0.90, ry: 0.74, r: 6.2, href: "herbs.html?q=%E9%BB%84%E8%8A%AA", desc: "50,854 条本地离线药材目录示范条目，保留原行号与 SHA-256 校验。", links: ["补中益气汤例", "手太阴肺经", "足三里 ST36"] },
+  { id: "BUZHONG", label: "补中益气汤例", cat: "formula", type: "经典方示例", color: "#cfa6f7", rx: 0.77, ry: 0.78, r: 6.2, href: "herbs.html?q=%E9%BB%84%E8%8A%AA", desc: "补中升阳经典教学方例，与黄芪、升麻等目录条目双向反查。", links: ["黄芪", "脾胃居中", "足三里 ST36"] },
+  { id: "HUANGQI", label: "黄芪", cat: "formula", type: "药材目录", color: "#5ce6c4", rx: 0.90, ry: 0.74, r: 6.2, href: "herbs.html?q=%E9%BB%84%E8%8A%AA", desc: "查看当前目录的行号、同名记录与校验状态。", links: ["补中益气汤例", "手太阴肺经", "足三里 ST36"] },
 ];
 
 const GRAPH_EDGES = [
@@ -742,7 +746,7 @@ const LOOP_STAGES = [
   {
     kicker: "STEP 03 · 复诊教学演练（假设病例 · 无剂量）",
     heading: "基于假设/脱敏教学病例并排演练四诊演变与药味增删",
-    desc: "辅助辨证思辨演练：将假设病例初诊与复诊状态并排拆解，联动 50,854 条药材目录原行号校验；草稿区已移除剂量输入，严守非 EMR 与非处方辅助边界。",
+    desc: "辅助辨证思辨演练：将假设病例初诊与复诊状态并排拆解，联动本地目录原行号校验；草稿区已移除剂量输入，严守非 EMR 与非处方辅助边界。",
     val: "10",
     label: "首经典教学方剂示例对照",
     href: "clinic.html",

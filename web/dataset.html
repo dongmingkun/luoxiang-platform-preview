@@ -114,18 +114,19 @@
               </div>
               <span class="ml-studio-pill" id="ds-ml-badge">待加载</span>
             </div>
+            <p id="ds-ml-count" class="ml-note" role="status"></p>
             <canvas id="ds-ml-canvas" class="ml-studio-canvas" width="320" height="152"></canvas>
             <div class="ml-ctrl-bar">
               <span>RBF 核尺度 ℓ</span>
               <input id="ds-ml-ls" type="range" min="8" max="28" step="1" value="16" aria-label="RBF 核尺度" />
               <b id="ds-ml-ls-val">16d</b>
             </div>
-            <table class="ml-studio-table" aria-label="三模型留一交叉验证对比">
-              <thead><tr><th>预测模型</th><th>LOOCV RMSE</th><th>MAE</th><th>外推趋势</th></tr></thead>
+            <table class="ml-studio-table" aria-label="阴阳两通道的留一与逐时滚动均方根误差">
+              <thead><tr><th>模型</th><th>留一误差</th><th>滚动误差</th><th>外推平衡</th></tr></thead>
               <tbody id="ds-ml-tbody"></tbody>
             </table>
             <button type="button" id="ds-ml-project" class="ml-cta-btn">✦ 将 GPR 外推预测态投射至 3D</button>
-            <p class="ml-note">说明：原有四行原表线性插值保持不变；本卡片基于当前导入 CSV 实时执行三模型留一交叉验证与 95% 贝叶斯置信带外推（教学仿真，非疗效预测）。</p>
+            <p class="ml-note">阴、阳两通道按原始预测值计算均方根误差。留一法每次移除一个点。滚动验证从第 3 点开始，只用较早记录预测下一点。有两次以上滚动验证时，高亮本组误差最低的模型。曲线阴影为模拟潜变量的 95% 后验区间。括号表示假设通道独立时，将差值区间映射到平衡指标后的范围。仅供教学。</p>
           </section>
 
           <section class="card" id="case-card" hidden>
@@ -179,7 +180,7 @@
               <span class="ds-stage-kicker">DATA → YIN-YANG → 3D</span>
               <h2>时序数据驱动 · 阴阳气血经络视图</h2>
             </div>
-            <div class="ds-head-badges"><small data-view-release class="view-release"></small>
+            <div class="ds-head-badges"><button id="compare-toggle" type="button" class="tool" aria-pressed="false" aria-controls="compare-panel">参数对照</button><small data-view-release class="view-release"></small>
               <div class="dataset-badge" id="data-badge">未导入数据</div>
               <div class="view-state" id="view-state">未导入数据</div>
             </div>
@@ -218,6 +219,28 @@
             </div>
           </div>
 
+          <section id="compare-panel" hidden aria-label="教学参数对照">
+            <div id="compare-empty">
+              <span>教学参数对照</span>
+              <h3>选择一段时序，比较两个时间点</h3>
+              <p>可以先用模拟案例练习，也可以导入获准使用的教学文件。</p>
+              <button type="button" id="compare-demo">加载演示数据</button>
+            </div>
+            <div id="compare-data" hidden>
+              <div class="cmp-control">
+                <label>对照日 <select id="compare-reference"></select></label>
+                <strong id="compare-readout"></strong>
+              </div>
+              <div class="cmp-line cmp-labels"><span>参数</span><span>对照</span><span class="cmp-scale"><i>0</i><i>0.6</i><i>1.2</i></span><span>当前</span><span>差值</span></div>
+              <div id="compare-rows"></div>
+              <div class="cmp-actions">
+                <button type="button" id="compare-go-start">首个采样</button>
+                <button type="button" id="compare-go-end">末次采样</button>
+              </div>
+              <p>白线表示对照值，色条随时间轴变化。缺失或截断的项目以“—”标出。</p>
+            </div>
+            <small id="compare-note">教学参数 · 在下方时间轴选择观察日</small>
+          </section>
           <div class="ds-stage-tools">
             <span class="drag-tools" role="group" aria-label="拖动方式"><button type="button" data-drag-mode="rotate" aria-pressed="true" title="鼠标左键或单指拖动旋转" disabled>旋转</button><button type="button" data-drag-mode="pan" aria-pressed="false" title="鼠标左键或单指拖动平移" disabled>平移</button></span>
             <div class="tool-group">
@@ -274,7 +297,7 @@
 
   <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
   <script type="module" src="src/dataset.js?v=20261210layout"></script>
-  <script type="module" src="src/dataset-ml.js?v=20261210layout"></script>
+
   <script type="module" src="src/defense-guide.js?v=20261130drag"></script>
 <script type="module" src="src/model-release.js"></script>
   <script type="module" src="src/guofeng-buttons.js?v=20261130tactile"></script>

@@ -278,7 +278,7 @@
       white-space: nowrap;
     }
 
-    /* 原生 APK 下载与 PWA 安装卡 */
+    /* 移动网页与 PWA */
     .m-install-card {
       background: linear-gradient(145deg, #0b352e, #125045);
       color: #eefaf6;
@@ -323,7 +323,7 @@
             <small>《阳迹枢机》中医非遗三维移动传习端</small>
           </div>
         </div>
-        <span class="m-ip-pill">人类非遗 · 软著已申</span>
+        <span class="m-ip-pill">移动教学版</span>
       </div>
 
       <div style="margin:0 0 10px;padding:6px 10px;border-radius:10px;background:rgba(245,206,120,0.13);border:1px solid rgba(245,206,120,0.34);font-size:11px;color:#fce7b2;line-height:1.45">
@@ -346,7 +346,7 @@
         <div>
           <span style="display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(245,206,120,0.2);color:#fae1a5;margin-bottom:4px">国家级非遗「中医诊法」· 38 维多模态 ML</span>
           <strong style="display:block;font-size:15px;color:#fff9ec">望闻问切 · 寸关尺虚拟号脉工作站</strong>
-          <small style="display:block;font-size:11.5px;color:rgba(214,242,232,0.86);margin-top:2px">浮/中/沉脉波示波 · 动态舌象 · JS 散度脉证冲突预警</small>
+          <small style="display:block;font-size:11.5px;color:rgba(214,242,232,0.86);margin-top:2px">浮/中/沉脉波示波 · 动态舌象 · 四诊特征比较</small>
         </div>
         <span style="flex:0 0 auto;padding:7px 10px;border-radius:9px;background:linear-gradient(135deg,#f3cc73,#c98e30);color:#1d1304;font-size:12px;font-weight:800">去号脉 ↗</span>
       </a>
@@ -360,31 +360,31 @@
         </a>
         <a class="m-tile" href="herbs.html#herb-ml-section">
           <div class="m-tile-top"><span class="m-tile-ic">🌿</span><span class="m-tile-tag">本草典籍</span></div>
-          <strong>5万本草聚类检索</strong>
-          <small>35,356 味本草 TF-IDF 余弦召回 + K-Means++/PCA 星图</small>
+          <strong>本草检索与聚类</strong>
+          <small>核对目录来源，比较性味、归经与相似条目</small>
         </a>
         <a class="m-tile" href="dataset.html?demo=1&ml=1#ds-ml-card">
-          <div class="m-tile-top"><span class="m-tile-ic">📈</span><span class="m-tile-tag">GPR 95%CI</span></div>
+          <div class="m-tile-top"><span class="m-tile-ic">📈</span><span class="m-tile-tag">滚动验证</span></div>
           <strong>时序外推预测</strong>
           <small>线性/岭回归/高斯过程三模型 LOOCV 对比与原表复算</small>
         </a>
         <a class="m-tile" href="lab.html#source-library">
           <div class="m-tile-top"><span class="m-tile-ic">📍</span><span class="m-tile-tag">人类非遗穴</span></div>
           <strong>非遗经穴换位复点</strong>
-          <small>361 国标穴重心锚定、换视角复核与深层脏器预警</small>
+          <small>查阅经穴出处，换视角核对示教点</small>
         </a>
       </section>
 
       <!-- 手机端即点即算离线 ML 辨证与主动学习卡 -->
       <section class="m-card" aria-label="手机端离线机器学习辨证演练">
         <div class="m-card-head">
-          <h2>✦ 触屏离线 ML 辨证与主动追问</h2>
-          <span class="m-badge" id="m-ml-conf">置信 —</span>
+          <h2>合成样本分类练习</h2>
+          <span class="m-badge" id="m-ml-conf">模拟分数 —</span>
         </div>
         <div class="m-chips" id="m-symptom-chips"></div>
         <div class="m-probs" id="m-prob-list"></div>
         <div class="m-al-box">
-          <small>主动学习信息增益（ΔH）· 建议下一步追问症状（点击补充）：</small>
+          <small>添加一项特征，观察模拟分数与熵变（ΔH）。</small>
           <div class="m-al-btns" id="m-al-btns"></div>
         </div>
         <div class="m-gpr-strip">
@@ -398,10 +398,10 @@
 
       <!-- 原生 Android APK 与 PWA 安装卡片 -->
       <section class="m-install-card" aria-label="安装手机客户端">
-        <h3>安装《络象经纬》手机端 App</h3>
-        <p>支持直接安装 <strong>Android 原生 APK</strong>（内置硬件加速 WebGL 与沉浸式状态栏），或在 iOS / Android 浏览器一键添加至手机桌面，实现全屏离线秒开。</p>
+        <h3>将移动课堂添加到桌面</h3>
+        <p>可在支持的浏览器中添加快捷入口。请先核对离线页面，离线包只含虚构药材样例，不含三维模型。</p>
         <div class="m-install-actions">
-          <a class="m-btn-apk" href="https://github.com/dongmingkun/luoxiang-platform-preview/releases/latest/download/luoxiang-tcm-v1.0.0.apk">⬇ 下载 Android APK</a>
+          <a class="m-btn-apk" href="about.html">版本与离线检查 ↗</a>
           <button type="button" id="m-btn-pwa" class="m-btn-pwa">✦ 安装到手机桌面</button>
         </div>
         <p class="m-install-hint" id="m-install-hint">桌面电脑完整大屏体验请点此进入 <a href="showcase.html" style="color:#fce29c">浑天星图门户 ↗</a> 或 <a href="judge.html" style="color:#fce29c">评委速览 ↗</a></p>
@@ -416,6 +416,7 @@
 
   <script type="module">
     import { defaultClassifier, forecastYinYangGP } from "./src/ml-predictor.js?v=20261210ml1";
+    import { balanceText } from "./src/time-series.mjs";
     import { suggestActiveLearningSymptoms } from "./src/ml-suite.js?v=20261210ml2";
     import { PATTERNS } from "./src/knowledge.js?v=20261107defense";
 
@@ -469,7 +470,7 @@
       const labels = [...selected];
       const pred = defaultClassifier.predictFromSymptomLabels(labels);
       const confPct = Math.round(pred.confidence * 100);
-      confEl.textContent = `置信 ${confPct}% · H=${pred.normEntropy.toFixed(2)}`;
+      confEl.textContent = `模拟分数 ${confPct}% · H=${pred.normEntropy.toFixed(2)}`;
 
       probBox.innerHTML = pred.ranked.slice(0, 3).map(r => {
         const pct = (r.prob * 100).toFixed(1);
@@ -482,7 +483,7 @@
 
       const al = suggestActiveLearningSymptoms(labels, defaultClassifier, 3);
       alBox.innerHTML = al.suggestions.map(s =>
-        `<button type="button" class="m-al-btn" data-add="${s.label}">+ ${s.label}（置信+${Math.max(0, s.confGainPct)}%）</button>`
+        `<button type="button" class="m-al-btn" data-add="${s.label}">+ ${s.label}（ΔH ${s.deltaH.toFixed(2)}）</button>`
       ).join("");
       alBox.querySelectorAll("[data-add]").forEach(b => {
         b.addEventListener("click", () => {
@@ -496,8 +497,8 @@
       const topId = pred.top.id;
       const pat = PATTERNS[topId];
       const gpr = forecastYinYangGP({ pattern: pat, beforeState: pat.before, afterState: pat.after });
-      gprTitle.textContent = `${pat.name.split(" / ")[0]} · 第35天预测平衡 ${gpr.day35.balancePct}% ±${gpr.day35.ciHalfPct}%`;
-      gprSub.textContent = `RBF 高斯过程 LOOCV RMSE ${gpr.rmseAvg.toFixed(3)} · 离线即时求解`;
+      gprTitle.textContent = `${pat.name.split(" / ")[0]} · 第35天模拟平衡 ${balanceText(gpr.day35)}`;
+      gprSub.textContent = `四点模拟 · 留一 RMSE ${gpr.rmseAvg.toFixed(3)} · 括号内为假设通道独立的差值后验区间换算范围`;
       open3dLink.href = `index.html?demo=1&case=${encodeURIComponent(topId)}`;
     }
     renderAll();
@@ -512,7 +513,7 @@
         hint.textContent = choice.outcome === "accepted" ? "已加入安装队列，稍候即可从手机桌面全屏启动！" : "可随时点击上方按钮再次安装。";
         window.__lxDeferredInstall = null;
       } else {
-        hint.textContent = "iOS 请点浏览器底部「分享」→「添加到主屏幕」；Android 请点右上角菜单 →「安装应用 / 添加到主屏幕」或直接下载左侧 APK。";
+        hint.textContent = "在 iOS 的分享菜单中选择添加到主屏幕，或使用 Android 浏览器的安装应用菜单。";
       }
     });
   </script>

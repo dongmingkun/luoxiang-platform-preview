@@ -70,7 +70,7 @@ export function mountStudioNotes(host, scene) {
     const fontSize = Math.max(10, Math.round(photo.width / 85));
     frame.font = `${fontSize}px system-ui, sans-serif`;
     frame.fillStyle = "#c2dbd1";
-    frame.fillText("BodyParts3D · DBCLS · CC BY-SA 2.1 Japan", fontSize, photo.height - fontSize);
+    frame.fillText("BodyParts3D © DBCLS · CC BY 4.0 / 教学网格 BY-SA 2.1 JP", fontSize, photo.height - fontSize);
   }
 
   function setOpen(open) {

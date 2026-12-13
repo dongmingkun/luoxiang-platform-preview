@@ -283,11 +283,11 @@ function renderMLEngine() {
   const res = fourDiagEngine.infer([...state.selected], state.pulseId);
 
   document.getElementById("sz-cv-pill").textContent =
-    `5-Fold CV ${(fourDiagEngine.cvAccuracy * 100).toFixed(1)}% · ${fourDiagEngine.trainMs.toFixed(0)}ms`;
+    `${fourDiagEngine.sampleCount} 条合成样本 · 分组五折准确率 ${(fourDiagEngine.cvAccuracy * 100).toFixed(1)}%`;
   document.getElementById("sz-top-name").textContent = res.top.name;
   document.getElementById("sz-top-sub").textContent = res.top.subtitle;
   document.getElementById("sz-top-conf").textContent = `${res.confidencePct}%`;
-  document.getElementById("sz-entropy").textContent = `香农熵 H = ${res.normEntropy.toFixed(2)}`;
+  document.getElementById("sz-entropy").textContent = `归一化熵 = ${res.normEntropy.toFixed(2)}`;
 
   // 脉证一致性预警
   const consBox = document.getElementById("sz-consistency");
@@ -328,7 +328,7 @@ function renderMLEngine() {
   document.getElementById("bg-defex").style.left = toPct(res.bagang.excessBias);
   document.getElementById("bg-stag").style.left = `${Math.round(14 + res.bagang.stagBias * 74)}%`;
 
-  // 信息增益主动追问（ΔH）
+  // 加入一项特征的熵差（ΔH）
   const alBox = document.getElementById("sz-al-btns");
   const modLabel = { wang: "望", wen: "闻", ask: "问" };
   alBox.innerHTML = res.suggestions.map(s =>
@@ -342,7 +342,7 @@ function renderMLEngine() {
     });
   });
 
-  // 资深中医教学思辨 & 3D 联动链接
+  // 四诊教学思辨 & 3D 联动链接
   const f = res.top.formula;
   document.getElementById("ms-principle").textContent = res.masterNote.principle;
   document.getElementById("ms-formula").textContent =

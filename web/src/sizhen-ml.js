@@ -1,19 +1,20 @@
 /**
- * 络象经纬 · 资深中医「望闻问切 · 四诊合参」多模态离线机器学习引擎
+ * 络象经纬 · 课堂「望闻问切 · 四诊合参」多模态离线机器学习引擎
  *
  * 核心技术架构（100% 浏览器本地零上传运行）：
  * 1. 寸关尺三部九候（浮/中/沉）脉搏波物理合成与 6 维脉图工程特征提取
  *    (BPM, 主波幅 h1, 潮波比 h3/h1, 降中峡比 h4/h1, 重搏波比 h5/h1, 浮沉取势比)
  * 2. 38 维四诊多模态特征空间（望 9 维 + 闻 5 维 + 问 16 维 + 切脉 8 维）
- * 3. L2 正则化多模态 Softmax 辨证融合模型（180 条受控教学脉案在线 BGD 训练 + 5 折交叉验证）
+ * 3. L2 正则化多模态 Softmax 辨证融合模型（180 条规则合成样本本地训练及分组五折验证）
  * 4. 脉证合参一致性检验：计算「望闻问三诊分布」与「切脉单模态分布」的 Jensen-Shannon 散度，
  *    自动识别「脉证相符」与「脉证相悖（舍脉从证 / 舍证从脉思辨）」
- * 5. 四诊模态贡献度归因（望/闻/问/切占比）+ 信息增益（ΔH）主动追问推荐
+ * 5. 四诊各模态对首选项的正权重分布（望/闻/问/切占比）+ 模拟增加一项特征时的熵变化
  *
  * 学术与医疗合规红线：
  * 仅用于中医药非遗教学、四诊合参思维训练与多模态算法演示，严禁用于临床诊断或开具处方。
  */
 
+import { groupFolds } from './validation.mjs';
 import { PATTERNS, FORMULAS } from "./knowledge.js?v=20261107defense";
 
 // ===================== 1. 脉象物理原型库（依据《濒湖脉学》《脉经》） =====================
@@ -201,7 +202,7 @@ export const PATTERN_IDS = Object.keys(PATTERNS);
 const NUM_CLASSES = PATTERN_IDS.length;
 const NUM_FEATURES = SIZHEN_FEATURES.length;
 
-// ===================== 3. 资深中医经典教学脉案库（含 1 例脉证相悖思辨考题） =====================
+// ===================== 3. 课堂经典教学脉案库（含 1 例脉证相悖思辨考题） =====================
 export const TEACHING_CASES = [
   {
     id: "case_kidneyYang",
@@ -469,32 +470,25 @@ export class FourDiagnosisMLEngine {
   constructor() {
     const t0 = performance.now();
     const { X, y } = buildFourDiagDataset(20261211, 30);
-    // 5-Fold CV
+    // 同特征样本成组留出，验证与全量训练保持相同超参数。
+    const options = { epochs: 120 };
     const folds = 5;
-    let correct = 0;
-    const indices = X.map((_, i) => i);
-    const rand = mulberry32(99173);
-    for (let i = indices.length - 1; i > 0; i--) {
-      const r = Math.floor(rand() * (i + 1));
-      [indices[i], indices[r]] = [indices[r], indices[i]];
-    }
+    const bins = groupFolds(X, y, folds);
+    this.validation = { profile: 'synthetic', ...options, folds: [] };
     for (let f = 0; f < folds; f++) {
-      const trX = [], trY = [], vaX = [], vaY = [];
-      for (let i = 0; i < indices.length; i++) {
-        const idx = indices[i];
-        if (i % folds === f) { vaX.push(X[idx]); vaY.push(y[idx]); }
-        else { trX.push(X[idx]); trY.push(y[idx]); }
+      const train = [], held = [];
+      bins.forEach((bin, i) => (bin === f ? held : train).push(i));
+      const model = trainL2Softmax(train.map(i => X[i]), train.map(i => y[i]), options);
+      let correct = 0;
+      for (const i of held) {
+        const p = this._predictWithWeights(X[i], model.W, model.b);
+        if (p.indexOf(Math.max(...p)) === y[i]) correct++;
       }
-      const m = trainL2Softmax(trX, trY, { epochs: 95 });
-      for (let i = 0; i < vaX.length; i++) {
-        const pr = this._predictWithWeights(vaX[i], m.W, m.b);
-        let best = 0;
-        for (let c = 1; c < NUM_CLASSES; c++) if (pr[c] > pr[best]) best = c;
-        if (best === vaY[i]) correct++;
-      }
+      this.validation.folds.push({ size: held.length, correct });
     }
-    this.cvAccuracy = correct / X.length;
-    const full = trainL2Softmax(X, y, { epochs: 120 });
+    const hits = this.validation.folds.reduce((sum, f) => sum + f.correct, 0);
+    this.cvAccuracy = hits / X.length;
+    const full = trainL2Softmax(X, y, options);
     this.W = full.W;
     this.b = full.b;
     this.sampleCount = X.length;
@@ -610,7 +604,7 @@ export class FourDiagnosisMLEngine {
       }
     }
 
-    // 2. 四诊模态贡献度归因（对 Top 证型正向权重拆解）
+    // 2. 四诊各模态对首选项的正权重分布（对 Top 证型正向权重拆解）
     const modSums = { wang: 0, wen: 0, ask: 0, pulse: 0 };
     const featureContribs = [];
     for (let j = 0; j < NUM_FEATURES; j++) {
@@ -647,7 +641,7 @@ export class FourDiagnosisMLEngine {
       stagBias += r.prob * a.stagBias;
     }
 
-    // 4. 信息增益（ΔH）主动学习追问：从尚未选中的望闻问征象中选出最能降低不确定性的 Top 4
+    // 4. 模拟加入特征后的熵差。ΔH 为负表示熵增加。
     const activeSet = new Set(allIds);
     const suggestions = [];
     for (let j = 0; j < NUM_FEATURES; j++) {
@@ -675,35 +669,35 @@ export class FourDiagnosisMLEngine {
     }
     suggestions.sort((a, b) => b.deltaH - a.deltaH);
 
-    // 5. 资深中医教学思辨要点（按证型生成，无剂量、非临床）
+    // 5. 课堂教学思辨要点（按证型生成，无剂量、非临床）
     const MASTER_NOTES = {
       kidneyYang: {
-        principle: "温补肾阳 · 化气行水（《素问》：益火之源，以消阴翳）",
+        principle: "温补肾阳 · 化气行水",
         acupoints: "关元 RN4 · 命门 DU4 · 肾俞 BL23 · 太溪 KI3",
         insight: "命门火衰则下焦水液不化、阳气难布周身，故见尺脉沉迟、舌淡胖齿痕、畏寒夜尿。教学重在体会「阴中求阳」配伍理法，附子、桂枝配熟地、山茱萸以鼓舞肾气。",
       },
       yinDef: {
-        principle: "滋阴降火 · 交通心肾（《素问》：壮水之主，以制阳光）",
+        principle: "滋阴降火 · 交通心肾",
         acupoints: "太溪 KI3 · 照海 KI6 · 三阴交 SP6 · 复溜 KI7",
         insight: "真阴亏耗则阳无所制而虚火上炎，故见舌红少苔、脉细数、五心烦热盗汗。切忌误用苦寒直折，应循「三补三泻」滋养下焦肾水。",
       },
       liverStag: {
-        principle: "疏肝解郁 · 行气活血（《灵枢》：木郁达之，通则不痛）",
+        principle: "疏肝解郁 · 行气活血",
         acupoints: "太冲 LR3 · 期门 LR14 · 膻中 RN17 · 内关 PC6",
         insight: "左关弦脉为肝气不舒之候，气为血之帅，气滞久必致血瘀（舌紫暗刺痛）。教学重点观察气机郁滞沿足厥阴肝经阻滞的 3D 演绎与柴胡、川芎行气开郁之法。",
       },
       spleenDef: {
-        principle: "益气健脾 · 升清降浊（《脾胃论》：内伤脾胃，百病由生）",
+        principle: "益气健脾 · 升清降浊",
         acupoints: "足三里 ST36 · 中脘 RN12 · 脾俞 BL20 · 太白 SP3",
         insight: "脾主运化清阳，右关濡弱、舌淡齿痕、便溏腹胀乃中焦枢机运转乏力。教学宜对照「阳气课堂·脾胃居中」体会左升右降与四君子/参苓白术健运中洲之旨。",
       },
       heartSpleen: {
-        principle: "益气补血 · 健脾养心（《济生方》：思虑伤脾，心血失养）",
+        principle: "益气补血 · 健脾养心",
         acupoints: "神门 HT7 · 内关 PC6 · 三阴交 SP6 · 心俞 BL15",
         insight: "左寸心脉与右关脾脉俱显细弱，系后天气血化源不足、不能上奉心神所致。教学重点体会「补脾即所以养心」的母子相生关系。",
       },
       phlegm: {
-        principle: "燥湿化痰 · 理气和中（《丹溪心法》：治痰先治气，气顺痰自消）",
+        principle: "燥湿化痰 · 理气和中",
         acupoints: "丰隆 ST40 · 阴陵泉 SP9 · 中脘 RN12 · 膻中 RN17",
         insight: "脉滑如珠、苔白厚腻、身重痰多乃脾虚水湿聚而成痰，阻遏三焦气道。教学重在领悟二陈汤「半夏燥湿、橘红理气、茯苓渗湿」的标本兼顾思维。",
       },

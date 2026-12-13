@@ -10,6 +10,7 @@
  */
 
 import { forecastYinYangGP, defaultClassifier } from "./ml-predictor.js?v=20261210ml1";
+import { balanceText } from './time-series.mjs';
 import { suggestActiveLearningSymptoms, computeClassifierDiagnostics } from "./ml-suite.js?v=20261210ml2";
 import { patternSymptoms } from "./knowledge.js?v=20261107defense";
 
@@ -183,7 +184,7 @@ export function mountDigitalTwin() {
   let gprLengthScale = 16;
   let gprNoiseStd = 0.025;
   let lastGprResult = null;
-  let retrainCounter = 0;
+
 
   let studioSnapshot = {
     beforeState: { yin: 0.5, yang: 0.5, qi: 0.8, blood: 0.8, stagnation: 0, inflammation: 0 },
@@ -632,7 +633,7 @@ export function mountDigitalTwin() {
     ctx.restore();
 
     const drawSeries = (gp, strokeCol, bandFill) => {
-      // 95% 置信带
+      // 95% 模拟后验区间
       ctx.beginPath();
       gp.curve.forEach((pt, idx) => {
         const x = toX(pt.day), y = toY(pt.upper95);
@@ -693,7 +694,7 @@ export function mountDigitalTwin() {
     ctx.fillText("28d", x28 - 8, h - 6);
     ctx.fillText("42d", toX(42) - 16, h - 6);
     ctx.fillStyle = "#f9d682";
-    ctx.fillText("外推预测 + 95%CI", x28 + 4, 11);
+    ctx.fillText("外推 · 后验区间", x28 + 4, 11);
     ctx.fillStyle = "#76ccff";
     ctx.fillText("● 阴参数", padL + 4, 11);
     ctx.fillStyle = "#f5be54";
@@ -746,8 +747,8 @@ export function mountDigitalTwin() {
     drawGPRForecast(lastGprResult);
 
     if (mlGprBadge) mlGprBadge.textContent = `LOOCV RMSE ${lastGprResult.rmseAvg.toFixed(3)}`;
-    if (mlDay35Val) mlDay35Val.textContent = `${lastGprResult.day35.balancePct}% ±${lastGprResult.day35.ciHalfPct}%`;
-    if (mlDay42Val) mlDay42Val.textContent = `${lastGprResult.day42.balancePct}%`;
+    if (mlDay35Val) mlDay35Val.textContent = balanceText(lastGprResult.day35);
+    if (mlDay42Val) mlDay42Val.textContent = balanceText(lastGprResult.day42);
     if (mlMaeVal) mlMaeVal.textContent = lastGprResult.maeAvg.toFixed(3);
 
     // 2. L2-Softmax 概率辨证与特征归因
@@ -755,7 +756,7 @@ export function mountDigitalTwin() {
     const pred = defaultClassifier.predictFromSymptomLabels(labels);
     if (mlEntropyBadge) {
       const confPct = Math.round(pred.confidence * 100);
-      mlEntropyBadge.textContent = `置信 ${confPct}% · H=${pred.normEntropy.toFixed(2)}`;
+      mlEntropyBadge.textContent = `模拟分数 ${confPct}% · H=${pred.normEntropy.toFixed(2)}`;
       mlEntropyBadge.dataset.tone = confPct >= 65 ? "balanced" : "heat";
     }
     if (mlProbList) {
@@ -782,8 +783,8 @@ export function mountDigitalTwin() {
     if (mlAlList) {
       const al = suggestActiveLearningSymptoms(labels, defaultClassifier, 3);
       mlAlList.innerHTML = al.suggestions.map(s => {
-        const gainTxt = s.confGainPct >= 0 ? `置信 +${s.confGainPct}%` : `ΔH ${s.deltaH.toFixed(2)}`;
-        return `<button type="button" class="ml-al-btn" data-al-symptom="${s.label}" title="点击向左侧辨证台补充此高信息增益症状">
+        const gainTxt = `ΔH ${s.deltaH.toFixed(2)}`;
+        return `<button type="button" class="ml-al-btn" data-al-symptom="${s.label}" title="在模拟练习中增加这一项特征">
           <span>追问「${s.label}」→ ${s.targetPattern}</span>
           <b>${gainTxt}</b>
         </button>`;
@@ -802,7 +803,7 @@ export function mountDigitalTwin() {
     drawLossCurve();
     drawConfusionMatrix();
     const sum = defaultClassifier.getSummary();
-    if (mlTrainMeta) mlTrainMeta.textContent = `${sum.sampleCount} 样本 · ${sum.numFeatures} 维 · ${sum.trainMs.toFixed(1)} ms`;
+    if (mlTrainMeta) mlTrainMeta.textContent = `${sum.sampleCount} 条合成样本 · ${sum.numFeatures} 维 · ${sum.trainMs.toFixed(1)} ms`;
     if (mlCvAcc) mlCvAcc.textContent = `5-Fold CV ${(sum.cvAccuracy * 100).toFixed(1)}%`;
   }
 
@@ -820,7 +821,7 @@ export function mountDigitalTwin() {
 
     ctx.font = "9px 'Microsoft YaHei', sans-serif";
     ctx.fillStyle = "rgba(216, 240, 232, 0.85)";
-    ctx.fillText(`留一症状混淆矩阵 · 命中 ${(diag.leaveOneSymptomAcc * 100).toFixed(1)}%`, 4, 11);
+    ctx.fillText(`合成样本五折混淆矩阵 · ${(diag.summary.cvAccuracy * 100).toFixed(1)}%`, 4, 11);
 
     for (let r = 0; r < C; r++) {
       const rowSum = mat[r].reduce((s, v) => s + v, 0) || 1;
@@ -919,8 +920,8 @@ export function mountDigitalTwin() {
     renderMLPanel();
   });
   mlRetrainBtn?.addEventListener("click", () => {
-    retrainCounter += 1;
-    defaultClassifier.train(20261210 + retrainCounter * 97);
+
+    defaultClassifier.train(20261210);
     renderMLPanel();
   });
   mlProjectBtn?.addEventListener("click", () => {
@@ -935,11 +936,11 @@ export function mountDigitalTwin() {
       yin: d35.yin.mean,
       yang: d35.yang.mean,
       qi: d35.qi.mean,
-      stagnation: Math.max(0.02, (cur.stagnation ?? 0.1) * 0.55),
+
     };
     sc.setState(projectedState, sc.affectedOrgans, sc.affectedMeridians);
     const vs = document.getElementById("view-state");
-    if (vs) vs.textContent = `ML预测 · 第35天（${d35.balancePct}% ±${d35.ciHalfPct}%）`;
+    if (vs) vs.textContent = `三维模拟 · 第 35 天平衡 ${balanceText(d35)}`;
   });
 
   scanSlider?.addEventListener("input", () => {

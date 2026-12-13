@@ -1,0 +1,655 @@
+{
+  "schema": "luoxiang/platform@1",
+  "name": "络象经纬——3D经脉气机运行与药方模拟教学平台",
+  "version": "1.0.0",
+  "build": "2026.12.13-web",
+  "baseline": "698a31ef31e97300312ad020c7826fb92e22cd51",
+  "sha256": "8787f578bef82bf9f809b75dd948486dd301001ffe70e0b20945f13658cae421",
+  "files": [
+    {
+      "path": "LICENSE.txt",
+      "bytes": 1096,
+      "sha256": "f82459da0581deb431c094dfaceb2425782d66d741d0a80638e516a07aca31de"
+    },
+    {
+      "path": "about.css",
+      "bytes": 5039,
+      "sha256": "c1a585eb028462386aebb7109bc569f597bab0e8c680a28f11f4554077e9db65"
+    },
+    {
+      "path": "about.html",
+      "bytes": 6290,
+      "sha256": "73b4d240236105a302c233312f43d28c9675774a05fbb716462bff747c3ade7c"
+    },
+    {
+      "path": "apple-touch-icon.png",
+      "bytes": 32679,
+      "sha256": "cff9470b08cf0ea1ba8794d035ad1e9f0e9450283d242f344aa1ef53ef7b0d8a"
+    },
+    {
+      "path": "assets/showcase-demo.jpg",
+      "bytes": 111925,
+      "sha256": "c64e6eedbd28552af7d6bc7ee8c23e7158f47e3fbe35abc18a6059b2590e738d"
+    },
+    {
+      "path": "clinic.css",
+      "bytes": 13400,
+      "sha256": "e6982b76e164ea0229857f0d0b5718edcfd3a0a7604e0ea9b3254f46b892809b"
+    },
+    {
+      "path": "clinic.html",
+      "bytes": 11763,
+      "sha256": "632b7927e30287446dea06e6d3d7abfb5c1f7672e5a906112285d3afef4967a0"
+    },
+    {
+      "path": "data/dataset_demo.csv",
+      "bytes": 4339,
+      "sha256": "6a2acdfe45177c4576a16f33c30ccdeeaa709e88edefb6b67c531b6e3ad7466b"
+    },
+    {
+      "path": "data/dataset_template.csv",
+      "bytes": 176,
+      "sha256": "31c3e50b724ed8c57ead6a0976d8418debaa8af6e49a468e22e2c47173bc202b"
+    },
+    {
+      "path": "data/herbs/catalog.json",
+      "bytes": 4418,
+      "sha256": "aa609c5d5b31d995e8e282f40f6425149a61393015de0c540465ad5c8f176058"
+    },
+    {
+      "path": "data/herbs/quality.json",
+      "bytes": 539,
+      "sha256": "9582505cb253845ef2ff53c2cd50bfb03f51e68c05866a00240472f957f72fa1"
+    },
+    {
+      "path": "data/model-status.json",
+      "bytes": 29,
+      "sha256": "bbd65e9a7f25c4d31bf6f0ec2c85dbad32d680042f4fea36b255cde2ed876305"
+    },
+    {
+      "path": "dataset.css",
+      "bytes": 22846,
+      "sha256": "4a7143e5741958901e2cea20f551d0fe3fa96ebba51339a935102cdde932d9f8"
+    },
+    {
+      "path": "dataset.html",
+      "bytes": 18722,
+      "sha256": "b3da060babaec37c6d9fa6d7b74bedf9f7612f6a193a6a2540f38b6246bea388"
+    },
+    {
+      "path": "digital-twin.css",
+      "bytes": 11995,
+      "sha256": "06dd7fd6af9ecc6a95f8fbefc205838b79487838f8ffe15c78a9d1c3a1b30957"
+    },
+    {
+      "path": "favicon-32.png",
+      "bytes": 2630,
+      "sha256": "6c98d9f5aeead2a8f26244688ad6ee8d431f36169b49d46174508433026b13af"
+    },
+    {
+      "path": "favicon.ico",
+      "bytes": 16220,
+      "sha256": "7466a234c9b85121fb188701d0e45e47c6795d96074a51b1846cd8c8e8f03249"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 2821,
+      "sha256": "424462c8c55492a67f2decb6b3d166a2d96e81252e5fe8f9acb750d91bd570fd"
+    },
+    {
+      "path": "guofeng-pages.css",
+      "bytes": 46964,
+      "sha256": "3e002ff42069cff31d867b035ff8e893cadbcd2b1fa2b9bd42f2252affd60e8d"
+    },
+    {
+      "path": "herbs.css",
+      "bytes": 23837,
+      "sha256": "cfbb0ce5b9aa941288e9c28d4728cadf8b347fd6e4cd017700cfcbe1f2d4ba4f"
+    },
+    {
+      "path": "herbs.html",
+      "bytes": 12185,
+      "sha256": "aaa2a63fa75d3bf32db737e8c5486ef6029d3d569654dffb6ddcc9d707f3531a"
+    },
+    {
+      "path": "icon-192.png",
+      "bytes": 35653,
+      "sha256": "0ed3e27c67e09081cb081a24b516edece4aae5357b6a32bb714b818667930538"
+    },
+    {
+      "path": "icon-512.png",
+      "bytes": 120747,
+      "sha256": "6aced3798799e97371c40a06eacd30cbc0ff52a45f273554c44f86cc541aaa0b"
+    },
+    {
+      "path": "index.html",
+      "bytes": 38172,
+      "sha256": "367d8336ce409222cfc95dbbd384ea75598ed958da0a71fa428995f71505e83f"
+    },
+    {
+      "path": "instrument.css",
+      "bytes": 26547,
+      "sha256": "42d3d77502464b12d2fac68909cb32c79eb991c3b43d367b39fcf7807f9264b5"
+    },
+    {
+      "path": "judge.css",
+      "bytes": 13460,
+      "sha256": "a4557213499dc73905ad9740e21ead85db8b17ffa688ebe3b66563898ed10ad6"
+    },
+    {
+      "path": "judge.html",
+      "bytes": 31148,
+      "sha256": "468ac0a901fcd08357fefbc5fa782fa9dd198aa87b1efb1b74b5dbe210e3c760"
+    },
+    {
+      "path": "lab.css",
+      "bytes": 17480,
+      "sha256": "0269c111b8c359bf07bdb78b742d843bf6d83b2f542ed0b4d4031db5c333cc3f"
+    },
+    {
+      "path": "lab.html",
+      "bytes": 13541,
+      "sha256": "b1346bc488a583cc41945e5615162f05d769cffe5751692b1af005105cecb0ff"
+    },
+    {
+      "path": "media/clinical-teaching.jpg",
+      "bytes": 27790,
+      "sha256": "53aa54c472f0d043fccd7595c8d5c4503d11e841625ab8671c0688286a209750"
+    },
+    {
+      "path": "ml-pages.css",
+      "bytes": 7950,
+      "sha256": "cc564746c7df097b59c38c096506ac8c6b1f548d46cee9ffef2092180d17d04e"
+    },
+    {
+      "path": "mobile-app.css",
+      "bytes": 2342,
+      "sha256": "488b8c99b492908fe96da0619bf565a0ef54b5636044f8380df662ec98b7f351"
+    },
+    {
+      "path": "mobile.html",
+      "bytes": 21582,
+      "sha256": "110e39227207de92870f9209718986efabc6012edb72599ff5158d328b568601"
+    },
+    {
+      "path": "model-tools.css",
+      "bytes": 5306,
+      "sha256": "cef151b2761cb835e2d216c2b7dc8f817661c04009088a14b5396509c96f2774"
+    },
+    {
+      "path": "platform-theme.css",
+      "bytes": 5760,
+      "sha256": "63e15ce9fb1444767384eeb695cd3f046217b9249a4502b0ea10c027eebc1aae"
+    },
+    {
+      "path": "research.css",
+      "bytes": 14498,
+      "sha256": "e9fed1957faedbbb48af52d80bcafd639c804846ea9387be5d4a67bde170576d"
+    },
+    {
+      "path": "research.html",
+      "bytes": 24900,
+      "sha256": "1c869b6982c5cdfb819692994f03b268d286c0cfda2bfb2b3558952bc187e02e"
+    },
+    {
+      "path": "robots.txt",
+      "bytes": 23,
+      "sha256": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95"
+    },
+    {
+      "path": "showcase.css",
+      "bytes": 61886,
+      "sha256": "52c60d3372310cad5f9a70aa35c4cfc1b028461f3dd6a46b429ced7f39247afe"
+    },
+    {
+      "path": "showcase.html",
+      "bytes": 35942,
+      "sha256": "38ca28928d64436ef3b04c806f0e13024955c6fba5050d9242704355a100062d"
+    },
+    {
+      "path": "site.webmanifest",
+      "bytes": 816,
+      "sha256": "3df171b0d3cf281139d2feb34ed3173183660208363516b1cd2a8295e66346b0"
+    },
+    {
+      "path": "sizhen.css",
+      "bytes": 19413,
+      "sha256": "095c0385979e89dfc1a6af802b0866143183a449036a7435ad5931775330e847"
+    },
+    {
+      "path": "sizhen.html",
+      "bytes": 18638,
+      "sha256": "38c0fd84ef8c49a2a103a2f636f456f91a55a3eb1f3aa016ea34859cb63e75e8"
+    },
+    {
+      "path": "src/about.js",
+      "bytes": 5204,
+      "sha256": "85e808000f13ffbece19247eaebec1b6cd8439a38c08f1ebaf5a922e212e07ef"
+    },
+    {
+      "path": "src/agent.js",
+      "bytes": 6947,
+      "sha256": "b37937afd8cd9146b86b87c078999c7dcf1af7437ac3c99384d3f2fda9407656"
+    },
+    {
+      "path": "src/app.js",
+      "bytes": 33777,
+      "sha256": "70bfe602444a1e158e0fe721a63590d5ec64999f7fbf3c3fad7d94246e6e0c72"
+    },
+    {
+      "path": "src/atlas-reference.js",
+      "bytes": 3747,
+      "sha256": "b38fcbeb2f589d6bee982ec17ef6cb3789b9e0c5b85fe152a1f1276622137524"
+    },
+    {
+      "path": "src/body-locator.js",
+      "bytes": 1559,
+      "sha256": "e80ad2f5aa6c2d01e9f46bfdd8ddf353d4e89a8fed7ad2da4aeb136e00606eeb"
+    },
+    {
+      "path": "src/body-paths.js",
+      "bytes": 7510,
+      "sha256": "5050c942805f31080399dfe2b59d04bc327235e8670f8e52f4aba98e95ae159c"
+    },
+    {
+      "path": "src/catalog-client.mjs",
+      "bytes": 1815,
+      "sha256": "e9a74cc108818829291003b2520c5e57aff0879199356d80654006468a93d9f4"
+    },
+    {
+      "path": "src/catalog-service.mjs",
+      "bytes": 1982,
+      "sha256": "209728ca0cfc50ea327a85b8aa19245a3c1d5ef92458106541d5d464170204e5"
+    },
+    {
+      "path": "src/catalog-worker.mjs",
+      "bytes": 346,
+      "sha256": "19244be19d456a10fb8495df7d4d1e7634c7d225f71e06e93af65f1cc1efac8f"
+    },
+    {
+      "path": "src/clinic.js",
+      "bytes": 18339,
+      "sha256": "d0b66df35efbca6d8bc234e29a53228164558307f318611c4bec924a4dc8bd6a"
+    },
+    {
+      "path": "src/clinical-fhir.js",
+      "bytes": 5321,
+      "sha256": "3ad9fd14598e199d7934144541196298bace06085f3e5c6b0b99d23aedbe0efb"
+    },
+    {
+      "path": "src/clinical-record.js",
+      "bytes": 9530,
+      "sha256": "b03ac1127896a0a9443440f0eb09d773fcc9b7e7eb6e0ec1dfefeb1663ab96b1"
+    },
+    {
+      "path": "src/cun-locator.js",
+      "bytes": 20929,
+      "sha256": "3901624a9baf36e65e543d41fb653355dd62d8597b15f70315ce5249104f683f"
+    },
+    {
+      "path": "src/data-comparison.mjs",
+      "bytes": 4093,
+      "sha256": "ebc908a48d451b07fd991349b106ee8938f87c23d9a8cfeaa8da4625fa99eab7"
+    },
+    {
+      "path": "src/dataset-ml.js",
+      "bytes": 7134,
+      "sha256": "a6d8f0306d03e6a7fa9767b149a01ee59e49a9ee13cb1ea462b266b721a69ed1"
+    },
+    {
+      "path": "src/dataset.js",
+      "bytes": 53785,
+      "sha256": "a6b47c712ea08b49880595c140ac8d81d7137303b325265838408532805bc8f5"
+    },
+    {
+      "path": "src/defense-guide.js",
+      "bytes": 18920,
+      "sha256": "e6d7dd8a385b1b37c3713bd078cb175eeacd6a30efcbfadfc8debd6b17e4ea8a"
+    },
+    {
+      "path": "src/digital-twin.js",
+      "bytes": 39285,
+      "sha256": "5f783fc0b9f41764708ed7d13de4e11d2d787b97195f7adc82d4531566cb6489"
+    },
+    {
+      "path": "src/flow-display.js",
+      "bytes": 1849,
+      "sha256": "013ffd84e057b99e7080a85b113443f08bd107a913b5073a0edd14984940f59a"
+    },
+    {
+      "path": "src/fx.js",
+      "bytes": 11084,
+      "sha256": "df6c1f1cca88bd3ff93a0fd4f8d10808ac2b355cbcd42c1349b1ac92a6974f6f"
+    },
+    {
+      "path": "src/guofeng-buttons.js",
+      "bytes": 6125,
+      "sha256": "bb3bbbb71f629f8060b491c44d65e11a798f6c080623e0ef41d63f2fba7e92b9"
+    },
+    {
+      "path": "src/herb-catalog.mjs",
+      "bytes": 5221,
+      "sha256": "25fbaeb32a703444645a6247504ea0af90ce5a0db0159ba78d848d87d1bc7e26"
+    },
+    {
+      "path": "src/herb-vectors.mjs",
+      "bytes": 7003,
+      "sha256": "cd8fcc7a4fb7dab0810cef18e8249b2cfb78e1eff5a27912f63277eca67f673c"
+    },
+    {
+      "path": "src/herbs-ml.js",
+      "bytes": 6759,
+      "sha256": "05da1c5a6600b75841d7a064362de74732b66e0a61e4fc9b64bec21115067509"
+    },
+    {
+      "path": "src/herbs.js",
+      "bytes": 8043,
+      "sha256": "de66f4b8715a82ddb83d065648f6de7977eca26043278541fc2b502f1da84ffd"
+    },
+    {
+      "path": "src/judge-ml.js",
+      "bytes": 4139,
+      "sha256": "04b17be2d7938179d92b2ed5937f99afc04d336b71203862c0a1214879f1c91b"
+    },
+    {
+      "path": "src/judge.js",
+      "bytes": 1081,
+      "sha256": "c2d5ed8de1c7baef5e06a5be9cf4e6be9d6ea32797f83af5db1408348663b86f"
+    },
+    {
+      "path": "src/k-means.mjs",
+      "bytes": 1741,
+      "sha256": "74f01f95ccb76ea0c8b66c561e3fca1b0aca7b5e6046c450df96c82a166f793b"
+    },
+    {
+      "path": "src/knowledge.js",
+      "bytes": 12887,
+      "sha256": "4ac9790dcbf5a390c289c0e50e76d576567f3fc5dfec98221194e9af15968b23"
+    },
+    {
+      "path": "src/lab.js",
+      "bytes": 29977,
+      "sha256": "b4c8be0b60a12f423ec6f6172e6a64f783ba6eb686580c394e1e242fb3359e80"
+    },
+    {
+      "path": "src/learning-data.mjs",
+      "bytes": 7570,
+      "sha256": "bfd432e153c5f4e4419561579e7d2415b2df6eaaabec4db0111cdb0b50fc567d"
+    },
+    {
+      "path": "src/local-qa.js",
+      "bytes": 10692,
+      "sha256": "fdeb391e7f33f99531c49cc01d953a67995c6961a0b4f8744cacacaa496d119b"
+    },
+    {
+      "path": "src/material-deck.js",
+      "bytes": 2772,
+      "sha256": "2d2b9d20e37dc427d22ef3373ced1b61ee946deea0ae0cb63ab0f4fe7d4e3e09"
+    },
+    {
+      "path": "src/meridians.js",
+      "bytes": 24599,
+      "sha256": "a192b9db1e7a0aa5bf7badd826a3120327689188c25bf632771513f0e06d3c96"
+    },
+    {
+      "path": "src/ml-predictor.js",
+      "bytes": 11318,
+      "sha256": "e837236dd6fd549395467ba1e4e762079e44192e119c09ebd716c1a6e9fe5e7d"
+    },
+    {
+      "path": "src/ml-suite.js",
+      "bytes": 4861,
+      "sha256": "14c4d2c8f79d98e56978f9a81ad33c8c42f4c5a1bb0efa43605eaa8e8670ab54"
+    },
+    {
+      "path": "src/mobile-app.js",
+      "bytes": 1571,
+      "sha256": "bab1c5e45d08db392212d2f5f487910fd73b27041ecf4f5bc25801547bc02b20"
+    },
+    {
+      "path": "src/model-inspector.js",
+      "bytes": 14332,
+      "sha256": "5890fa019554da097f89cceee252d7357d2c5eed51d3182207b366eab0e1ab7b"
+    },
+    {
+      "path": "src/model-release.js",
+      "bytes": 4657,
+      "sha256": "5aa584cbe6da4d128f173f10a0579ae491a49bcdd2b9ea30d6a0cadd09b7ef8e"
+    },
+    {
+      "path": "src/organ-anchor.js",
+      "bytes": 1272,
+      "sha256": "719c7d2ade202ccafa994f807abb6c5a32e9244aa91bf786aec1807a5ff565be"
+    },
+    {
+      "path": "src/point-catalog.js",
+      "bytes": 2594,
+      "sha256": "7580c7210a381b0d6321203e53f163d96b447b22657d963cae1a8fff66c366eb"
+    },
+    {
+      "path": "src/release.mjs",
+      "bytes": 7538,
+      "sha256": "67e3d2b0ae36267e30f99857f52a5f7f7ef6d211c60c879c041de9acfeb98a8d"
+    },
+    {
+      "path": "src/research.js",
+      "bytes": 35640,
+      "sha256": "602c655d204dcf58ee1676357ca2e69552330fed541a9798c7f4d137f385e392"
+    },
+    {
+      "path": "src/scene3d.js",
+      "bytes": 45685,
+      "sha256": "fc3cbb9f11258fefcf36d42ce9279d089f470280a81ca83ff4f5e882c4c34532"
+    },
+    {
+      "path": "src/showcase.js",
+      "bytes": 33977,
+      "sha256": "cefd6e749dc53a5f856e2c748e0444e737e871ca787bc155869a17852d603831"
+    },
+    {
+      "path": "src/sizhen-ml.js",
+      "bytes": 34235,
+      "sha256": "28f14d1c7cfa9923bc98869a9a99a765beaa6576e02390d6e7a1021836f053f5"
+    },
+    {
+      "path": "src/sizhen.js",
+      "bytes": 19835,
+      "sha256": "9fbce9f1a274bc42ae1d224b8c1da7d7eea679879a334f6aba0e63efe1cdd021"
+    },
+    {
+      "path": "src/standard-point-index.js",
+      "bytes": 27873,
+      "sha256": "5ad69d57414d8db056ca82a9477a9dd34d3c4d7af249d4a4d1613aed05d8c97a"
+    },
+    {
+      "path": "src/stomach-atlas.js",
+      "bytes": 2704,
+      "sha256": "cc9495d4886ae2d1e0e1304941bf3f0f3c1519a405f806caf3dbe2d6cc454544"
+    },
+    {
+      "path": "src/structure-hud.js",
+      "bytes": 5537,
+      "sha256": "5575b798424f7be20e5eaa68dafa2cfa370e3b142df2411d65ff1d52b65ea598"
+    },
+    {
+      "path": "src/structure.js",
+      "bytes": 34269,
+      "sha256": "8073357752091aa5a788370ccc34c43636cbc8e4c3c77f9c218e32b0409180df"
+    },
+    {
+      "path": "src/studio-notes.js",
+      "bytes": 7427,
+      "sha256": "100ce955b882dbb1e1fbf2ecf8c9e3421680b98ee23f53143d4a8a93d6c41196"
+    },
+    {
+      "path": "src/studio.js",
+      "bytes": 19221,
+      "sha256": "7925ed2a75a355c2fb78febcb5d0d1ff8f824454a053303dff4203040f793b97"
+    },
+    {
+      "path": "src/tcm-kg.js",
+      "bytes": 11161,
+      "sha256": "e3496e666427c1f2524fd92f8871a044d885603e1d9839e5b9dfe91074b7a2fa"
+    },
+    {
+      "path": "src/tcm-rule-checker.js",
+      "bytes": 8807,
+      "sha256": "cdee680a83a337834cf17b98049bf58767baf00edac59053842cda2b9ab58670"
+    },
+    {
+      "path": "src/teacher-ml.js",
+      "bytes": 5910,
+      "sha256": "066a84275f77039410f39ac8a70c258851b8849a2e3591789dfed434abb1fe49"
+    },
+    {
+      "path": "src/teacher-pilot.js",
+      "bytes": 4460,
+      "sha256": "2a4ca4541813d1524ef66fa63232c79a30490d3896d403e29178224c3c1ea7f8"
+    },
+    {
+      "path": "src/teacher.js",
+      "bytes": 24511,
+      "sha256": "e935d6cf93e7627a6d7a204fbc614f7ffe7ca3eeae6e245b90af30dc95f4e8ae"
+    },
+    {
+      "path": "src/teaching-library.js",
+      "bytes": 5899,
+      "sha256": "1903441c645836049412edd15213a03b94c9b8759e1c73dd846ce23d571ec905"
+    },
+    {
+      "path": "src/teaching-materials.js",
+      "bytes": 6171,
+      "sha256": "cea69354425d60d8cf935f6180cfe30f3f0ac523f065bddb95f2d201bbf71350"
+    },
+    {
+      "path": "src/teaching-record.js",
+      "bytes": 1182,
+      "sha256": "ae06cbbf66e8fbf2ce1cb3a25ab88312b35d35ac3a4303828b11885e33426004"
+    },
+    {
+      "path": "src/teaching-surface.js",
+      "bytes": 7433,
+      "sha256": "2cef765a47b55716f94a67ee2057826b5da11492ab5f85b2933a3473f0d0ba34"
+    },
+    {
+      "path": "src/time-series.mjs",
+      "bytes": 10423,
+      "sha256": "b7ad73e518573729b0ffa845dcc66021c058e2191fe98b7d7cda8e3c5f7df679"
+    },
+    {
+      "path": "src/validation.mjs",
+      "bytes": 963,
+      "sha256": "edc6f777840611f7336bcef1400e203712ec3adedcb765dd7a186002fe5098be"
+    },
+    {
+      "path": "src/view-navigation.js",
+      "bytes": 3086,
+      "sha256": "d4292e925c601b6792ca6a12626615bac3d026a198e383d6f17a3d842bb2683c"
+    },
+    {
+      "path": "src/yangqi-atlas.js",
+      "bytes": 10996,
+      "sha256": "c1d2a83f0c9cd96e0d710d295be3bee93cd7e169971209c4fa73a0b168e2e977"
+    },
+    {
+      "path": "src/yangqi-clock.js",
+      "bytes": 2341,
+      "sha256": "55ac6dc2feba1640208c707d84ac2d2878c7a89600d54fee075ad0682032164e"
+    },
+    {
+      "path": "src/yangqi-lessons.js",
+      "bytes": 5401,
+      "sha256": "04fdb6abe2c547d7d93f3e909b81ec1ef874bf13f283c48f0e0bc4b3794073f6"
+    },
+    {
+      "path": "src/yangqi-routes.js",
+      "bytes": 7053,
+      "sha256": "901311bc09f59c7100fb4edb830f0dbda106a25d0b5bebe62dfba3abb5126a2b"
+    },
+    {
+      "path": "src/yangqi-scene.js",
+      "bytes": 6770,
+      "sha256": "41e12739b44a54f1135f60d31146a0cc88329b81842f839106bd99860587e3e2"
+    },
+    {
+      "path": "src/yangqi.js",
+      "bytes": 7660,
+      "sha256": "ed529164d43e362cb4807402aae9189b44bcd1b027836435f365f018e3308752"
+    },
+    {
+      "path": "structure.css",
+      "bytes": 38732,
+      "sha256": "2cb7987907347c90cb86b91f20a94d0f256cb9b02405d961c355434a8c91bdd6"
+    },
+    {
+      "path": "structure.html",
+      "bytes": 16911,
+      "sha256": "481f42223bf738ebb443761961c064eaecb3742c6a229e9793ba8012af6e87d3"
+    },
+    {
+      "path": "studio.css",
+      "bytes": 42446,
+      "sha256": "5b970496b1a8eb176b63f61bd6088acb1f24d6ebc58db1381dd92e9173944e6a"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 19385,
+      "sha256": "8700142473d6739adabc439c1a78224e1f6503a2cce87869fcb32bbd44a3a449"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 1892,
+      "sha256": "e69a02026322a1da84daf16fbb5ddbf6d66424daa16a41a3a7d16fb49199688d"
+    },
+    {
+      "path": "teacher.css",
+      "bytes": 8832,
+      "sha256": "9976e509443cb0bd686afa6adb2be73110d3e0ea2ecb03125f5862dbce2c487c"
+    },
+    {
+      "path": "teacher.html",
+      "bytes": 18871,
+      "sha256": "d666ba938a2cc560cc0265e61ff837088691e06e5db14b2a85fee5d979ddc28d"
+    },
+    {
+      "path": "vendor/THREE-LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
+    },
+    {
+      "path": "vendor/addons/controls/OrbitControls.js",
+      "bytes": 30973,
+      "sha256": "7aa4372a5ec60b49988edde81014c7361740a57962d032003ca33301c1f4edd5"
+    },
+    {
+      "path": "vendor/addons/loaders/GLTFLoader.js",
+      "bytes": 108522,
+      "sha256": "d073b438e6a07e1359741dd5d6c76c953420cc0d4fd84eb1bdde94315540e6a3"
+    },
+    {
+      "path": "vendor/addons/utils/BufferGeometryUtils.js",
+      "bytes": 31906,
+      "sha256": "9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb"
+    },
+    {
+      "path": "vendor/three.module.js",
+      "bytes": 1272972,
+      "sha256": "76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495"
+    },
+    {
+      "path": "yangqi.css",
+      "bytes": 7093,
+      "sha256": "0246d2fc947cc240ba22ea4b1077718fbe4d3a252b9a25759d243bc542bb7c02"
+    },
+    {
+      "path": "yangqi.html",
+      "bytes": 8605,
+      "sha256": "6f6e276161e0c5009e2598c47f44a61b95749f08bf398febb42a45a1df557179"
+    }
+  ],
+  "offlineSamples": {
+    "data/model-status.json": "{\"mode\":\"static\",\"files\":{}}\n",
+    "data/herbs/catalog.json": "{\n  \"schema\": \"luoxiang/herbs@1\",\n  \"columns\": [\n    \"source_row\",\n    \"名称\",\n    \"功效\",\n    \"性\",\n    \"味\",\n    \"归经\",\n    \"same_name_records\"\n  ],\n  \"rows\": [\n    [\n      1,\n      \"样例甲1\",\n      \"模拟标签 A\",\n      \"寒\",\n      \"甘\",\n      \"心\",\n      2\n    ],\n    [\n      2,\n      \"样例甲2\",\n      \"模拟标签 B\",\n      \"凉\",\n      \"甘\",\n      \"肝\",\n      1\n    ],\n    [\n      3,\n      \"样例甲3\",\n      \"模拟标签 C\",\n      \"平\",\n      \"甘\",\n      \"脾\",\n      1\n    ],\n    [\n      4,\n      \"样例甲4\",\n      \"模拟标签 A\",\n      \"温\",\n      \"甘\",\n      \"肺\",\n      1\n    ],\n    [\n      5,\n      \"样例甲5\",\n      \"模拟标签 B\",\n      \"热\",\n      \"甘\",\n      \"肾\",\n      1\n    ],\n    [\n      6,\n      \"样例甲6\",\n      \"模拟标签 C\",\n      \"寒\",\n      \"甘\",\n      \"胃\",\n      1\n    ],\n    [\n      7,\n      \"样例乙1\",\n      \"模拟标签 A\",\n      \"凉\",\n      \"苦\",\n      \"脾\",\n      1\n    ],\n    [\n      8,\n      \"样例乙2\",\n      \"模拟标签 B\",\n      \"平\",\n      \"苦\",\n      \"肺\",\n      1\n    ],\n    [\n      9,\n      \"样例乙3\",\n      \"模拟标签 C\",\n      \"温\",\n      \"苦\",\n      \"肾\",\n      1\n    ],\n    [\n      10,\n      \"样例乙4\",\n      \"模拟标签 A\",\n      \"热\",\n      \"苦\",\n      \"胃\",\n      1\n    ],\n    [\n      11,\n      \"样例乙5\",\n      \"模拟标签 B\",\n      \"寒\",\n      \"苦\",\n      \"胆\",\n      1\n    ],\n    [\n      12,\n      \"样例乙6\",\n      \"模拟标签 C\",\n      \"凉\",\n      \"苦\",\n      \"膀胱\",\n      1\n    ],\n    [\n      13,\n      \"样例丙1\",\n      \"模拟标签 A\",\n      \"平\",\n      \"辛\",\n      \"肾\",\n      1\n    ],\n    [\n      14,\n      \"样例丙2\",\n      \"模拟标签 B\",\n      \"温\",\n      \"辛\",\n      \"胃\",\n      1\n    ],\n    [\n      15,\n      \"样例丙3\",\n      \"模拟标签 C\",\n      \"热\",\n      \"辛\",\n      \"胆\",\n      1\n    ],\n    [\n      16,\n      \"样例丙4\",\n      \"模拟标签 A\",\n      \"寒\",\n      \"辛\",\n      \"膀胱\",\n      1\n    ],\n    [\n      17,\n      \"样例丙5\",\n      \"模拟标签 B\",\n      \"凉\",\n      \"辛\",\n      \"大肠\",\n      1\n    ],\n    [\n      18,\n      \"样例丙6\",\n      \"模拟标签 C\",\n      \"平\",\n      \"辛\",\n      \"小肠\",\n      1\n    ],\n    [\n      19,\n      \"样例丁1\",\n      \"模拟标签 A\",\n      \"温\",\n      \"酸\",\n      \"胆\",\n      1\n    ],\n    [\n      20,\n      \"样例丁2\",\n      \"模拟标签 B\",\n      \"热\",\n      \"酸\",\n      \"膀胱\",\n      1\n    ],\n    [\n      21,\n      \"样例丁3\",\n      \"模拟标签 C\",\n      \"寒\",\n      \"酸\",\n      \"大肠\",\n      1\n    ],\n    [\n      22,\n      \"样例丁4\",\n      \"模拟标签 A\",\n      \"凉\",\n      \"酸\",\n      \"小肠\",\n      1\n    ],\n    [\n      23,\n      \"样例丁5\",\n      \"模拟标签 B\",\n      \"平\",\n      \"酸\",\n      \"心包\",\n      1\n    ],\n    [\n      24,\n      \"样例丁6\",\n      \"模拟标签 C\",\n      \"温\",\n      \"酸\",\n      \"三焦\",\n      1\n    ],\n    [\n      25,\n      \"样例戊1\",\n      \"模拟标签 A\",\n      \"热\",\n      \"咸\",\n      \"大肠\",\n      1\n    ],\n    [\n      26,\n      \"样例戊2\",\n      \"模拟标签 B\",\n      \"寒\",\n      \"咸\",\n      \"小肠\",\n      1\n    ],\n    [\n      27,\n      \"样例戊3\",\n      \"模拟标签 C\",\n      \"凉\",\n      \"咸\",\n      \"心包\",\n      1\n    ],\n    [\n      28,\n      \"样例戊4\",\n      \"模拟标签 A\",\n      \"平\",\n      \"咸\",\n      \"三焦\",\n      1\n    ],\n    [\n      29,\n      \"样例戊5\",\n      \"模拟标签 B\",\n      \"温\",\n      \"咸\",\n      \"心\",\n      1\n    ],\n    [\n      30,\n      \"样例戊6\",\n      \"模拟标签 C\",\n      \"热\",\n      \"咸\",\n      \"肝\",\n      1\n    ],\n    [\n      31,\n      \"样例己1\",\n      \"模拟标签 A\",\n      \"寒\",\n      \"淡\",\n      \"心包\",\n      1\n    ],\n    [\n      32,\n      \"样例己2\",\n      \"模拟标签 B\",\n      \"凉\",\n      \"淡\",\n      \"三焦\",\n      1\n    ],\n    [\n      33,\n      \"样例己3\",\n      \"模拟标签 C\",\n      \"平\",\n      \"淡\",\n      \"心\",\n      1\n    ],\n    [\n      34,\n      \"样例己4\",\n      \"模拟标签 A\",\n      \"温\",\n      \"淡\",\n      \"肝\",\n      1\n    ],\n    [\n      35,\n      \"样例己5\",\n      \"模拟标签 B\",\n      \"热\",\n      \"淡\",\n      \"脾\",\n      1\n    ],\n    [\n      36,\n      \"样例己6\",\n      \"模拟标签 C\",\n      \"寒\",\n      \"淡\",\n      \"肺\",\n      1\n    ],\n    [\n      37,\n      \"样例甲1\",\n      null,\n      \"平\",\n      \"甘\",\n      null,\n      2\n    ]\n  ]\n}\n",
+    "data/herbs/quality.json": "{\n  \"schema\": \"luoxiang/herb-quality@1\",\n  \"profile\": \"synthetic\",\n  \"source\": \"虚构检索样例\",\n  \"license\": \"随平台演示\",\n  \"content_review\": \"无医学含义\",\n  \"row_count\": 37,\n  \"unique_names\": 36,\n  \"duplicate_name_groups\": 1,\n  \"extra_identical_rows\": 0,\n  \"missing_by_field\": {\n    \"名称\": 0,\n    \"功效\": 1,\n    \"性\": 0,\n    \"味\": 0,\n    \"归经\": 1\n  },\n  \"catalog\": {\n    \"path\": \"data/herbs/catalog.json\",\n    \"bytes\": 4418,\n    \"sha256\": \"aa609c5d5b31d995e8e282f40f6425149a61393015de0c540465ad5c8f176058\"\n  }\n}\n"
+  }
+}

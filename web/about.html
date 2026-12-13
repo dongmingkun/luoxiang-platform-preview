@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#103c35">
+  <title>版本与许可 · 络象经纬——3D经脉气机运行与药方模拟教学平台</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="about.css">
+  <link rel="stylesheet" href="mobile-app.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="快捷入口">
+      <a href="showcase.html" class="brand"><span aria-hidden="true">络</span>络象经纬</a>
+      <a href="showcase.html">平台总览</a>
+      <a href="teacher.html">教师端</a>
+      <a href="#credits">许可</a>
+    </nav>
+    <div class="mast">
+      <div>
+        <p class="eyebrow"><span></span> 课堂准备　/　版本与许可</p>
+        <h1>核对课堂版本</h1>
+        <p id="product">络象经纬——3D经脉气机运行与药方模拟教学平台</p>
+      </div>
+      <div class="edition">
+        <small>版本 <span id="product-version">1.0.0</span>　·　平台展示版</small>
+        <strong id="build">读取中</strong>
+        <span id="size">正在读取文件清单</span>
+      </div>
+    </div>
+    <svg class="lines" viewBox="0 0 480 300" aria-hidden="true">
+      <defs>
+        <g id="arcs" stroke-width="0.9" fill="none">
+          <ellipse rx="202" ry="115" /><ellipse rx="191" ry="104"/><ellipse rx="180" ry="93"/>
+          <ellipse rx="169" ry="82"/><ellipse rx="158" ry="71"/><ellipse rx="147" ry="60"/>
+        </g>
+      </defs>
+      <g transform="translate(254 164)">
+        <use href="#arcs" stroke="#7db69e" transform="rotate(-26)"/>
+        <use href="#arcs" stroke="#bbd3b2" transform="rotate(-42)"/>
+        <use href="#arcs" stroke="#d9bf86" transform="rotate(-58)"/>
+        <circle cx="-90" cy="-60" r="4" fill="#efd395"/>
+        <circle cx="100" cy="49" r="3" fill="#efd395"/>
+      </g>
+    </svg>
+  </header>
+
+  <main>
+    <noscript>文件核验需要浏览器启用 JavaScript。下方可直接查阅许可。</noscript>
+    <section class="paper" aria-labelledby="check-title">
+      <div class="title"><span>01</span><h2 id="check-title">平台文件核验</h2><a href="release.json" download>下载清单 ↓</a></div>
+      <p>对照 SHA-256 清单检查页面、脚本、图像、许可与虚构样例。对比两台设备时，先确认两边都核验通过，再比对摘要。</p>
+      <code id="digest">正在读取摘要…</code>
+      <div class="actions">
+        <button id="check" disabled>核验平台文件</button>
+        <button class="outline" id="download" disabled>导出核验结果</button>
+      </div>
+      <progress id="progress" value="0" max="1" aria-label="文件核验进度"></progress>
+      <p class="notice" role="status" id="status">文件摘要只用于版本比对，不能证明作者身份或授权。</p>
+    </section>
+
+    <div class="split">
+      <section class="paper" aria-labelledby="context-title">
+        <div class="title"><span>02</span><h2 id="context-title">本次运行环境</h2></div>
+        <dl>
+          <div><dt>男模与经脉</dt><dd id="male">正在读取</dd></div>
+          <div><dt>女模与经脉</dt><dd id="female">正在读取</dd></div>
+          <div><dt>本草目录</dt><dd id="herbs">正在读取</dd></div>
+          <div><dt>计算方式</dt><dd id="runtime">正在读取</dd></div>
+        </dl>
+        <p class="fine">模型状态来自预览服务。三维页打开时会再次校验文件。离线包不含人体模型，可在<a href="structure.html">结构页</a>手动打开获准使用的本机 GLB。</p>
+      </section>
+      <section class="paper" aria-labelledby="offline-title">
+        <div class="title"><span>03</span><h2 id="offline-title">准备离线课堂</h2></div>
+        <p>保存网页、教学脚本和虚构样例后，可断网打开<a href="mobile.html">移动练习</a>、<a href="sizhen.html">四诊演练</a>和<a href="teacher.html">教师端</a>。离线药材检索使用虚构样例，三维带教需另行接入本机模型。</p>
+        <p class="fine">只在当前设备的浏览器中保存。离线包不保存在线药材目录、导入文件及模型。浏览器清理站点数据会移除离线包。</p>
+        <p id="offline" role="status">正在检查本机缓存</p>
+        <div class="actions">
+          <button id="install" disabled>准备离线包</button>
+          <button id="remove" class="outline" disabled>移除离线包</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="paper credits" id="credits" aria-labelledby="credits-title">
+      <div class="title"><span>04</span><h2 id="credits-title">来源与许可</h2></div>
+      <h3>平台程序与三维渲染库</h3>
+      <p>平台保留 <a href="LICENSE.txt">MIT 许可及贡献者声明</a>。本版本含 AI 辅助编写的程序和文档。Three.js r160.1 及其加载器、控制器、几何工具由 Three.js 贡献者提供，见 <a href="vendor/THREE-LICENSE.txt">Three.js 许可全文</a>。</p>
+      <h3>人体解剖数据与衍生展示</h3>
+      <p lang="en">BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>.</p>
+      <p>上游依据见 <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D 许可页</a>。课堂模型含网格简化、材质分区及女性比例重建。历史衍生模型和截图保留原标注 <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 Japan</a>，对外再用前须核对具体文件的授权链。</p>
+      <h3>教学内容与数据</h3>
+      <p>课堂参数和模拟案例用于演示，不代表人体测量或研究结论。请勿录入可识别的个人信息。接入的药材目录来源、授权与内容仍待复核，平台代码许可不覆盖这些资料。</p>
+    </section>
+  </main>
+  <footer><span>络象经纬 · 教学展示版</span><a href="showcase.html">返回平台总览 ↑</a></footer>
+  <script type="module" src="src/about.js"></script>
+  <script type="module" src="src/mobile-app.js"></script>
+</body>
+</html>
