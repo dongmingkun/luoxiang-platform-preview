@@ -1,5 +1,5 @@
 import { organAnchor } from "./organ-anchor.js";
-import { viewerRelease, canLoad, verifiedAssets } from "./model-release.js?v=20261130fix";
+import { viewerRelease, canLoad, verifiedAssets } from "./model-release.js";
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mountViewNavigation, onModelTap, settleViewMotion } from './view-navigation.js';
@@ -327,20 +327,8 @@ async function loadIntegrated(sex = $('integrated-sex').value, silentIfMissing =
   try {
     status(`正在载入 ${name}…`);
     const release = await viewerRelease;
-    if (release?.mode === 'local') {
-      const pair = await verifiedAssets(release,sex);
-      await loadBuffer(pair.anatomy,name,token,sex,pair.meridians);
-      return;
-    }
-    const response = await fetch(`assets/${name}?v=20261130female2`);
-    if (!response.ok) {
-      if (silentIfMissing) {
-        status('未检测到本机预置模型，请点击上方按钮载入本机 GLB 文件。');
-        return;
-      }
-      throw new Error('本地未放置该模型，请选择本机 GLB，或完成本地整合后重试。');
-    }
-    await loadBuffer(await response.arrayBuffer(), name, token, sex);
+    const pair = await verifiedAssets(release, sex);
+    await loadBuffer(pair.anatomy, name, token, sex, pair.meridians);
   } catch (error) {
     if (token === loadToken) {
       if (silentIfMissing) status('支持标准解剖 GLB 模型。点击上方载入本机文件。');
@@ -623,11 +611,8 @@ async function updateMeridianOverlay() {
   const current = loadToken;
   toggle.disabled = true;
   try {
-    const name = integratedSex === 'female' ? 'meridians_female.json' : 'meridians.json';
-    const data = integratedChannels || await fetch(`assets/${name}?v=20261130female2`).then(response => {
-      if (!response.ok) throw new Error('本地经脉文件暂不可用。');
-      return response.json();
-    });
+    if (!integratedChannels) throw new Error('未接入匹配的经脉文件。');
+    const data = integratedChannels;
     if (current !== loadToken) return;
     meridianNetwork = createMeridianSystem(data, createBodySurface(skins[0]));
     scene.add(meridianNetwork.group);

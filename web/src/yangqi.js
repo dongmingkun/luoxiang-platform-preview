@@ -1,4 +1,4 @@
-import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js?v=20261130fix";
+import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js";
 import { TCMScene3D } from "./scene3d.js?v=20261130fix";
 import { LESSONS } from "./yangqi-lessons.js?v=20261127inspect";
 import { LessonRoutes } from "./yangqi-routes.js?v=20261130yangqi";

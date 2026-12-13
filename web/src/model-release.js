@@ -2,7 +2,7 @@ const FILES = {
   male: ["anatomy_male.glb", "meridians.json"],
   female: ["anatomy_female.glb", "meridians_female.json"],
 };
-const LABELS = { verified: "指纹相符", mismatch: "版本不符", missing: "文件缺失", unreadable: "无法读取", unknown: "待核验", bundled: "公开演示版" };
+const LABELS = { verified: "指纹相符", mismatch: "版本不符", missing: "文件缺失", unreadable: "无法读取", unknown: "未接入", bundled: "公开演示版" };
 
 export async function readRelease() {
   try {
@@ -25,7 +25,8 @@ export function statusText(release, sex) {
 
 export function canLoad(release, sex) {
   const s = pairStatus(release, sex);
-  return release?.mode !== "local" ? s === "verified" || s === "bundled" || s === "unknown" : s === "verified";
+  if (s !== "verified" && !(s === "bundled" && release?.mode === "static")) return false;
+  return FILES[sex].every(name => /^[0-9a-f]{64}$/.test(release?.files?.[name]?.expected));
 }
 
 export class ModelUnavailableError extends Error {}
@@ -47,25 +48,16 @@ export function setModelButton(button, sex, release) {
 }
 
 export async function verifiedAssets(release, sex) {
-  const status = pairStatus(release, sex);
-  if (status !== "verified" && status !== "bundled") throw new Error("请核对该模型的两份资产文件是否与清单一致。");
+  if (!canLoad(release, sex)) throw new Error("请核对该模型的两份资产文件是否与清单一致。");
+  if (!globalThis.crypto?.subtle) throw new Error("请通过本机预览或 HTTPS 打开，才能核验模型指纹。");
   const [anatomy, paths] = await Promise.all(FILES[sex].map(async name => {
     const res = await fetch("./assets/" + name, { cache: "no-store" });
     if (!res.ok) throw new Error("无法读取模型文件。");
     const bytes = await res.arrayBuffer();
     const expected = release?.files?.[name]?.expected;
-    if (expected && globalThis.crypto?.subtle) {
-      const hashOf = async buf => {
-        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", buf));
-        return Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
-      };
-      let actual = await hashOf(bytes);
-      if (actual !== expected && name.endsWith(".json")) {
-        const lfText = new TextDecoder().decode(bytes).replace(/\r\n/g, "\n");
-        actual = await hashOf(new TextEncoder().encode(lfText));
-      }
-      if (actual !== expected) throw new Error("模型文件指纹与清单不符，请刷新或核对版本。");
-    }
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    const actual = Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
+    if (actual !== expected) throw new Error("模型文件指纹与清单不符，请刷新或核对版本。");
     return bytes;
   }));
   return { anatomy, meridians: JSON.parse(new TextDecoder().decode(paths)) };

@@ -1,11 +1,6 @@
-/**
- * 数据推演页 (dataset.html) · 机器学习三模型时序预测与 LOOCV 基准对比模块
- * 自动接入任意加载的教学 CSV/JSON 案例（保留原有四行原表线性插值不动），
- * 对比：分段线性基线 vs L2 多项式岭回归 vs RBF 高斯过程回归 (GPR + 95% CI)，支持一键投射外推态至 3D 人体。
- */
-import { benchmarkTimeSeriesModels } from "./ml-suite.js?v=20261210ml2";
+import { benchmarkTimeSeriesModels, balanceText } from './time-series.mjs';
 
-function initDatasetML() {
+export function initDatasetML(pause) {
   const card = document.getElementById("ds-ml-card");
   const canvas = document.getElementById("ds-ml-canvas");
   const tbody = document.getElementById("ds-ml-tbody");
@@ -13,7 +8,7 @@ function initDatasetML() {
   const btnProj = document.getElementById("ds-ml-project");
   const lsSlider = document.getElementById("ds-ml-ls");
   const lsVal = document.getElementById("ds-ml-ls-val");
-  if (!card || !canvas || !tbody) return;
+  if (!card || !canvas || !tbody) return () => {};
 
   let activeCase = null;
   let activeScene = null;
@@ -97,66 +92,83 @@ function initDatasetML() {
     ctx.fillText(`${bench.lastDay}d`, xLast - 8, h - 5);
     ctx.fillText(`${bench.maxDay}d`, toX(bench.maxDay) - 16, h - 5);
     ctx.fillStyle = "#8a5a18";
-    ctx.fillText(`GPR 外推 + 95%CI`, xLast + 4, 11);
+    ctx.fillText(`GPR 后验区间`, xLast + 4, 11);
     ctx.fillStyle = "#269ad0"; ctx.fillText("●阴GPR", padL + 2, 11);
     ctx.fillStyle = "#d97732"; ctx.fillText("●阳GPR", padL + 46, 11);
     ctx.fillStyle = "#8a4cd9"; ctx.fillText("---阳Ridge", padL + 90, 11);
   }
 
+  const count = document.getElementById('ds-ml-count');
+  let frame = 0;
+  const dayLabel = n => Number(n.toFixed(3)).toLocaleString('zh-CN',{useGrouping:false});
   function render() {
-    if (!activeCase?.series?.length) { card.hidden = true; return; }
-    card.hidden = false;
-    lastBench = benchmarkTimeSeriesModels(activeCase.series, { lengthScale, noiseStd: 0.025 });
-    drawChart(lastBench);
-    if (badge) badge.textContent = `第${lastBench.forecastDay}天 ${lastBench.forecast.balancePct}% ±${lastBench.forecast.ciHalfPct}%`;
-    if (btnProj) btnProj.textContent = `✦ 将 GPR 第 ${lastBench.forecastDay} 天外推态投射至 3D`;
-
-    tbody.innerHTML = lastBench.models.map(m => `
-      <tr class="${m.recommended ? "is-best" : ""}">
-        <td><b>${m.name}</b></td>
-        <td>${m.rmse.toFixed(3)}</td>
-        <td>${m.mae.toFixed(3)}</td>
-        <td>${m.extrapolation}</td>
-      </tr>
-    `).join("");
-  }
-
-  lsSlider?.addEventListener("input", () => {
-    lengthScale = Number(lsSlider.value) || 16;
-    if (lsVal) lsVal.textContent = `${lengthScale}d`;
-    render();
-  });
-
-  btnProj?.addEventListener("click", () => {
-    if (!lastBench || !activeScene) return;
-    const f = lastBench.forecast;
-    const base = activeCase.series[activeCase.series.length - 1] || {};
-    activeScene.setQiField?.(true, 1.05);
-    activeScene.setState({
-      yin: f.yin.mean,
-      yang: f.yang.mean,
-      qi: f.qi.mean,
-      blood: base.blood ?? 0.9,
-      stagnation: Math.max(0.02, (base.stagnation ?? 0.08) * 0.65),
-      inflammation: Math.max(0, (base.inflammation ?? 0) * 0.7),
-      blockedMeridian: "",
-    }, activeCase.organs || [], activeCase.meridians || []);
-    const vs = document.getElementById("view-state");
-    if (vs) vs.textContent = `GPR外推 · 第${f.day}天（平衡 ${f.balancePct}% ±${f.ciHalfPct}%）`;
-  });
-
-  function handleCasePayload(detail) {
-    activeCase = detail?.caseItem || null;
-    activeScene = detail?.scene || null;
-    render();
-    if (activeCase && (location.hash === "#ds-ml-card" || new URLSearchParams(location.search).get("ml") === "1")) {
-      setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "nearest" }), 180);
+    lastBench = null;
+    tbody.replaceChildren();
+    btnProj.disabled = true;
+    if (!activeCase?.series?.length) { card.hidden=true; return; }
+    card.hidden=false;
+    const bench = benchmarkTimeSeriesModels(activeCase.series,{lengthScale});
+    const {days,forecast,forecastDay,dropped,sourceCount,subsampled,walkCount}=bench;
+    const info = [`原表 ${sourceCount} 点`,`拟合 ${days.length} 点`,`滚动 ${walkCount} 次`];
+    if (dropped) info.push(`缺项或异常 ${dropped} 点不参与`);
+    if (subsampled) info.push(`按时间顺序等距抽样，另 ${subsampled} 点仅供查表`);
+    if (!bench.qiGPR) info.push('气通道未拟合');
+    canvas.hidden=!forecast;
+    lsSlider.disabled=!forecast;
+    btnProj.textContent='需要三维模型及完整的末次采样';
+    badge.textContent='至少需要 3 个有效采样点';
+    if (forecast) {
+      lastBench=bench;
+      const label=dayLabel(forecastDay);
+      badge.textContent=`第 ${label} 天 · ${balanceText(forecast)}`;
+      drawChart(bench);
+      for (const m of bench.models) {
+        const row=tbody.insertRow();
+        if (m.recommended) row.className='is-best';
+        for(const value of [m.name,m.rmse.toFixed(3),m.walkRmse.toFixed(3),m.extrapolation]) {
+          row.insertCell().textContent=value;
+        }
+        row.cells[1].title=`留一平均绝对误差 ${m.mae.toFixed(3)}`;
+      }
+      const last=activeCase.series.at(-1);
+      if (activeScene && forecast.qi && last.day===bench.lastDay && !last.imputed?.length) {
+        btnProj.disabled=false;
+        btnProj.textContent=`将第 ${label} 天的阴、阳、气外推值投射至 3D`;
+        info.push('其余参数保持末次采样值');
+      } else if (!activeScene) {
+        btnProj.textContent='接入三维模型后可投射';
+      }
     }
+    count.textContent=info.join(' · ');
   }
 
-  window.addEventListener("tcm:dataset-case", ev => handleCasePayload(ev.detail));
-  if (window.__tcmDatasetCase) handleCasePayload(window.__tcmDatasetCase);
-}
+  lsSlider.addEventListener("input",()=>{
+    lengthScale=Number(lsSlider.value);
+    lsVal.textContent=`${lengthScale}d`;
+    btnProj.disabled=true;
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(render);
+  });
 
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initDatasetML, { once: true });
-else initDatasetML();
+  btnProj.addEventListener("click",()=>{
+    if (!lastBench?.forecast.qi || !activeScene || btnProj.disabled) return;
+    pause();
+    const f=lastBench.forecast;
+    const {blood,stagnation,inflammation,blockedMeridian}=activeCase.series.at(-1);
+    activeScene.setQiField?.(true,1.05);
+    activeScene.setState({yin:f.yin.mean,yang:f.yang.mean,qi:f.qi.mean,
+      blood,stagnation,inflammation,blockedMeridian},activeCase.organs,activeCase.meridians);
+    document.getElementById('view-state').textContent=`3D 外推 · 第 ${dayLabel(f.day)} 天 · ${balanceText(f)}，原表未改动`;
+  });
+
+  return (caseItem,scene)=>{
+    const changed=caseItem!==activeCase;
+    activeCase=caseItem;
+    activeScene=scene;
+    cancelAnimationFrame(frame);
+    render();
+    if (changed && activeCase && (location.hash==='#ds-ml-card' || new URLSearchParams(location.search).get('ml')==='1')) {
+      requestAnimationFrame(()=>card.scrollIntoView({block:'nearest'}));
+    }
+  };
+}

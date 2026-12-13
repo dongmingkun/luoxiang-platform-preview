@@ -1,4 +1,4 @@
-import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js?v=20261130fix";
+import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js";
 import {
   SYMPTOMS, PATTERNS, FORMULAS, ORGAN_META, ZANG_KEYS, MERIDIAN_NAMES,
   NORMAL_STATE, lerpState, clamp, patternSymptoms,
@@ -191,7 +191,7 @@ function setAnalysisCard() {
         <div class="pattern-name">${pattern.name}</div>
         <div class="pattern-sub">${pattern.subtitle}</div>
       </div>
-      <span class="pattern-score">${matched.length} 项命中</span>
+      <span class="pattern-score">${analysis ? matched.length+' 项命中' : '教学预设'}</span>
     </div>
     <div class="analysis-copy">${escapeHtml(pattern.description)}</div>
     <div class="analysis-matched"><span>已匹配</span> ${escapeHtml(sym)}</div>
@@ -538,9 +538,16 @@ async function boot() {
   updateMetrics(NORMAL_STATE);
 
   const requestedCase = params.get('case');
-  if (requestedCase) {
+  if (demoMode && params.has('case')) {
     const sample = SAMPLE_CASES.find(c => c.id === requestedCase);
     if (sample) selectSampleCase(sample);
+    else if (Object.hasOwn(PATTERNS,requestedCase)) {
+      // 四诊可指向六种教学类型，标准案例列表只有四项。不转传输入特征。
+      const preset=PATTERNS[requestedCase];
+      analysis=null;
+      beginTreatment(preset,formulaFor(preset),false);
+      setAgentStatus(`教学类型 · ${preset.name}`);
+    }
     else {
       const notice = $('case-notice');
       if (notice) {

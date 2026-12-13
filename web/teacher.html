@@ -38,7 +38,7 @@
       <a href="judge.html">评委速览</a>
     </nav>
     <div class="lx-top-right">
-      <span class="gp-status-badge"><i></i>纯静态 · 零个人信息</span>
+      <span class="gp-status-badge"><i></i>本机处理 · 使用匿名编号</span>
     </div>
   </header>
 
@@ -84,8 +84,8 @@
       </div>
       <aside class="teacher-boundary gp-boundary-plaque">
         <div class="gp-b-head"><span class="gp-b-seal" aria-hidden="true">界</span><span style="font-size:12px;color:#fae3ab;font-weight:700;letter-spacing:0.1em">教学演示边界 · 非医疗系统</span></div>
-        <h3>教学演示，不是生理测量、诊断或处方</h3>
-        <p>方名与功效方向沿用经典教材整理条目，不含用法剂量，待教学团队审阅确认。本页不采集个人信息，所有演示记录仅存于本地浏览器。</p>
+        <h3>教学演示 · 模拟参数不用于诊疗</h3>
+        <p>方名与功效方向沿用经典教材整理条目，不含用法剂量，待教学团队审阅确认。仅导入获准使用的匿名教学记录。演示记录可另存到本机。</p>
         <p>三维模型由独立建模仓交付并本地整合；教师端控制台无需模型亦可独立备课查阅。</p>
       </aside>
     </div>
@@ -123,7 +123,7 @@
         <span id="evidence-badge" class="teacher-tag">待采集真实对照 CSV</span>
       </div>
       <p class="teacher-note">
-        与「<a href="research.html">08 教学研究评测模式</a>」101 列本地 CSV 契约直连：批量导入实验组（三维模型组）与对照组（传统二维图谱组）匿名答卷 CSV，纯浏览器本地计算前后测均值、标准差、增益与组间 Cohen's d 效应量，并自动绘制分组对比柱状图。
+        可多选导入<a href="research.html">教研模式</a>导出的 101 列 CSV。知识测验按十题换算为百分制，组别 1 为实验组，0 为对照组。也可使用下方百分制汇总模板。请使用匿名编号，仅导入已获得同意的数据。
       </p>
       <div class="evidence-toolbar">
         <label class="lx-btn pilot-file">导入 08 研究模式 CSV（可多选）<input id="evidence-csv-files" type="file" accept=".csv,text/csv" multiple /></label>
@@ -148,7 +148,7 @@
         <div class="icc-head">
           <div>
             <strong>专家标定一致率 ICC(2,1) 本地核验器（Phase 1 · 2–5 位针灸教师标定）</strong>
-            <small>同时选择 2–5 份专家独立标定 CSV（<code>code,x_cm,y_cm,z_cm</code>），自动计算组内相关系数 ICC(2,1) 与评定者间三维平均离散（mm）。</small>
+            <small>同时选择 至少 2 份独立标定 CSV（<code>code,x_cm,y_cm,z_cm</code>），自动计算各坐标轴的组内相关系数 ICC(2,1) 与评定者间三维平均离散（mm）。</small>
           </div>
           <span id="icc-badge" class="teacher-tag">待导入 ≥ 2 份专家标定</span>
         </div>
@@ -165,14 +165,14 @@
     <section id="teacher-ml-board" class="teacher-card teacher-section ml-studio-card" aria-labelledby="tml-title">
       <div class="ml-studio-head">
         <div>
-          <span class="ml-studio-kicker">CLASSROOM ML ANALYTICS · K-MEANS++ &amp; RIDGE REGRESSION</span>
-          <h2 id="tml-title" class="ml-studio-title" style="font-size:18px">学情机器学习画像分群与薄弱点预警引擎</h2>
+          <span class="ml-studio-kicker">CLASSROOM ML ANALYTICS · K-MEANS &amp; RIDGE REGRESSION</span>
+          <h2 id="tml-title" class="ml-studio-title" style="font-size:18px">班级分群与增益验证</h2>
         </div>
-        <span id="tml-badge" class="ml-studio-pill">待导入脱敏班级 CSV</span>
+        <span id="tml-badge" role="status" class="ml-studio-pill">待导入脱敏班级 CSV</span>
       </div>
-      <p class="teacher-note">纯浏览器离线运行无监督 <b>K-Means++ (K=3)</b> 学习画像分群与 <b>L2 多元岭回归</b>学习增益预测：识别空间视角转换薄弱学生并量化关键教学影响因子（零个人信息上传）。</p>
+      <p class="teacher-note">与上方统计使用相同的导入规则，至少需要 4 条记录。<b>K-Means</b> 最多分 3 组，<b>岭回归</b>比较样本内和留一误差。可选行为列为 spatialSec（秒）和 viewSwitches（次）。</p>
       <div class="evidence-toolbar">
-        <label class="lx-btn pilot-file">导入脱敏学情 CSV<input id="tml-csv-input" type="file" accept=".csv,text/csv" /></label>
+        <label class="lx-btn pilot-file">导入脱敏学情 CSV<input multiple id="tml-csv-input" type="file" accept=".csv,text/csv" /></label>
         <button type="button" id="tml-demo-btn" class="lx-btn">演示 K-Means 与岭回归流水线（模拟样例，非实测）</button>
         <button type="button" id="tml-reset-btn" class="lx-btn" disabled>清空恢复待导入态</button>
       </div>
@@ -181,12 +181,12 @@
         <div id="tml-clusters" class="teacher-ml-grid"></div>
         <div class="teacher-ml-split">
           <div class="herb-ml-box">
-            <h4>岭回归 · 学习增益关键影响权重</h4>
+            <h4>岭回归 · 增益回归系数</h4>
             <div id="tml-weights"></div>
           </div>
           <div class="herb-ml-box">
-            <h4>定向复练预警名单（后测 &lt;72 分或低增益）</h4>
-            <ul id="tml-risk" style="margin:0;padding-left:18px;font-size:12px;line-height:1.65;color:#2e4841"></ul>
+            <h4>如何阅读结果</h4>
+            <ul id="tml-review" style="margin:0;padding-left:18px;font-size:12px;line-height:1.65;color:#2e4841"></ul>
           </div>
         </div>
       </div>

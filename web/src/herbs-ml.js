@@ -1,12 +1,5 @@
-/**
- * 本草资料页 (herbs.html) · 50,854 条真实药材离线机器学习实验室
- * - 23 维四气五味归经 TF-IDF 特征向量化
- * - 余弦相似度 Top-6 相似药性召回（支持任意药名，联动快捷药签）
- * - 无监督 K-Means++ (K=5) 聚类 + 幂迭代 2D PCA 降维散点星图
- */
-import { HerbVectorMLEngine } from "./ml-suite.js?v=20261210ml2";
-
-function initHerbsML() {
+// 向量计算与检索共用同一目录实例。界面仅收到图表摘要和近邻。
+export function mountHerbAnalysis(call, fallback) {
   const sec = document.getElementById("herb-ml-section");
   const statusPill = document.getElementById("herb-ml-pill");
   const input = document.getElementById("herb-ml-input");
@@ -18,12 +11,20 @@ function initHerbsML() {
   const pcaMeta = document.getElementById("herb-pca-meta");
   if (!sec || !simList || !pcaCanvas) return;
 
-  let engine = null;
+  const events = new AbortController();
+  const { signal } = events;
+  let engine, token = 0, highlight = '';
+  let query = document.getElementById('herb-query').value.trim() || fallback;
+  input.value = query || '';
+  input.placeholder = '填写目录中的名称';
+  sec.hidden = false;
+  input.disabled = btn.disabled = true;
+  statusPill.textContent = '正在计算特征向量…';
 
   function drawPCA(highlightName = "") {
     if (!engine?.pcaPoints?.length) return;
     const rect = pcaCanvas.getBoundingClientRect();
-    const w = Math.max(280, Math.round(rect.width || 420));
+    const w = Math.max(120, Math.round(rect.width || 420));
     const h = 224;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     pcaCanvas.width = Math.round(w * dpr);
@@ -51,13 +52,13 @@ function initHerbsML() {
     // 坐标十字轴
     ctx.strokeStyle = "rgba(128, 212, 192, 0.16)";
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(pad, h / 2); ctx.lineTo(w - pad, h / 2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(w / 2, pad); ctx.lineTo(w / 2, h - pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad, toY(0)); ctx.lineTo(w - pad, toY(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(toX(0), pad); ctx.lineTo(toX(0), h - pad); ctx.stroke();
 
     const colors = engine.clusterSummaries.map(c => c.color);
     for (const p of pts) {
       const px = toX(p.x), py = toY(p.y);
-      const isHit = highlightName && p.name.includes(highlightName);
+      const isHit = highlightName && p.name === highlightName;
       ctx.fillStyle = isHit ? "#fff5c8" : (colors[p.cluster] || "#54d99f");
       ctx.globalAlpha = isHit ? 1.0 : 0.72;
       ctx.beginPath();
@@ -73,73 +74,83 @@ function initHerbsML() {
 
     ctx.fillStyle = "rgba(216, 242, 234, 0.78)";
     ctx.font = "10px 'Microsoft YaHei', sans-serif";
-    ctx.fillText("PC1（性味寒热主轴）→", w - 132, h - 8);
-    ctx.fillText("↑ PC2（归经主轴）", 10, 15);
+    ctx.fillText("第一主成分 PC1 →", w - 132, h - 8);
+    ctx.fillText("↑ 第二主成分 PC2", 10, 15);
   }
 
-  function runSimilarity(query) {
-    if (!engine) return;
-    const q = (query || "附子").trim();
-    if (input) input.value = q;
-    const res = engine.findSimilar(q, 6);
-    if (!res) {
-      if (anchorTitle) anchorTitle.textContent = `未找到「${q}」完整特征向量`;
-      simList.innerHTML = `<li class="herb-sim-item"><span>请尝试输入含性味归经的常见药材，如：附子、黄芪、桂枝、柴胡、熟地黄、人参。</span></li>`;
-      return;
-    }
-    if (anchorTitle) anchorTitle.textContent = `基准：${res.anchor.name}（原行 #${res.anchor.id}）`;
-    simList.innerHTML = res.neighbors.map(n => `
-      <li class="herb-sim-item">
-        <div class="herb-sim-top">
-          <strong>${n.entry.name} <small style="font-weight:400;color:#5c726c">#${n.entry.id}</small></strong>
-          <span class="herb-sim-score">余弦相似度 ${(n.sim * 100).toFixed(1)}%</span>
-        </div>
-        <div class="herb-sim-tags">
-          ${n.shared.map(s => `<span>共性：${s}</span>`).join("")}
-          <span>性:${n.entry.nature || "—"} · 味:${n.entry.taste || "—"}</span>
-        </div>
-      </li>
-    `).join("");
-    drawPCA(res.anchor.name);
+  function add(container, tag, text, cls) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    container.append(node);
+    return node;
   }
 
-  btn?.addEventListener("click", () => runSimilarity(input?.value));
-  input?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runSimilarity(input.value); } });
-  document.querySelectorAll("[data-quick-herb]").forEach(b => {
-    b.addEventListener("click", () => { if (engine) runSimilarity(b.dataset.quickHerb); });
-  });
-
-  function mountFromEntries(entries) {
-    if (!entries?.length || engine) return;
-    engine = new HerbVectorMLEngine(entries);
-    sec.hidden = false;
-    if (statusPill) {
-      statusPill.textContent = `已向量化 ${engine.indexedCount.toLocaleString("zh-CN")} 味完整药材 · 23 维 TF-IDF · ${engine.buildMs.toFixed(0)} ms`;
-    }
-    if (pcaMeta) {
-      pcaMeta.textContent = `420 抽样 · 2D PCA 方差解释 ${(engine.pcaExplainedVar * 100).toFixed(1)}%`;
-    }
-    if (clusterLegend) {
-      clusterLegend.innerHTML = engine.clusterSummaries.map(c => `
-        <div class="herb-cluster-chip">
-          <i style="background:${c.color}"></i>
-          <div>
-            <b>${c.label}（${c.count}）</b>
-            <span>主导：${c.topFeatures.join("·")} ｜ 如 ${c.examples.slice(0, 2).join("、")}</span>
-          </div>
-        </div>
-      `).join("");
-    }
-    const initQ = (document.getElementById("herb-query")?.value || "").trim() || "附子";
-    runSimilarity(initQ);
-    if (location.hash === "#herb-ml-section") {
-      setTimeout(() => sec.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+  async function select(value) {
+    query = value?.trim() || '';
+    input.value = query;
+    if (!engine || signal.aborted) return;
+    const current = ++token;
+    try {
+      const res = await call('similar', {query});
+      if (current !== token || signal.aborted) return;
+      simList.replaceChildren();
+      highlight = res?.anchor.name || '';
+      drawPCA(highlight);
+      if (!res) {
+        anchorTitle.textContent = '没有可用向量';
+        add(simList, 'li', '请填写目录中至少含两个可编码特征的名称。', 'herb-sim-item');
+        return;
+      }
+      anchorTitle.textContent = `基准为 ${res.anchor.name}（#${res.anchor.id}）`;
+      if (!res.neighbors.length) add(simList, 'li', '无超过相似度阈值的条目。', 'herb-sim-item');
+      for (const {entry,sim,shared} of res.neighbors) {
+        const item = add(simList, 'li', undefined, 'herb-sim-item');
+        const top = add(item, 'div', undefined, 'herb-sim-top');
+        const name = add(top, 'strong', entry.name);
+        add(name, 'small', ' #' + entry.id);
+        add(top, 'span', '余弦相似度 ' + (sim*100).toFixed(1) + '%', 'herb-sim-score');
+        const tags = add(item, 'div', undefined, 'herb-sim-tags');
+        for (const label of shared) add(tags, 'span', '共有 · ' + label);
+        add(tags, 'span', `性 ${entry.nature || '—'} · 味 ${entry.taste || '—'}`);
+      }
+    } catch (err) {
+      if (!signal.aborted && current === token) anchorTitle.textContent = err.message;
     }
   }
 
-  window.addEventListener("tcm:herbs-loaded", ev => mountFromEntries(ev.detail?.entries));
-  if (window.__tcmHerbsEntries) mountFromEntries(window.__tcmHerbsEntries);
+  btn.addEventListener('click', () => select(input.value), {signal});
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); select(input.value); }
+  }, {signal});
+  window.addEventListener('resize', () => drawPCA(highlight), {signal});
+
+  async function prepare() {
+    try {
+      // 先让首屏目录绘制，再启动向量计算，在兼容模式下也能尽早呈现检索结果。
+      if (signal.aborted) return;
+      engine = await call('vectors');
+      if (signal.aborted) return;
+      input.disabled = btn.disabled = false;
+      statusPill.textContent = `向量 ${engine.indexedCount.toLocaleString('zh-CN')} 条 · 23 维 · ${engine.buildMs.toFixed(0)} ms`;
+      pcaMeta.textContent = engine.pcaPoints.length
+        ? `抽样 ${engine.pcaPoints.length} 条 · 前两主成分解释 ${(engine.pcaExplainedVar*100).toFixed(1)}% 方差`
+        : '可编码记录不足两条';
+      pcaCanvas.hidden = !engine.pcaPoints.length;
+      clusterLegend.replaceChildren();
+      for (const c of engine.clusterSummaries) {
+        const item = add(clusterLegend, 'div', undefined, 'herb-cluster-chip');
+        add(item, 'i').style.background = c.color;
+        const desc = add(item, 'div');
+        add(desc, 'b', `${c.label}（${c.count}）`);
+        add(desc, 'span', '示例 · ' + c.examples.slice(0,2).join('、'));
+      }
+      await select(query);
+      if (!signal.aborted && location.hash === '#herb-ml-section') sec.scrollIntoView({block:'start'});
+    } catch (error) {
+      if (!signal.aborted) statusPill.textContent = '向量分析不可用。' + error.message;
+    }
+  }
+  requestAnimationFrame(() => setTimeout(prepare,0));
+  return { select, destroy: () => events.abort() };
 }
-
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initHerbsML, { once: true });
-else initHerbsML();

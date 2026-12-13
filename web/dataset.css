@@ -398,7 +398,9 @@
 .dataset-stage-shell {
   min-height: 0;
   display: grid;
-  grid-template-rows: 48px minmax(0, 1fr) auto;
+  grid-template-rows: minmax(48px,auto) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0,1fr);
+  container-type: inline-size;
   background: var(--lx-stage-bg);
   border: 1px solid var(--lx-stage-border);
   border-radius: 14px;
@@ -560,4 +562,77 @@
   .dataset-scroll { height: auto; overflow: visible; }
   .dataset-stage-shell { height: 540px; }
   .mobile-3d-link { display: block; margin-top: 8px; }
+}
+
+/* 时间轴与参照点共享原始采样。未接入模型时，工作台默认进入对照模式。 */
+#compare-panel[hidden], #compare-panel [hidden], .ds-stage-tools[hidden],
+.layers-card[hidden], #compare-toggle[hidden] { display: none !important; }
+#compare-toggle {
+  order: -1; white-space: nowrap; color: #f4e2b7; font-size: 12px; font-weight: 600;
+  background: #214d42; border: 1px solid #548578; border-radius: 7px; padding: 6px 10px; cursor: pointer;
+}
+#compare-toggle:focus-visible, #compare-toggle:hover { background: #306257; }
+@container (max-width:660px) {
+  .ds-stage-head { flex-wrap: wrap; gap: 7px; padding: 10px 13px; }
+  .ds-stage-head > div:first-child { max-width: 100%; }
+  .ds-stage-head .ds-stage-kicker { display: none; }
+  .ds-head-badges { flex: 1 1 auto; flex-wrap: wrap; min-width: 0; }
+  .ds-stage-head .view-state, .ds-stage-head [data-view-release] {
+    max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+}
+@container (max-width:490px) {
+  .ds-head-badges { width:100%; }
+  .ds-stage-head [data-view-release] { display:none; }
+  .ds-stage-head .view-state, .ds-stage-head .dataset-badge { padding-inline:7px; }
+  .ds-stage-tools { padding:8px; gap:7px; }
+  .ds-stage-tools .tool-group { flex-wrap:wrap; }
+  .ds-stage-tools .tool { padding:5px 7px; }
+}
+.is-comparing .dataset-canvas { visibility: hidden; grid-area: 2 / 1; }
+.is-comparing .ds-stage-tools { display: none; }
+#compare-panel {
+  grid-area: 2 / 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+  padding: clamp(16px, 3vw, 42px);
+  color: #d7eadf;
+  background: radial-gradient(ellipse at 12% 0%,#19463d,transparent 76%),#092621;
+  container-type: inline-size;
+}
+#compare-data, #compare-empty { width: min(100%, 660px); margin-block: auto; }
+#compare-data { font-variant-numeric: tabular-nums; }
+#compare-empty { text-align: center; max-width: 490px; }
+#compare-empty span { color: #8dd6be; letter-spacing: .17em; font-size: 13px; }
+#compare-empty h3 { font: 600 clamp(20px,2vw,30px)/1.5 var(--lx-font-serif); margin: 10px 0; color: #faf3e1; }
+#compare-panel p, #compare-note { font-size: 12px; line-height: 1.65; color: #bbd3ca; text-align: center; margin: 14px 0 0; }
+#compare-note { color: #90b7ac; }
+#compare-panel button,#compare-panel select { border: 1px solid #507469; background:#173d34; color:#f6f4e7;
+  border-radius: 6px; padding: 7px 13px; cursor:pointer; font-size:13px; min-height:35px; }
+#compare-panel button:hover, #compare-panel button:focus-visible { background:#225749; border-color:#a1dfc1; }
+#compare-panel #compare-demo { margin-top:20px; background:#f0ce8c; color:#16332a; padding: 12px 20px; font-weight:bold; }
+.cmp-control,.cmp-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+.cmp-control { margin-bottom: 19px; font-size:14px; }
+#compare-readout { color:#f9dfaa; }
+.cmp-actions { justify-content:center; margin-top:22px; }
+.cmp-line { display:grid; grid-template-columns: 3.4em 3.6em minmax(0,1fr) 3.6em 3.5em; align-items:center;
+  gap: 10px; min-height:clamp(38px,5vh,56px); border-bottom:1px solid #345248; font-size:15px; text-align:right; }
+.cmp-line > :first-child { color:var(--metric,#a7c6bd); text-align:left; }
+.cmp-line > :nth-child(2) { text-align:left; }
+.cmp-line.cmp-labels { min-height:29px; color:#adccc1; }
+.cmp-scale { display:grid; grid-template-columns:1fr auto 1fr; font-size:11px; }
+.cmp-scale i { font-style:normal; }
+.cmp-scale i:first-child { text-align:left; }
+.cmp-delta { color:#ebd399; }
+.cmp-track { height:9px; border-radius:5px; background:#34574e; position:relative; }
+.cmp-track i { display:block; background:var(--metric); border-radius:inherit; height:100%; }
+.cmp-track b { position:absolute; width:2px; height:18px; background:#fff; top:-4px; box-shadow:0 0 0 1px #16352a77; }
+@container (max-width:480px) {
+  #compare-panel .cmp-line { grid-template-columns:2em 2.7em minmax(0,1fr) 2.8em 3.4em; gap:5px; font-size:12px; }
+  .cmp-scale { font-size:10px; }
+  #compare-panel .cmp-control { font-size:12px; margin-bottom:8px; }
+  #compare-panel .cmp-actions { margin-top:13px; }
 }

@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261202tcm" />
   <link rel="manifest" href="./site.webmanifest?v=20261210app" />
   <meta name="theme-color" content="#0E4D42" />
-  <meta name="description" content="络象经纬 · 资深中医望闻问切四诊合参与寸关尺三部九候虚拟号脉机器学习实验室：浮中沉按诊示波、动态舌象绘景、JS散度脉证冲突预警与三维气机直连。" />
+  <meta name="description" content="络象经纬 · 望闻问切四诊合参与寸关尺三部九候虚拟号脉机器学习实验室：浮中沉按诊示波、动态舌象绘景、JS散度脉证差异演示与三维气机直连。" />
   <title>四诊合参 · 寸关尺虚拟号脉 ML 工作站 | 络象经纬</title>
   <link rel="stylesheet" href="platform-theme.css?v=20261126award" />
   <link rel="stylesheet" href="instrument.css?v=20261130tactile" />
@@ -50,12 +50,12 @@
     </svg>
     <div class="gp-hero-inner lab-hero-flex" style="max-width:1340px">
       <div class="lab-hero-left">
-        <div class="gp-kicker" style="margin-bottom:4px"><i aria-hidden="true"></i><span>国家级非遗「中医诊法」数字化传习 · 38 维四诊多模态离线 ML 融合</span></div>
+        <div class="gp-kicker" style="margin-bottom:4px"><i aria-hidden="true"></i><span>望闻问切 · 38 维特征 · 规则合成样本教学</span></div>
         <div class="gp-title-lockup" style="align-items:center">
           <h1 class="gp-hero-title">望闻问切 · 寸关尺号脉工作站</h1>
           <span class="gp-chop" style="margin-top:0;width:24px;padding:4px 0;font-size:12px" aria-hidden="true">切脉</span>
         </div>
-        <p class="lab-hero-sub">模拟资深中医「寸口三部九候（浮/中/沉）切脉 + 动态舌象望诊 + 闻声嗅味 + 景岳十问」，离线融合多模态机器学习与 JS 散度脉证一致性预警，一键投射至 3D 阴阳气机场。</p>
+        <p class="lab-hero-sub">切换左右手和浮、中、沉的模拟按压档位，结合舌象与问答线索比较课堂案例。各项分数源于模拟规则，不能用于人体测量或诊疗。</p>
       </div>
       <div class="lab-hero-actions">
         <a class="gp-slip-dark" href="clinic.html"><i></i><span>复诊病历对照 →</span></a>
@@ -76,7 +76,7 @@
       <button type="button" class="sz-case-pill" id="sz-reset-btn" title="清空当前四诊选项回到平脉">↺ 重置平脉</button>
     </section>
 
-    <!-- 双栏主工作台：左四诊采集与号脉台 + 右资深中医四诊合参 ML 引擎 -->
+    <!-- 双栏主工作台：左四诊采集与号脉台 + 右四诊合参 ML 引擎 -->
     <div class="sz-workspace">
       <!-- 左侧：四诊采集与虚拟号脉台 -->
       <section class="sz-collector" aria-label="四诊采集交互区">
@@ -226,16 +226,16 @@
         </div>
       </section>
 
-      <!-- 右侧：资深中医「四诊合参」× 多模态离线 ML 辨证看板 -->
+      <!-- 右侧：「四诊合参」× 多模态离线 ML 辨证看板 -->
       <aside class="sz-engine" aria-label="四诊合参多模态机器学习辨证看板">
         <!-- Card 1: 多模态 Softmax 辨证推断 + 脉证合参 JS 散度检测 -->
         <section class="sz-card is-dark">
           <div class="sz-card-head">
             <div>
               <span class="sz-card-kicker">MULTI-MODAL L2-SOFTMAX · 38 维四诊融合</span>
-              <h3>四诊合参概率辨证 &amp; 脉证一致性检验</h3>
+              <h3>证型模拟得分与脉证对照</h3>
             </div>
-            <span class="sz-cv-pill" id="sz-cv-pill">5-Fold CV —</span>
+            <span class="sz-cv-pill" id="sz-cv-pill">合成样本 · 计算中</span>
           </div>
 
           <div class="sz-top-result">
@@ -245,7 +245,7 @@
             </div>
             <div class="sz-top-conf">
               <strong id="sz-top-conf">—%</strong>
-              <small id="sz-entropy">香农熵 H = —</small>
+              <small id="sz-entropy">归一化熵 = —</small>
             </div>
           </div>
 
@@ -260,13 +260,13 @@
 
           <!-- 望/闻/问/切 四诊模态贡献度拆解 -->
           <div class="sz-mod-contrib">
-            <div class="sz-mod-title">四诊模态贡献度拆解（当前推断权重占比）</div>
+            <div class="sz-mod-title">首位证型各组特征的正权重占比</div>
             <div class="sz-mod-stack" id="sz-mod-stack"></div>
             <div class="sz-mod-legend" id="sz-mod-legend"></div>
           </div>
         </section>
 
-        <!-- Card 2: 八纲辨证态势 + 信息增益主动追问 (ΔH) -->
+        <!-- Card 2: 八纲辨证态势 + 模拟熵差 (ΔH) -->
         <section class="sz-card">
           <div class="sz-card-head">
             <div>
@@ -281,17 +281,17 @@
             <div class="bg-row"><span>气机畅</span><div class="bg-track"><i class="bg-pin" id="bg-stag" style="left:50%"></i></div><span>气滞浊</span></div>
           </div>
           <div class="sz-al-box">
-            <small>✦ 信息增益主动学习（ΔH）· 建议老中医下一步追问（点击直接补充）：</small>
+            <small>点击添加一个特征。ΔH 为添加前后的熵差（比特），负值表示不确定性增加。</small>
             <div class="sz-al-btns" id="sz-al-btns"></div>
           </div>
         </section>
 
-        <!-- Card 3: 资深中医理法方药教学参考（无剂量）+ 3D 联动 -->
+        <!-- Card 3: 理法方药教学参考（无剂量）+ 3D 联动 -->
         <section class="sz-card">
           <div class="sz-card-head">
             <div>
               <span class="sz-card-kicker">CLASSIC TCM REASONING · 仅作教学演练</span>
-              <h3>资深中医辨证思辨与三维气机联动</h3>
+              <h3>案例讨论与三维气机联动</h3>
             </div>
           </div>
           <div class="master-detail">

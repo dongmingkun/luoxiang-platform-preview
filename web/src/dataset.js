@@ -1,3 +1,6 @@
+import { mountComparison } from './data-comparison.mjs';
+import { initDatasetML } from './dataset-ml.js';
+import { parseDecimal, parseMeasure, validDay } from './time-series.mjs';
 import { setModelButton, ModelUnavailableError, showModelUnavailable } from "./model-release.js";
 // 数据推演：把队友提供的 CSV/JSON 时序数据映射到 3D 阴阳气血与经络。
 // 纯前端解析，不上传文件；数据来源/许可由导入者在文件中声明。
@@ -10,7 +13,7 @@ const MAX_FILE_BYTES = 3 * 1024 * 1024;
 const MAX_CASES = 50;
 const MAX_POINTS = 2000;
 // A recognized reference file is a user-facing format mismatch, not a runtime fault.
-class HerbReferenceError extends Error {}
+class DatasetInputError extends Error {}
 
 const $ = (id) => document.getElementById(id);
 const ui = {
@@ -126,6 +129,12 @@ const layers = { ...REAL_LAYERS };
 let scene = null;
 let dataset = null;
 let currentCase = null;
+let modelReady = false;
+const comparison = mountComparison({loadDemo,jump: day=>{stopPlay(); applyDay(day);}});
+const updateForecast = initDatasetML(()=>{stopPlay();comparison.showModel();});
+function refreshForecast() {
+  updateForecast(currentCase, modelReady ? scene : null);
+}
 let currentCaseIndex = -1;
 let currentDay = 0;
 let playing = false;
@@ -144,13 +153,6 @@ function esc(value) {
 
 function text(value) {
   return value === null || value === undefined ? "" : String(value).trim();
-}
-
-function num(value, fallback) {
-  const cleaned = text(value).replace(/[%％]/g, "");
-  if (cleaned === "") return fallback;
-  const n = Number(cleaned);
-  return Number.isFinite(n) ? n : fallback;
 }
 
 function formatDay(value) {
@@ -266,44 +268,36 @@ function parseCsv(textValue, delimiter = ",") {
 
 function normalizePoint(raw, index, warnings, caseId, missingSeen) {
   const r = canonicalRecord(raw);
-  const dayText = text(r.day);
-  let day = num(r.day, index);
-  if (dayText === "") {
+  const imputed=[];
+  let day=parseDecimal(r.day);
+  if (!validDay(day)) {
     if (!missingSeen.has("day")) {
-      warnings.push(`${caseId}：缺少 day 字段，已按行号作为天数；建议补充 0–28 天。`);
+      warnings.push(`${caseId}：缺少 day 字段或数值非法，行号仅用于显示，不参与拟合。`);
       missingSeen.add("day");
     }
+    day=index;
+    imputed.push("day");
   }
-  if (!Number.isFinite(day)) day = index;
-  if (day < 0) warnings.push(`${caseId}：存在负天数 ${day}，请检查。`);
 
-  const readMetric = (value, fallback, max, label) => {
-    const rawText = text(value);
-    if (rawText === "") return fallback;
-    const explicitPercent = /[%％]/.test(rawText);
-    let n = Number(rawText.replace(/[%％]/g, ""));
-    if (!Number.isFinite(n)) {
-      if (!missingSeen.has(`range-${label}`)) {
-        warnings.push(`${caseId}：${label} 不是数字（${rawText}），已用默认值；请核对。`);
-        missingSeen.add(`range-${label}`);
-      }
-      return fallback;
+  const readMetric = (value,fallback,max,label) => {
+    const key=label.split('/')[0];
+    const parsed=parseMeasure(value,max);
+    if (parsed!==null) return parsed;
+    imputed.push(key);
+    if (text(value)==='') return fallback;
+    const numeric=parseDecimal(value);
+    if (!missingSeen.has(label)) {
+      warnings.push(numeric===null
+        ? `${caseId}：${label} 不是数字或单位不合法，默认值仅供显示。`
+        : `${caseId}：${label} 原始值 ${numeric} 超出 0–${max}，已截断显示；请核对。`);
+      missingSeen.add(label);
     }
-    const original = n;
-    if (explicitPercent) n /= 100;
-    else if (n > 10 && n <= 100) n /= 100;
-    if (n < 0 || n > max) {
-      if (!missingSeen.has(`range-${label}`)) {
-        warnings.push(`${caseId}：${label} 原始值 ${original} 超出 0–${max}，已截断显示；请核对（支持 0–100 百分数）。`);
-        missingSeen.add(`range-${label}`);
-      }
-    }
-    return clamp(n, 0, max);
+    return numeric===null ? fallback : clamp(numeric,0,max);
   };
 
-  if (text(r.yin) === "" && text(r.yang) === "") {
+  if (text(r.yin) === "" || text(r.yang) === "") {
     if (!missingSeen.has("yinyang")) {
-      warnings.push(`${caseId}：缺少阴/阳字段，已用默认 0.5/0.5；这会影响 3D 与曲线解释。`);
+      warnings.push(`${caseId}：缺少阴/阳字段，缺项用 0.5 显示，不参与拟合。`);
       missingSeen.add("yinyang");
     }
   }
@@ -355,6 +349,7 @@ function normalizePoint(raw, index, warnings, caseId, missingSeen) {
 
   return {
     day,
+    imputed,
     yin,
     yang,
     qi,
@@ -401,9 +396,9 @@ function normalizeCase(raw, index, globalMeta, warnings) {
   const byDay = new Map();
   points.forEach((point) => {
     if (byDay.has(point.day)) {
-      warnings.push(`${caseId}：第 ${formatDay(point.day)} 天重复，保留后一条记录。`);
+      warnings.push(`${caseId}：第 ${formatDay(point.day)} 天重复，保留有效日期优先的最后一条记录。`);
     }
-    byDay.set(point.day, point);
+    if (!byDay.has(point.day) || !point.imputed.includes('day')) byDay.set(point.day, point);
   });
   const series = [...byDay.values()].sort((a, b) => a.day - b.day);
   if (!series.length) {
@@ -491,7 +486,7 @@ function normalizeRecords(records, globalMeta, warnings) {
 function buildDataset(cases, globalMeta, warnings, filename) {
   const clean = cases.filter(Boolean);
   if (!clean.length) {
-    throw new Error("没有可用案例。请检查 case_id、day、yin/yang 等字段。");
+    throw new DatasetInputError("没有可用案例。请检查 case_id、day、yin/yang 等字段。");
   }
   if (clean.length > MAX_CASES) {
     warnings.push(`案例数超过 ${MAX_CASES} 个，只显示前 ${MAX_CASES} 个。`);
@@ -525,12 +520,12 @@ function buildDataset(cases, globalMeta, warnings, filename) {
 
 function parseDataset(textValue, filename) {
   const trimmed = String(textValue || "").trim();
-  if (!trimmed) throw new Error("文件为空。");
+  if (!trimmed) throw new DatasetInputError("文件为空。");
   if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
     let data;
     try { data = JSON.parse(trimmed); }
-    catch (err) { throw new Error(`JSON 解析失败：${err.message}`); }
-    if (isHerbReference(data)) throw new HerbReferenceError("这是药材资料，不是按天变化的案例数据。请打开“药材资料”（herbs.html）检索；时序推演请使用 CSV 模板。");
+    catch (err) { throw new DatasetInputError(`JSON 解析失败：${err.message}`); }
+    if (isHerbReference(data)) throw new DatasetInputError("这是药材资料，不是按天变化的案例数据。请打开“药材资料”（herbs.html）检索；时序推演请使用 CSV 模板。");
     const warnings = [];
     const globalMeta = canonicalRecord(data.meta || {});
     globalMeta.format = "JSON";
@@ -547,10 +542,10 @@ function parseDataset(textValue, filename) {
     return buildDataset(rawCases.map((raw, i) => normalizeCase(raw, i, globalMeta, warnings)), globalMeta, warnings, filename);
   }
 
-  if (isHerbReference(trimmed)) throw new HerbReferenceError("这是药材资料，不是按天变化的案例数据。请打开“药材资料”（herbs.html）检索；时序推演请使用 CSV 模板。");
+  if (isHerbReference(trimmed)) throw new DatasetInputError("这是药材资料，不是按天变化的案例数据。请打开“药材资料”（herbs.html）检索；时序推演请使用 CSV 模板。");
   const delimiter = filename.toLowerCase().endsWith(".tsv") ? "\t" : detectDelimiter(trimmed);
   const rows = parseCsv(trimmed, delimiter);
-  if (rows.length < 2) throw new Error("CSV 至少需要表头和一行数据。");
+  if (rows.length < 2) throw new DatasetInputError("CSV 至少需要表头和一行数据。");
   const header = rows[0].map(canonicalKey);
   const warnings = [];
   if (!header.includes("day")) warnings.push("CSV 缺少 day 列；将按行号作为天数。");
@@ -837,6 +832,7 @@ function applyDay(day) {
   ui.daySlider.value = String(d);
   ui.dayLabel.textContent = `第 ${formatDay(d)} 天`;
   ui.viewState.textContent = `${c.pattern} · 第 ${formatDay(d)} 天`;
+  comparison.setTime(d,state,a,b,t);
   updateMetrics(state);
   updateChartCursor(d);
 
@@ -928,6 +924,7 @@ function selectCase(index) {
   stopPlay();
   currentCaseIndex = index;
   currentCase = c;
+  comparison.setCase(c);
   currentDay = c.startDay;
 
   ui.caseList.querySelectorAll(".case-item").forEach((btn) => {
@@ -956,8 +953,7 @@ function selectCase(index) {
   ui.timelineProvenance.classList.toggle("is-demo", demo);
   ui.dataBadge.textContent = demo ? "DEMO · 演示数据" : "IMPORTED · 已导入";
   ui.dataBadge.className = `dataset-badge ${demo ? "is-demo" : "is-real"}`;
-  window.__tcmDatasetCase = { caseItem: c, scene };
-  window.dispatchEvent(new CustomEvent("tcm:dataset-case", { detail: window.__tcmDatasetCase }));
+  refreshForecast();
 }
 
 function applyDataset(ds) {
@@ -986,7 +982,7 @@ async function loadFile(file) {
     const ds = parseDataset(raw, file.name);
     applyDataset(ds);
   } catch (err) {
-    if (!(err instanceof HerbReferenceError)) console.error(err);
+    if (!(err instanceof DatasetInputError)) console.error(err);
     setStatus(`导入失败：${err.message}`, "error");
   }
 }
@@ -1298,7 +1294,9 @@ async function boot() {
     setSexButtons(sex);
     ui.loading.classList.add("is-hidden");
     setTimeout(() => ui.loading.remove(), 500);
+    modelReady = true;
     window.__datasetScene = scene;
+    if (currentCase) refreshForecast();
     if (currentCase) applyDay(currentDay);
     console.log("[dataset] scene ready", {
       meridians: scene.meridians?.meridians?.length,
@@ -1314,10 +1312,11 @@ async function boot() {
       setStatus("3D 加载失败；数据解析与曲线仍可用。", "error");
     }
     scene = null;
+    comparison.noModel();
   }
 
   const params = new URLSearchParams(location.search);
-  if (params.get("demo") === "1") loadDemo();
+  if (!currentCase && params.get("demo") === "1") loadDemo();
 }
 
 boot();

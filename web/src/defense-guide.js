@@ -28,7 +28,7 @@ const STATIONS = [
     page: "herbs.html",
     title: "原文溯源与经典方",
     budgetSec: 40,
-    cue: "演示 50,854 条原行号、SHA-256 校验、同名差异与教学经典方反查，声明不荐药无剂量。",
+    cue: "演示目录原行号、SHA-256 校验、同名差异与教学经典方反查，声明不荐药无剂量。",
     url: "herbs.html?q=%E9%BB%84%E8%8A%AA&defense=1",
   },
   {

@@ -1,5 +1,5 @@
 import { organAnchor } from "./organ-anchor.js";
-import { viewerRelease, canLoad, verifiedAssets, ModelUnavailableError } from "./model-release.js?v=20261130fix";
+import { viewerRelease, canLoad, verifiedAssets, ModelUnavailableError } from "./model-release.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { mountViewNavigation, settleViewMotion } from "./view-navigation.js";
@@ -201,7 +201,7 @@ export class TCMScene3D {
 
   async init(assets) {
     this.release = await viewerRelease;
-    if (!assets && this.release?.mode === "local") {
+    if (!assets) {
       this.sex = [this.sex, this.sex === "male" ? "female" : "male"].find(sex => canLoad(this.release,sex));
       if (!this.sex) throw new ModelUnavailableError("三维演示需要在本机接入已核验的模型。");
       assets = await verifiedAssets(this.release,this.sex);
@@ -341,29 +341,11 @@ export class TCMScene3D {
   async _loadPair(sex, assets) {
     const token = ++this._loadToken;
     const female = sex === "female";
-    const path = female ? "assets/anatomy_female.glb?v=20261130female2" : "assets/anatomy_male.glb?v=20261130female2";
     const loader = new GLTFLoader();
     this._setLoading(female ? "正在载入女性教学模型…" : "正在载入男性教学模型…");
-    const glb = assets ? loader.parseAsync(assets.anatomy, "") : new Promise((resolve, reject) => {
-      loader.load(path, resolve, xhr => {
-        if (xhr.total) {
-          const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
-          this._setLoading(`正在载入解剖模型 ${pct}%`);
-        }
-      }, err => {
-        this._setLoading("解剖模型加载失败");
-        reject(err);
-      });
-    });
-    const channels = assets ? assets.meridians : fetch(female ? "assets/meridians_female.json?v=20261130female2" : "assets/meridians.json?v=20261130female2")
-      .then(response => {
-        if (!response.ok) throw new Error("经络文件加载失败");
-        return response.json();
-      });
-    const [model, paths] = await Promise.allSettled([glb, channels]);
-    if (model.status === "rejected") throw model.reason;
-    const gltf = model.value;
-    if (token !== this._loadToken || paths.status !== "fulfilled" || !Array.isArray(paths.value?.meridians)) {
+    const gltf = await loader.parseAsync(assets.anatomy, "");
+    const paths = assets.meridians;
+    if (token !== this._loadToken || !Array.isArray(paths?.meridians)) {
       this._disposeObject(gltf.scene);
       if (token === this._loadToken) throw new Error("经络文件不可用，请核对本地模型版本。");
       return false;
@@ -401,7 +383,7 @@ export class TCMScene3D {
     this.modelHeight = Math.max(0.1, box.getSize(new THREE.Vector3()).y);
     this._updateOrganCenters();
     this.bodySurface = createBodySurface(this.skin);
-    this._applyMeridians(paths.value);
+    this._applyMeridians(paths);
     document.documentElement.dataset.loadedModel = sex;
     document.dispatchEvent(new Event("tcm:model-ready"));
     this._setLoading("");
@@ -544,7 +526,7 @@ export class TCMScene3D {
       return true;
     }
     try {
-      if (!assets && this.release?.mode === "local") assets = await verifiedAssets(this.release,next);
+      if (!assets) assets = await verifiedAssets(this.release,next);
       if (token !== this._sexToken) return false;
       const previousHeight = this.modelHeight;
       const ok = await this._loadPair(next, assets);

@@ -1,9 +1,4 @@
-/**
- * 教师端 (teacher.html) · 学情机器学习分群与增益预测模块
- * - 无监督 K-Means++ (K=3) 学生学习画像分群（空间薄弱预警 / 稳步提升 / 空间迁移领跑）
- * - L2 多元岭回归学习增益预测与关键影响特征权重分析
- * 严格标注：支持导入真实脱敏 CSV；“模拟样例”仅作算法流水线格式演示，绝非真实学生成绩。
- */
+import { readCohort, importSummary } from './learning-data.mjs';
 import { runStudentMasteryML } from "./ml-suite.js?v=20261210ml2";
 
 const SYNTHETIC_DEMO_STUDENTS = [
@@ -27,35 +22,6 @@ const SYNTHETIC_DEMO_STUDENTS = [
   { id: "SYN-C09", group: "C", pre: 64, post: 75, spatialSec: 48, viewSwitches: 4 },
 ];
 
-function parseStudentCsv(text) {
-  const lines = text.trim().split(/\r?\n/).filter(Boolean);
-  if (lines.length < 2) return [];
-  const head = lines[0].split(",").map(s => s.trim().toLowerCase());
-  const idx = name => head.findIndex(h => h.includes(name));
-  const iId = Math.max(0, idx("id"));
-  const iGrp = idx("group");
-  const iPre = idx("pre");
-  const iPost = idx("post");
-  const iSec = idx("sec");
-  const iSw = idx("switch");
-  const rows = [];
-  for (let r = 1; r < lines.length; r++) {
-    const cols = lines[r].split(",").map(s => s.trim());
-    const pre = Number(cols[iPre >= 0 ? iPre : 2]);
-    const post = Number(cols[iPost >= 0 ? iPost : 3]);
-    if (!Number.isFinite(pre) || !Number.isFinite(post)) continue;
-    rows.push({
-      id: cols[iId] || `S${r}`,
-      group: (cols[iGrp >= 0 ? iGrp : 1] || "E").toUpperCase().startsWith("C") ? "C" : "E",
-      pre,
-      post,
-      spatialSec: Number(cols[iSec >= 0 ? iSec : 4]) || 45,
-      viewSwitches: Number(cols[iSw >= 0 ? iSw : 5]) || 4,
-    });
-  }
-  return rows;
-}
-
 function initTeacherML() {
   const fileIn = document.getElementById("tml-csv-input");
   const btnDemo = document.getElementById("tml-demo-btn");
@@ -64,29 +30,42 @@ function initTeacherML() {
   const outWrap = document.getElementById("tml-output");
   const clustersEl = document.getElementById("tml-clusters");
   const weightsEl = document.getElementById("tml-weights");
-  const riskEl = document.getElementById("tml-risk");
+  const noteEl = document.getElementById("tml-review");
   const metricsEl = document.getElementById("tml-metrics");
   if (!btnDemo || !outWrap) return;
 
-  function render(rows, isDemo) {
+  let epoch = 0;
+  function clear(message) {
+    outWrap.hidden = true;
+    btnReset.disabled = true;
+    for (const node of [metricsEl, clustersEl, weightsEl, noteEl]) node.replaceChildren();
+    badge.textContent = message;
+  }
+
+  function render(rows, isDemo, summary = '') {
     const res = runStudentMasteryML(rows);
-    if (!res) return;
+    if (!res) {
+      clear(summary + (rows.length < 4 ? '有效记录不足 4 条。' : '请检查得分或行为指标的数值范围。'));
+      return;
+    }
     outWrap.hidden = false;
     if (btnReset) btnReset.disabled = false;
     if (badge) {
       badge.textContent = isDemo
         ? `模拟样例演示（n=${res.n} · 非真实成绩）`
-        : `本地 CSV 实测（n=${res.n}）`;
+        : `本机 CSV · ${summary}`;
     }
     if (metricsEl) {
-      metricsEl.textContent = `岭回归拟合 R² = ${res.r2.toFixed(2)} · 增益预测 RMSE = ${res.rmse.toFixed(1)} 分 · K-Means 分为 ${res.clusters.length} 类学情画像`;
+      const fit = res.r2 === null ? '无增益方差' : res.r2.toFixed(2);
+      metricsEl.textContent = '样本内 R² ' + fit + ' · 样本内 RMSE ' + res.rmse.toFixed(2)
+        + ' 分 · 留一验证 RMSE ' + res.cvRmse.toFixed(2) + ' 分 · 分群数 ' + res.clusters.length;
     }
     if (clustersEl) {
-      clustersEl.innerHTML = res.clusters.map(c => `
-        <div class="teacher-cluster-card" style="border-left-color:${c.color}">
-          <b>${c.name}</b>
+      clustersEl.innerHTML = res.clusters.map((c,i) => `
+        <div class="teacher-cluster-card" style="border-left-color:${['#0d6353','#ae8040','#4c7084'][i]}">
+          <b>${"分群 " + (i+1)}</b>
           <div class="tc-num">${c.count} 人</div>
-          <small>平均后测 ${c.avgPost} 分 · 平均增益 +${c.avgGain} 分</small>
+          <small>平均后测 ${c.avgPost.toFixed(1)} 分 · 平均增益 ${c.avgGain.toFixed(1)} 分</small>
         </div>
       `).join("");
     }
@@ -102,26 +81,34 @@ function initTeacherML() {
         </div>`;
       }).join("");
     }
-    if (riskEl) {
-      riskEl.innerHTML = res.atRisk.length
-        ? res.atRisk.map(r => `<li><b>${r.id}</b>（${r.group === "E" ? "3D组" : "对照组"}）· 后测 ${r.post} 分（岭回归预测 ${r.predPost.toFixed(1)} 分）· 建议安排换视角定向复练</li>`).join("")
-        : `<li>当前样本未触发低分/低增益预警阈值。</li>`;
+    if (!res.featureWeights.length) weightsEl.textContent = '没有完整且有变化的特征，仅估计平均增益。';
+    noteEl.replaceChildren();
+    for (const message of [
+      '增益为后测减前测。按前测与增益聚类，按平均增益排序，不给个人贴标签。',
+      '岭回归只纳入完整且有变化的列，系数随单位改变。留一验证每次排除一条记录，不能推断因果或独立班级表现。',
+    ]) {
+      const li = document.createElement('li');
+      li.textContent = message;
+      noteEl.append(li);
     }
   }
 
-  btnDemo.addEventListener("click", () => render(SYNTHETIC_DEMO_STUDENTS, true));
-  btnReset?.addEventListener("click", () => {
-    outWrap.hidden = true;
-    btnReset.disabled = true;
-    if (badge) badge.textContent = "待导入脱敏班级 CSV";
-  });
-  fileIn?.addEventListener("change", async e => {
-    const f = e.target.files?.[0];
-    e.target.value = "";
-    if (!f) return;
-    const rows = parseStudentCsv(await f.text());
-    if (rows.length >= 4) render(rows, false);
-    else if (badge) badge.textContent = "CSV 有效行不足 4 条";
+  btnDemo.addEventListener('click', () => { epoch++; render(SYNTHETIC_DEMO_STUDENTS, true); });
+  btnReset.addEventListener('click', () => { epoch++; clear('待导入脱敏班级 CSV'); });
+  fileIn.addEventListener('change', async e => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    if (!files.length) return;
+    const current = ++epoch;
+    clear('正在读取本机文件');
+    try {
+      const contents = await Promise.all(files.map(f => f.text()));
+      if (current !== epoch) return;
+      const result = readCohort(contents);
+      render(result.rows, false, importSummary(result));
+    } catch (error) {
+      if (current === epoch) clear('导入已停止。' + error.message);
+    }
   });
 
   if (new URLSearchParams(location.search).get("ml") === "demo") {

@@ -56,3 +56,51 @@ export function isHerbReference(input) {
   return Boolean(first && typeof first === 'object' && !Array.isArray(first)
     && Object.hasOwn(first, '名称') && Object.hasOwn(first, '功效') && !Object.hasOwn(first, 'day'));
 }
+
+// 单字符倒排表只负责缩小候选集，最终仍按完整子串复核。对原行号有序的目录，
+// 用四个排名桶保持稳定顺序。连续翻页只在上一次命中集上取切片。
+export class HerbSearchIndex {
+  constructor(rows) {
+    this.rows = rows;
+    this.sorted = rows.every((row,i) => !i || row.id > rows[i-1].id);
+    this.postings = new Map();
+    this.facets = rows.map((row,i) => {
+      for (const ch of row.search) {
+        let list = this.postings.get(ch);
+        if (!list) this.postings.set(ch, list = []);
+        if (list[list.length-1] !== i) list.push(i);
+      }
+      return [norm(row.nature), norm(row.taste), norm(row.channel)];
+    });
+    for (const [k, list] of this.postings) this.postings.set(k, Uint32Array.from(list));
+  }
+
+  page({query='',nature='',taste='',channel=''} = {}, requested = 1, size = 24) {
+    const [q,n,t,c] = [query,nature,taste,channel].map(norm);
+    if (!q && !n && !t && !c) return pageOf(this.rows, requested, size);
+    const key = JSON.stringify([q,n,t,c]);
+    if (key === this.key) return pageOf(this.hits, requested, size);
+
+    let candidates = null;
+    for (const ch of q) {
+      const list = this.postings.get(ch);
+      if (!list) return pageOf([],requested,size);
+      if (!candidates || list.length < candidates.length) candidates = list;
+    }
+    const buckets = [[],[],[],[]];
+    const count = candidates?.length ?? this.rows.length;
+    for (let j = 0; j < count; j++) {
+      const i = candidates ? candidates[j] : j;
+      const row = this.rows[i], fields = this.facets[i];
+      if ((q && !row.search.includes(q)) || (n && !fields[0].includes(n)) ||
+          (t && !fields[1].includes(t)) || (c && !fields[2].includes(c))) continue;
+      const name = row.nameNorm;
+      const rank = !q || name === q ? 0 : name.startsWith(q) ? 1 : name.includes(q) ? 2 : 3;
+      buckets[rank].push(row);
+    }
+    if (q && !this.sorted) for (const bucket of buckets) bucket.sort((a,b) => a.id-b.id);
+    this.key = key;
+    this.hits = buckets[0].concat(...buckets.slice(1));
+    return pageOf(this.hits, requested, size);
+  }
+}
